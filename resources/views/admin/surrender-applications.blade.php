@@ -1,8 +1,49 @@
 <x-admin-layout>
   <div class="max-w-[1600px] mx-auto">
     <div class="mb-6">
-      <h1 class="text-2xl font-bold text-gray-900">Manage Surrender Applications</h1>
-      <p class="text-sm text-gray-600 mt-1">Review and process pet surrender applications</p>
+      <h1 class="text-2xl font-bold text-gray-900">Manage Pet Surrender Applications</h1>
+      <p class="text-sm text-gray-600 mt-1">Review and process pet surrender applications.</p>
+    </div>
+
+    <!-- Admin Process Steps - Card Layout -->
+    <div class="mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Step 1 -->
+        <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
+            <h4 class="font-semibold text-blue-800 text-sm">Review Confirmed</h4>
+          </div>
+          <p class="text-xs text-blue-700">Review <strong>confirmed applications</strong>. Check applicant details and animal information.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
+            <h4 class="font-semibold text-blue-800 text-sm">Contact & Arrange</h4>
+          </div>
+          <p class="text-xs text-blue-700">Contact applicant to arrange surrender. Determine if they can bring animal or if retrieval is needed.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
+            <h4 class="font-semibold text-blue-800 text-sm">Monitor & Document</h4>
+          </div>
+          <p class="text-xs text-blue-700">Track surrender process, add admin notes, and document all interactions and arrangements.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
+            <h4 class="font-semibold text-blue-800 text-sm">Complete & Archive</h4>
+          </div>
+          <p class="text-xs text-blue-700">Mark as completed when animal is surrendered, send notifications, add final notes, and archive.</p>
+        </div>
+      </div>
     </div>
 
     <!-- Global Alerts -->
@@ -52,72 +93,92 @@
 
     <!-- Status Tabs -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
-      <div class="border-b border-gray-200">
-        <nav class="flex overflow-x-auto scrollbar-hidden" aria-label="Tabs">
-          <a href="{{ request()->fullUrlWithQuery(['status' => '']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ !request('status') ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-files mr-2"></i>
-            All Applications
-          </a>
-          <a href="{{ request()->fullUrlWithQuery(['status' => 'to be confirmed']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ request('status') === 'to be confirmed' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-clock mr-2"></i>
-            Waiting Confirmation
-          </a>
-          <a href="{{ request()->fullUrlWithQuery(['status' => 'confirmed']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ request('status') === 'confirmed' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-check-circle mr-2"></i>
-            Confirmed
-          </a>
-          <a href="{{ request()->fullUrlWithQuery(['status' => 'completed']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ request('status') === 'completed' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-check-square mr-2"></i>
-            Completed
-          </a>
-          <a href="{{ request()->fullUrlWithQuery(['status' => 'rejected']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ request('status') === 'rejected' ? 'border-red-500 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-x-circle mr-2"></i>
-            Rejected
-          </a>
-        </nav>
-      </div>
+        <div class="border-b border-gray-200">
+            <nav class="flex overflow-x-auto" aria-label="Tabs">
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'confirmed']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'confirmed' || !request('status') ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-check-circle mr-2"></i>
+                    Confirmed
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'confirmed' || !request('status') ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\SurrenderApplication::where('status', 'confirmed')->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'to be confirmed']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'to be confirmed' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-clock mr-2"></i>
+                    Waiting Confirmation
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\SurrenderApplication::where('status', 'to be confirmed')->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'completed']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'completed' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-check-square mr-2"></i>
+                    Completed
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'completed' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\SurrenderApplication::where('status', 'completed')->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'rejected']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'rejected' ? 'border-red-500 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-x-circle mr-2"></i>
+                    Rejected
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\SurrenderApplication::where('status', 'rejected')->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'all']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'all' ? 'border-purple-500 text-purple-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-files mr-2"></i>
+                    All Applications
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'all' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\SurrenderApplication::where('status', '!=', 'archived')->count() }}
+                    </span>
+                </a>
+            </nav>
+        </div>
 
-      <!-- Search and Sort -->
-      <div class="p-4 bg-gray-50 border-b border-gray-200">
-        <form method="GET" action="{{ request()->url() }}" class="flex flex-wrap gap-4 items-center">
-          <div class="flex-1 min-w-[250px]">
-            <div class="relative">
-              <input type="text" name="search" value="{{ request('search') }}"
-                placeholder="Search by transaction number, email, or name"
-                class="w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 pl-10 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition" />
-              <div class="absolute left-3 inset-y-0 flex items-center h-full pointer-events-none">
-                <i class="ph-fill ph-magnifying-glass text-gray-500"></i>
-              </div>
-            </div>
-          </div>
+        <!-- Search and Sort -->
+        <div class="p-4 bg-gray-50 border-b border-gray-200">
+            <form method="GET" action="{{ request()->url() }}" class="flex flex-wrap gap-4 items-center">
+                <div class="flex-1 min-w-[250px]">
+                    <div class="relative">
+                        <input type="text" name="search" value="{{ request('search') }}"
+                            placeholder="Search by transaction number, email, or name"
+                            class="w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 pl-10 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition" />
+                        <div class="absolute left-3 inset-y-0 flex items-center h-full pointer-events-none">
+                            <i class="ph-fill ph-magnifying-glass text-gray-500"></i>
+                        </div>
+                    </div>
+                </div>
 
-          <select name="direction"
-            class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px]"
-            onchange="this.form.submit()">
-            <option value="desc" {{ request('direction', 'desc' )==='desc' ? 'selected' : '' }}>Newest First</option>
-            <option value="asc" {{ request('direction')==='asc' ? 'selected' : '' }}>Oldest First</option>
-          </select>
+                <select name="direction"
+                    class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px]"
+                    onchange="this.form.submit()">
+                    <option value="desc" {{ request('direction', 'desc')==='desc' ? 'selected' : '' }}>Newest First</option>
+                    <option value="asc" {{ request('direction')==='asc' ? 'selected' : '' }}>Oldest First</option>
+                </select>
 
-          <input type="hidden" name="status" value="{{ request('status') }}" />
+                <input type="hidden" name="status" value="{{ request('status') }}" />
 
-          @if(request('search'))
-          <a href="{{ request()->fullUrlWithQuery(['search' => null]) }}"
-            class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition">
-            <i class="ph-fill ph-x mr-1"></i>Clear
-          </a>
-          @endif
-        </form>
-      </div>
+                @if(request('search'))
+                <a href="{{ request()->fullUrlWithQuery(['search' => null]) }}"
+                    class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition">
+                    <i class="ph-fill ph-x mr-1"></i>Clear
+                </a>
+                @endif
+            </form>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-6 mb-3">
+      {{ $surrenderApplications->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
     </div>
 
     @if($surrenderApplications->isEmpty())
@@ -130,202 +191,259 @@
     <!-- Applications Grid -->
     <div class="space-y-6">
       @foreach($surrenderApplications as $application)
-      <div
-        class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
         <!-- Application Header -->
-        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200 p-4 sm:p-6">
-          <div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
-            <!-- Pet Image -->
-            <a href="{{ asset('storage/' . json_decode($application->animal_photos)[0]) }}" target="_blank"
-              class="flex-shrink-0 w-20 h-20 sm:w-32 sm:h-32 bg-gray-200 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow group mx-auto sm:mx-0">
-              @if($application->animal_photos)
-              <img src="{{ asset('storage/' . json_decode($application->animal_photos)[0]) }}"
-                alt="{{ $application->pet_name }}"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
-              @else
-              <div class="w-full h-full flex items-center justify-center bg-gray-100">
-                <i class="ph-fill ph-paw-print text-2xl sm:text-4xl text-gray-400"></i>
-              </div>
-              @endif
-            </a>
+        <div class="p-4">
+          <div class="flex flex-col lg:flex-row gap-4">
+            <!-- Animal Image + Details -->
+            <div class="flex gap-4 lg:flex-1">
+              <!-- Animal Image -->
+              <a href="{{ $application->animal_photos ? asset('storage/' . json_decode($application->animal_photos)[0]) : '#' }}" target="_blank"
+                class="flex-shrink-0 w-24 h-24 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
+                @if($application->animal_photos)
+                <img src="{{ asset('storage/' . json_decode($application->animal_photos)[0]) }}" alt="{{ $application->pet_name ?? 'Animal' }}"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+                @else
+                <div class="w-full h-full flex items-center justify-center bg-gray-100">
+                  <i class="ph-fill ph-paw-print text-4xl text-gray-400"></i>
+                </div>
+                @endif
+              </a>
 
-            <div class="flex-1 min-w-0 w-full">
-              <div class="flex flex-col gap-4 mb-4">
-                <div class="min-w-0 flex-1">
-                  <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2 break-words">
-                    <a href="#" class="text-blue-500 hover:text-blue-600"
-                      onclick="showApplicationDetails('{{ $application->id }}', event)">
-                      {{ $application->transaction_number }}
-                    </a>
+              <!-- Animal Details -->
+              <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <h2 class="text-lg font-bold text-gray-900 cursor-pointer hover:text-blue-600 transition-colors group relative" 
+                      onclick="copyToClipboard('{{ $application->transaction_number }}', this)"
+                      title="Click to copy">
+                    {{ $application->transaction_number }}
+                    <i class="ph-fill ph-copy text-sm ml-1 opacity-0 group-hover:opacity-100 transition-opacity"></i>
                   </h2>
-                  <div class="flex flex-wrap gap-2 mb-3">
-                    <span
-                      class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700 inline-flex items-center">
-                      <i class="ph-fill ph-paw-print mr-1 flex-shrink-0"></i>
-                      <span class="truncate max-w-[120px] sm:max-w-none">{{ ucfirst($application->pet_name ??
-                        'Unnamed') }}</span>
-                    </span>
-                    <span
-                      class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700 whitespace-nowrap">
-                      <i class="ph-fill ph-gender-{{ strtolower($application->sex) }} mr-1"></i>
-                      {{ ucfirst($application->sex) }}
-                    </span>
-                    <span class="px-2 sm:px-3 py-1
-              {{ $application->status === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : '' }}
-              {{ $application->status === 'confirmed' ? 'bg-blue-100 text-blue-700' : '' }}
-              {{ $application->status === 'completed' ? 'bg-green-100 text-green-700' : '' }}
-              {{ $application->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}
-              rounded-full text-xs sm:text-sm font-medium whitespace-nowrap">
-                      @switch($application->status)
-                      @case('to be confirmed')
-                      <i class="ph-fill ph-clock mr-1"></i>Waiting Confirmation
-                      @break
-                      @case('confirmed')
-                      <i class="ph-fill ph-check-circle mr-1"></i>Confirmed
-                      @break
-                      @case('completed')
-                      <i class="ph-fill ph-check-square mr-1"></i>Completed
-                      @break
-                      @case('rejected')
-                      <i class="ph-fill ph-x-circle mr-1"></i>Rejected
-                      @break
-                      @endswitch
-                    </span>
+                  <span class="px-2.5 py-1 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0
+                    {{ $application->status === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : '' }}
+                    {{ $application->status === 'confirmed' ? 'bg-blue-100 text-blue-700' : '' }}
+                    {{ $application->status === 'completed' ? 'bg-green-100 text-green-700' : '' }}
+                    {{ $application->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}">
+                    @switch($application->status)
+                      @case('to be confirmed') <i class="ph-fill ph-clock"></i> Waiting @break
+                      @case('confirmed') <i class="ph-fill ph-check-circle"></i> Confirmed @break
+                      @case('completed') <i class="ph-fill ph-check-square"></i> Completed @break
+                      @case('rejected') <i class="ph-fill ph-x-circle"></i> Rejected @break
+                    @endswitch
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+                  <div>
+                    <span class="text-gray-500">Animal Name:</span>
+                    <span class="text-gray-900 font-medium ml-1">{{ ucfirst($application->pet_name ?? 'Unnamed') }}</span>
                   </div>
-                  <div
-                    class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
-                    <span class="flex items-center min-w-0">
-                      <i class="ph-fill ph-user mr-1 flex-shrink-0"></i>
-                      <span class="truncate">{{ ucwords(strtolower($application->full_name)) }}</span>
-                    </span>
-                    <span class="flex items-center whitespace-nowrap">
-                      <i class="ph-fill ph-phone mr-1 flex-shrink-0"></i>
-                      {{ $application->contact_number }}
-                    </span>
-                    <span class="flex items-center min-w-0">
-                      <i class="ph-fill ph-at mr-1 flex-shrink-0"></i>
-                      <span class="truncate">{{ $application->email }}</span>
-                    </span>
+                  <div>
+                    <span class="text-gray-500">Species:</span>
+                    <span class="text-gray-900 ml-1">{{ ucfirst($application->species) }}</span>
+                  </div>
+                  @if($application->breed)
+                  <div>
+                    <span class="text-gray-500">Breed:</span>
+                    <span class="text-gray-900 ml-1">{{ ucwords($application->breed) }}</span>
+                  </div>
+                  @endif
+                  <div>
+                    <span class="text-gray-500">Sex:</span>
+                    <span class="text-gray-900 ml-1">{{ ucfirst($application->sex) }}</span>
+                  </div>
+                  <div class="col-span-1 sm:col-span-2">
+                    <span class="text-gray-500">Applied:</span>
+                    <span class="text-gray-900 ml-1">{{ $application->created_at->format('M d, Y') }} <span class="text-gray-500 text-xs">({{ $application->created_at->diffForHumans() }})</span></span>
                   </div>
                 </div>
-              </div>
 
-              <!-- Toggle Button -->
-              <button onclick="toggleApplicationDetails('{{ $application->id }}')"
-                class="w-full bg-white hover:bg-gray-50 border border-gray-300 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-left transition-colors flex items-center justify-between group">
-                <span
-                  class="font-medium text-sm sm:text-base text-gray-700 group-hover:text-gray-900 flex items-center gap-2 min-w-0 flex-1">
-                  <i id="application-icon-{{ $application->id }}"
-                    class="ph-fill ph-caret-right text-gray-400 group-hover:text-blue-600 transition-transform duration-200 flex-shrink-0"></i>
-                  <span class="truncate">View Full Application Details</span>
-                </span>
-                <span class="text-xs sm:text-sm text-gray-500 ml-2 flex-shrink-0 whitespace-nowrap">
-                  {{ $application->created_at->diffForHumans() }}
-                </span>
+                @if($application->confirmed_at && $application->status === 'confirmed')
+                <div class="mt-2 p-2 bg-blue-50 border border-blue-200 rounded text-xs">
+                  <i class="ph-fill ph-check-circle text-blue-700"></i>
+                  <span class="text-blue-800 font-medium ml-1">Confirmed:</span>
+                  <span class="text-blue-700 ml-1">{{ \Carbon\Carbon::parse($application->confirmed_at)->format('M d, Y h:i A') }}</span>
+                </div>
+                @endif
+
+                @if($application->status === 'rejected' && $application->reject_reason)
+                <div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs">
+                  <div>
+                    <span class="text-red-800 font-medium">Reason:</span>
+                    <p class="text-red-700 mt-1">{{ $application->reject_reason }}</p>
+                  </div>
+                </div>
+                @endif
+              </div>
+            </div>
+
+            <!-- Applicant Details -->
+            <div class="w-full lg:w-auto lg:flex-1 space-y-2 pt-4 border-t lg:border-t-0 lg:border-l lg:pl-4 border-gray-200">
+              <button onclick="toggleApplicant('{{ $application->id }}')" 
+                class="w-full text-left lg:cursor-default">
+                <h3 class="text-sm font-semibold text-gray-700 mb-2 flex items-center justify-between lg:justify-start">
+                  <span><i class="ph-fill ph-user-circle mr-1"></i>Applicant Details</span>
+                  <i id="applicant-icon-{{ $application->id }}" class="ph-fill ph-caret-right text-sm lg:hidden"></i>
+                </h3>
               </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Application Details (Hidden by default) -->
-        <div id="application-details-{{ $application->id }}" class="hidden divide-y divide-gray-200">
-          <div class="p-6 bg-gray-50">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-              <div>
-                <label class="text-sm font-medium text-gray-600">Pet Information</label>
-                <div class="mt-2 space-y-2 text-sm">
-                  <p><span class="font-medium">Species:</span> {{ ucfirst($application->species) }}</p>
-                  <p><span class="font-medium">Breed:</span> {{ $application->breed ?? 'Unknown' }}</p>
-                  <p><span class="font-medium">Sex:</span> {{ ucfirst($application->sex) }}</p>
+              
+              <div id="applicant-{{ $application->id }}" class="hidden lg:block">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-2 gap-y-1.5 text-sm">
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Name:</span>
+                    <span class="text-gray-900 font-medium">{{ ucwords(strtolower($application->full_name)) }}</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Age:</span>
+                    <span class="text-gray-900">{{ $application->age }} years</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Email:</span>
+                    <span class="text-gray-900 break-all">{{ $application->email }}</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Phone:</span>
+                    <span class="text-gray-900">{{ $application->contact_number }}</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Citizenship:</span>
+                    <span class="text-gray-900">{{ $application->citizenship }}</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Status:</span>
+                    <span class="text-gray-900">{{ $application->civil_status }}</span>
+                  </div>
+                  <div class="flex items-start sm:col-span-2">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Address:</span>
+                    <span class="text-gray-900">{{ $application->address }}</span>
+                  </div>
                 </div>
-              </div>
-              <div>
-                <label class="text-sm font-medium text-gray-600">Owner Information</label>
-                <div class="mt-2 space-y-2 text-sm">
-                  <p><span class="font-medium">Age:</span> {{ $application->age }}</p>
-                  <p><span class="font-medium">Civil Status:</span> {{ ucfirst($application->civil_status) }}</p>
-                  <p><span class="font-medium">Address:</span> {{ $application->address }}</p>
-                </div>
-              </div>
-            </div>
 
-            <div class="mb-6">
-              <label class="text-sm font-medium text-gray-600">Reason for Surrender</label>
-              <p class="mt-2 text-gray-900 whitespace-pre-line">{{ $application->reason }}</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-              <div>
-                <label class="text-sm font-medium text-gray-600">Valid ID</label>
+                <!-- Collapsible Reason -->
                 <div class="mt-2">
-                  <a href="{{ asset('storage/' . $application->valid_id_path) }}" target="_blank"
-                    class="inline-flex items-center px-3 py-2 border border-gray-300 rounded-lg text-sm text-blue-600 hover:bg-blue-50 transition">
-                    <i class="ph-fill ph-image mr-2"></i>
-                    View Valid ID
-                  </a>
+                  <button onclick="toggleReason('{{ $application->id }}')" 
+                    class="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1">
+                    <i id="reason-icon-{{ $application->id }}" class="ph-fill ph-caret-right text-sm"></i>
+                    View Surrender Reason
+                  </button>
+                  <div id="reason-{{ $application->id }}" class="hidden mt-2 p-2 bg-gray-50 rounded text-xs text-gray-700 border border-gray-200">
+                    {{ $application->reason }}
+                  </div>
                 </div>
-              </div>
-            </div>
 
-            @if($application->animal_photos)
-            <div class="mb-6">
-              <label class="text-sm font-medium text-gray-600 block mb-2">Animal Photos</label>
-              <div class="flex flex-wrap gap-2">
-                @foreach(json_decode($application->animal_photos) as $index => $photo)
-                <a href="{{ asset('storage/' . $photo) }}" target="_blank"
-                  class="w-24 h-24 rounded-lg overflow-hidden border border-gray-300 hover:border-blue-500 transition">
-                  <img src="{{ asset('storage/' . $photo) }}" alt="Animal photo {{ $index + 1 }}"
-                    class="w-full h-full object-cover">
-                </a>
-                @endforeach
-              </div>
-            </div>
-            @endif
-
-            @if($application->status === 'confirmed')
-            <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <div class="flex items-start gap-2">
-                <i class="ph-fill ph-info text-blue-600 mt-0.5 flex-shrink-0"></i>
-                <div>
-                  <label class="text-sm font-medium text-blue-800 block mb-1">Next Steps</label>
-                  <p class="text-sm text-blue-700">Contact the applicant to determine if they can bring the animal to the facility or if retrieval is needed. Once the surrender is complete, mark this application as completed.</p>
+                <!-- Animal Photos Preview -->
+                @if($application->animal_photos)
+                <div class="mt-2">
+                  <button onclick="togglePhotos('{{ $application->id }}')" 
+                    class="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1">
+                    <i id="photos-icon-{{ $application->id }}" class="ph-fill ph-caret-right text-sm"></i>
+                    View Animal Photos ({{ count(json_decode($application->animal_photos)) }})
+                  </button>
+                  <div id="photos-{{ $application->id }}" class="hidden mt-2 flex flex-wrap gap-2">
+                    @foreach(json_decode($application->animal_photos) as $index => $photo)
+                    <a href="{{ asset('storage/' . $photo) }}" target="_blank"
+                      class="w-16 h-16 rounded-lg overflow-hidden border border-gray-300 hover:border-blue-500 transition">
+                      <img src="{{ asset('storage/' . $photo) }}" alt="Animal photo {{ $index + 1 }}"
+                        class="w-full h-full object-cover">
+                    </a>
+                    @endforeach
+                  </div>
                 </div>
+                @endif
               </div>
             </div>
-            @endif
-
-            @if($application->status === 'rejected' && $application->reject_reason)
-            <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
-              <label class="text-sm font-medium text-red-800 block mb-2">Rejection Reason</label>
-              <p class="text-sm text-red-700">{{ $application->reject_reason }}</p>
-            </div>
-            @endif
           </div>
 
           <!-- Action Buttons -->
-          <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3">
+          <div class="mt-3 pt-3 border-t border-gray-200 flex flex-wrap gap-2">
+            @if($application->status === 'to be confirmed')
+            <button type="button" onclick="openConfirmWithNotesModal('{{ $application->id }}')"
+              class="px-3 py-1.5 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition">
+              <i class="ph-fill ph-check-circle mr-1"></i>Confirm with Notes
+            </button>
+            <button type="button" onclick="openResendModal('{{ $application->id }}')"
+              class="px-3 py-1.5 text-xs border border-orange-300 text-orange-600 rounded hover:bg-orange-50 transition">
+              <i class="ph-fill ph-envelope-simple-open mr-1"></i>Resend Confirmation
+            </button>
+            @endif
+
             @if($application->status === 'confirmed')
-            <button type="button" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
-              onclick="showCompleteModal('{{ $application->id }}')">
-              <i class="ph-fill ph-check-circle mr-2"></i>Mark as Completed
+            <button type="button" onclick="openCompleteModal('{{ $application->id }}')"
+              class="px-3 py-1.5 text-xs bg-green-600 text-white rounded hover:bg-green-700 transition">
+              <i class="ph-fill ph-check-square mr-1"></i>Mark as Completed
             </button>
             @endif
 
             @if(in_array($application->status, ['to be confirmed', 'confirmed']))
-            <button type="button"
-              class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition"
-              onclick="showRejectModal('{{ $application->id }}')">
-              <i class="ph-fill ph-x-circle mr-2"></i>Reject
+            <button type="button" onclick="openRejectModal('{{ $application->id }}')"
+              class="px-3 py-1.5 text-xs border border-red-300 text-red-600 rounded hover:bg-red-50 transition">
+              <i class="ph-fill ph-x-circle mr-1"></i>Reject
+            </button>
+            @endif
+
+            <a href="{{ asset('storage/' . $application->valid_id_path) }}" target="_blank"
+              class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-center">
+              <i class="ph-fill ph-image mr-1"></i>View ID
+            </a>
+
+            @if(in_array($application->status, ['confirmed', 'completed']))
+            <button type="button" onclick="openAddNoteModal('{{ $application->id }}')"
+              class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition">
+              <i class="ph-fill ph-note-pencil mr-1"></i>Add Note
             </button>
             @endif
 
             @if(in_array($application->status, ['completed', 'rejected']))
-            <button type="button" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition"
-              onclick="showArchiveModal('{{ $application->id }}')">
-              <i class="ph-fill ph-archive mr-2"></i>Archive
+            <button type="button" onclick="openArchiveModal('{{ $application->id }}')"
+              class="px-3 py-1.5 text-xs border border-gray-300 text-gray-600 rounded hover:bg-gray-50 transition">
+              <i class="ph-fill ph-archive mr-1"></i>Archive
             </button>
             @endif
           </div>
+
+          <!-- Admin Notes Section -->
+         @if(in_array($application->status, ['confirmed', 'completed']))
+          <div class="mt-3 pt-3 border-t border-gray-200">
+            <button onclick="toggleAdminNotes('{{ $application->id }}')" 
+              class="w-full text-left px-3 py-2 hover:bg-gray-50 rounded-lg transition-colors flex items-center justify-between group">
+              <h4 class="text-sm font-semibold text-gray-700 flex items-center">
+                <i class="ph-fill ph-note-pencil mr-1"></i>
+                Admin Notes
+                @if($application->admin_notes)
+                <span class="ml-2 px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-600">
+                  {{ count(json_decode($application->admin_notes, true)) }}
+                </span>
+                @endif
+              </h4>
+              <i id="notes-icon-{{ $application->id }}" class="ph-fill ph-caret-right text-sm text-gray-400 group-hover:text-gray-600 transition-colors"></i>
+            </button>
+            
+            <div id="admin-notes-{{ $application->id }}" class="hidden mt-2">
+              @php
+              $adminNotes = $application->admin_notes ? json_decode($application->admin_notes, true) : [];
+              $adminNotes = array_reverse($adminNotes);
+              @endphp
+
+              @if(count($adminNotes) > 0)
+              <div class="space-y-2 max-h-48 overflow-y-auto bg-gray-50 rounded-lg p-3 border border-gray-200">
+                @foreach($adminNotes as $note)
+                <div class="bg-white rounded-lg p-3 border border-gray-100">
+                  <div class="flex items-start justify-between gap-2 mb-1">
+                    <span class="text-xs font-medium text-gray-700">{{ $note['admin_name'] ?? 'Admin' }}</span>
+                    <span class="text-gray-500 text-xs whitespace-nowrap">{{ \Carbon\Carbon::parse($note['created_at'])->format('M d, Y h:i A') }}</span>
+                  </div>
+                  <p class="text-sm text-gray-600">{{ $note['note'] }}</p>
+                </div>
+                @endforeach
+              </div>
+              @else
+              <div class="p-3 bg-gray-50 rounded-lg border border-gray-200 text-center">
+                <p class="text-sm text-gray-500 italic">No notes added yet.</p>
+              </div>
+              @endif
+            </div>
+          </div>
+          @endif
         </div>
       </div>
       @endforeach
@@ -333,181 +451,342 @@
 
     <!-- Pagination -->
     <div class="mt-6">
-      {{ $surrenderApplications->appends(request()->except('page'))->links() }}
+      {{ $surrenderApplications->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
     </div>
     @endif
   </div>
 
-  <!-- Complete Modal -->
-  <div id="completeModal"
-    class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+  <!-- Toast Notification -->
+  <div id="copyToast" class="fixed bottom-4 right-4 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg transform translate-x-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+    <i class="ph-fill ph-check-circle text-green-400"></i>
+    <span class="whitespace-nowrap">Transaction number copied!</span>
+  </div>
+
+  <!-- Confirm with Notes Modal -->
+  <div id="confirmWithNotesModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
     <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
-      <button id="closeCompleteModal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
-        <i class="ph-fill ph-x text-xl"></i>
-      </button>
-      <h2 class="text-lg font-semibold text-gray-800 mb-4">Mark as Completed</h2>
-      <p class="text-gray-700 mb-6">Are you sure you want to mark this surrender as completed?</p>
-      <div class="flex justify-end gap-3">
-        <button id="cancelComplete"
-          class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
-        <form id="completeForm" method="POST" action="{{ route('surrender-applications.completed') }}"
-          class="inline-block">
-          @csrf
-          @method('PATCH')
-          <input type="hidden" name="application_id" id="completeApplicationId">
-          <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
-            <i class="ph-fill ph-check-circle mr-2"></i>Confirm
-          </button>
+        <button onclick="closeModal('confirmWithNotesModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Confirm Application with Notes</h2>
+        <p class="text-sm text-gray-700 mb-4">Add a note to document the confirmation details and next steps.</p>
+        <form id="confirmWithNotesForm" method="POST" action="{{ route('admin.surrender.confirm-with-notes') }}">
+            @csrf
+            <input type="hidden" name="application_id" id="confirmWithNotesId">
+            <div class="mb-4">
+                <label for="confirmNote" class="block text-sm font-medium text-gray-700 mb-2">
+                    Confirmation Note <span class="text-red-600">*</span>
+                </label>
+                <textarea id="confirmNote" name="note" rows="4" required maxlength="1000"
+                    class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="Document confirmation details, contact information, or next steps..."></textarea>
+                <p class="text-xs text-gray-500 mt-1">Maximum 1000 characters</p>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('confirmWithNotesModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                    Confirm Application
+                </button>
+            </div>
         </form>
-      </div>
+    </div>
+  </div>
+
+  <!-- Add Note Modal -->
+  <div id="addNoteModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+        <button onclick="closeModal('addNoteModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <i class="ph-fill ph-note-pencil"></i>
+            Add Admin Note
+        </h2>
+        <p class="text-sm text-gray-700 mb-4">Add internal notes about this surrender application. These notes are only visible to admins.</p>
+        <form id="addNoteForm" method="POST" action="{{ route('admin.surrender.add-note') }}">
+            @csrf
+            <input type="hidden" name="application_id" id="addNoteApplicationId">
+            <div class="mb-4">
+                <label for="adminNote" class="block text-sm font-medium text-gray-700 mb-2">
+                    Note <span class="text-red-600">*</span>
+                </label>
+                <textarea id="adminNote" name="note" rows="4" required maxlength="1000"
+                    class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="Enter your note here..."></textarea>
+                <p class="text-xs text-gray-500 mt-1">Maximum 1000 characters</p>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('addNoteModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center gap-2">
+                    <i class="ph-fill ph-floppy-disk"></i>
+                    Save Note
+                </button>
+            </div>
+        </form>
+    </div>
+  </div>
+
+  <!-- Complete Modal -->
+  <div id="completeModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+        <button onclick="closeModal('completeModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Mark as Completed</h2>
+        <p class="text-sm text-gray-700 mb-4">Are you sure you want to mark this surrender as completed?</p>
+        <div class="bg-green-50 border border-green-200 rounded-lg p-3 mb-4">
+          <p class="text-sm text-green-800">
+            <i class="ph-fill ph-check-circle mr-1"></i>
+            This will notify the applicant that the surrender process is complete.
+          </p>
+        </div>
+        <form id="completeForm" method="POST" action="{{ route('surrender-applications.completed') }}">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="application_id" id="completeApplicationId">
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('completeModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
+                    <i class="ph-fill ph-check-square mr-2"></i>Mark as Completed
+                </button>
+            </div>
+        </form>
     </div>
   </div>
 
   <!-- Reject Modal -->
-  <div id="rejectModal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+  <div id="rejectModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
     <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
-      <button id="closeRejectModal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
-        <i class="ph-fill ph-x text-xl"></i>
-      </button>
-      <h2 class="text-lg font-semibold text-gray-800 mb-4">Reject Application</h2>
-      <p class="mb-2">Provide a reason for rejecting this application:</p>
-      <p class="my-2 text-red-500 text-sm"><i class="ph-fill ph-warning mr-1"></i>An email will be sent to the
-        applicant.</p>
-      <form id="rejectForm" method="POST" action="{{ route('surrender-applications.reject') }}">
-        @csrf
-        @method('PATCH')
-        <input type="hidden" name="application_id" id="rejectApplicationId">
-        <label for="rejectReason" class="block font-medium text-gray-700 mb-2">Reason <span
-            class="text-red-600">*</span></label>
-        <textarea id="rejectReason" name="reject_reason" rows="4" required maxlength="500"
-          class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-red-500 focus:border-red-500 mb-4"
-          placeholder="Explain why this application is being rejected..."></textarea>
-        <p class="text-xs text-gray-500 mb-4">Maximum 500 characters</p>
-        <div class="flex justify-end gap-3">
-          <button type="button" id="cancelReject"
-            class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
-          <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">
-            Reject Application
-          </button>
+        <button onclick="closeModal('rejectModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Reject Application</h2>
+        <p class="text-sm text-gray-700 mb-4">Please provide a reason for rejecting this application.</p>
+        <div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
+          <p class="text-sm text-red-800">
+            <i class="ph-fill ph-warning mr-1"></i>
+            An email notification will be sent to the applicant.
+          </p>
         </div>
-      </form>
+        <form id="rejectForm" method="POST" action="{{ route('surrender-applications.reject') }}">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="application_id" id="rejectApplicationId">
+            <div class="mb-4">
+                <label for="rejectReason" class="block text-sm font-medium text-gray-700 mb-2">
+                    Rejection Reason <span class="text-red-600">*</span>
+                </label>
+                <textarea id="rejectReason" name="reject_reason" rows="4" required maxlength="500"
+                    class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                    placeholder="Explain why this application is being rejected..."></textarea>
+                <p class="text-xs text-gray-500 mt-1">Maximum 500 characters</p>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('rejectModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">
+                    Reject Application
+                </button>
+            </div>
+        </form>
     </div>
   </div>
 
   <!-- Archive Modal -->
-  <div id="archiveModal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+  <div id="archiveModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
     <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
-      <button id="closeArchiveModal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
-        <i class="ph-fill ph-x text-xl"></i>
-      </button>
-      <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-        <i class="ph-fill ph-archive mr-2"></i>Confirm Archive
-      </h2>
-      <p class="mb-4">Are you sure you want to archive this application?</p>
-      <p class="mb-4 text-gray-500 text-sm">Archived applications won't appear in the main list.</p>
-      <form id="archiveForm" method="POST" action="{{ route('admin.surrender-applications.archive') }}">
-        @csrf
-        @method('PATCH')
-        <input type="hidden" name="application_id" id="archiveApplicationId">
-        <div class="flex justify-end gap-3">
-          <button type="button" id="cancelArchive"
-            class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
-          <button type="submit"
-            class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 flex items-center">
-            <i class="ph-fill ph-archive mr-2"></i>Archive
-          </button>
+        <button onclick="closeModal('archiveModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <i class="ph-fill ph-archive"></i>
+            Confirm Archive
+        </h2>
+        <p class="text-sm text-gray-700 mb-4">Are you sure you want to archive this surrender application?</p>
+        <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-4">
+          <p class="text-sm text-gray-700">
+            Archived applications will be moved to a separate section and won't appear in the main list.
+          </p>
         </div>
-      </form>
+        <form id="archiveForm" method="POST" action="{{ route('admin.surrender-applications.archive') }}">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="application_id" id="archiveApplicationId">
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('archiveModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 flex items-center gap-2">
+                    <i class="ph-fill ph-archive"></i>
+                    Confirm Archive
+                </button>
+            </div>
+        </form>
+    </div>
+  </div>
+
+  <!-- Resend Confirmation Modal -->
+  <div id="resendModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+        <button onclick="closeModal('resendModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Resend Confirmation Email</h2>
+        <p class="text-gray-700 mb-4">Are you sure you want to resend the confirmation email for this surrender application?</p>
+        <form id="resendForm" method="POST" action="" class="space-y-4">
+            @csrf
+            <input type="hidden" name="application_id" id="resendApplicationId">
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('resendModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600">
+                    <i class="ph-fill ph-envelope-simple-open mr-2"></i>Resend Email
+                </button>
+            </div>
+        </form>
     </div>
   </div>
 
   <script>
-    function toggleApplicationDetails(id) {
-      const details = document.getElementById('application-details-' + id);
-      const icon = document.getElementById('application-icon-' + id);
-
-      if (details.classList.contains('hidden')) {
-        details.classList.remove('hidden');
-        icon.classList.remove('ph-caret-right');
-        icon.classList.add('ph-caret-down');
-      } else {
-        details.classList.add('hidden');
-        icon.classList.remove('ph-caret-down');
-        icon.classList.add('ph-caret-right');
-      }
+    function toggleApplicant(applicationId) {
+      const element = document.getElementById(`applicant-${applicationId}`);
+      const icon = document.getElementById(`applicant-icon-${applicationId}`);
+      
+      element.classList.toggle('hidden');
+      icon.classList.toggle('ph-caret-right');
+      icon.classList.toggle('ph-caret-down');
     }
 
-    function showApplicationDetails(id, event) {
-      event.preventDefault();
-      toggleApplicationDetails(id);
+    function toggleReason(applicationId) {
+      const element = document.getElementById(`reason-${applicationId}`);
+      const icon = document.getElementById(`reason-icon-${applicationId}`);
+      
+      element.classList.toggle('hidden');
+      icon.classList.toggle('ph-caret-right');
+      icon.classList.toggle('ph-caret-down');
     }
 
-    function showCompleteModal(id) {
-      document.getElementById('completeApplicationId').value = id;
+    function togglePhotos(applicationId) {
+      const element = document.getElementById(`photos-${applicationId}`);
+      const icon = document.getElementById(`photos-icon-${applicationId}`);
+      
+      element.classList.toggle('hidden');
+      icon.classList.toggle('ph-caret-right');
+      icon.classList.toggle('ph-caret-down');
+    }
+
+    function copyToClipboard(text, element) {
+      navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById('copyToast');
+        toast.classList.remove('translate-x-20', 'opacity-0');
+        toast.classList.add('translate-x-0', 'opacity-100');
+        
+        const originalText = element.innerHTML;
+        element.innerHTML = text + ' <i class="ph-fill ph-check text-xs ml-1 text-green-600"></i>';
+        element.classList.add('text-green-600');
+        
+        setTimeout(() => {
+          toast.classList.remove('translate-x-0', 'opacity-100');
+          toast.classList.add('translate-x-20', 'opacity-0');
+        }, 3000);
+        
+        setTimeout(() => {
+          element.innerHTML = originalText;
+          element.classList.remove('text-green-600');
+        }, 2000);
+      }).catch((err) => {
+        console.error('Failed to copy: ' + err);
+      });
+    }
+
+    function openConfirmWithNotesModal(appId) {
+      document.getElementById('confirmWithNotesId').value = appId;
+      document.getElementById('confirmNote').value = '';
+      document.getElementById('confirmWithNotesModal').classList.remove('hidden');
+    }
+
+    function openAddNoteModal(appId) {
+      document.getElementById('addNoteApplicationId').value = appId;
+      document.getElementById('adminNote').value = '';
+      document.getElementById('addNoteModal').classList.remove('hidden');
+    }
+
+    function toggleAdminNotes(applicationId) {
+      const notesDiv = document.getElementById(`admin-notes-${applicationId}`);
+      const icon = document.getElementById(`notes-icon-${applicationId}`);
+      
+      notesDiv.classList.toggle('hidden');
+      icon.classList.toggle('ph-caret-right');
+      icon.classList.toggle('ph-caret-down');
+    }
+
+    function openCompleteModal(appId) {
+      document.getElementById('completeApplicationId').value = appId;
       document.getElementById('completeModal').classList.remove('hidden');
     }
 
-    function showRejectModal(id) {
-      document.getElementById('rejectApplicationId').value = id;
+    function openRejectModal(appId) {
+      document.getElementById('rejectApplicationId').value = appId;
+      document.getElementById('rejectReason').value = '';
       document.getElementById('rejectModal').classList.remove('hidden');
     }
 
-    function showArchiveModal(id) {
-      document.getElementById('archiveApplicationId').value = id;
+    function openArchiveModal(appId) {
+      document.getElementById('archiveApplicationId').value = appId;
       document.getElementById('archiveModal').classList.remove('hidden');
     }
 
-    // Modal close handlers
-    document.getElementById('closeCompleteModal').addEventListener('click', () => {
-      document.getElementById('completeModal').classList.add('hidden');
-    });
+    function openResendModal(appId) {
+      const form = document.getElementById('resendForm');
+      form.action = `/transactions/${appId}/resend-surrender-email`;
+      document.getElementById('resendApplicationId').value = appId;
+      document.getElementById('resendModal').classList.remove('hidden');
+    }
 
-    document.getElementById('cancelComplete').addEventListener('click', () => {
-      document.getElementById('completeModal').classList.add('hidden');
-    });
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
 
-    document.getElementById('closeRejectModal').addEventListener('click', () => {
-      document.getElementById('rejectModal').classList.add('hidden');
-    });
+    // Handle all form submissions and auto-disable buttons
+    document.addEventListener('DOMContentLoaded', function() {
+      const forms = document.querySelectorAll('form');
+      forms.forEach(form => {
+          form.addEventListener('submit', function(e) {
+            const submitButton = this.querySelector('button[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                const originalText = submitButton.innerHTML;
+                submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Processing...';
+                
+                submitButton.setAttribute('data-original-text', originalText);
+                
+                setTimeout(() => {
+                    if (submitButton.disabled) {
+                        submitButton.disabled = false;
+                        const original = submitButton.getAttribute('data-original-text');
+                        submitButton.innerHTML = original;
+                    }
+                }, 10000);
+            }
+        });
+      });
 
-    document.getElementById('cancelReject').addEventListener('click', () => {
-      document.getElementById('rejectModal').classList.add('hidden');
-    });
+      // Close modals on escape key
+      document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+              ['confirmWithNotesModal', 'addNoteModal', 'completeModal', 'rejectModal', 'archiveModal', 'resendModal'].forEach(modalId => {
+                  const modal = document.getElementById(modalId);
+                  if (modal && !modal.classList.contains('hidden')) {
+                      closeModal(modalId);
+                  }
+              });
+          }
+      });
 
-    document.getElementById('closeArchiveModal').addEventListener('click', () => {
-      document.getElementById('archiveModal').classList.add('hidden');
-    });
-
-    document.getElementById('cancelArchive').addEventListener('click', () => {
-      document.getElementById('archiveModal').classList.add('hidden');
-    });
-
-    // Close modals with Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        document.getElementById('completeModal').classList.add('hidden');
-        document.getElementById('rejectModal').classList.add('hidden');
-        document.getElementById('archiveModal').classList.add('hidden');
-      }
-    });
-
-    // Close when clicking outside
-    document.getElementById('completeModal').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) {
-        e.currentTarget.classList.add('hidden');
-      }
-    });
-
-    document.getElementById('rejectModal').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) {
-        e.currentTarget.classList.add('hidden');
-      }
-    });
-
-    document.getElementById('archiveModal').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) {
-        e.currentTarget.classList.add('hidden');
-      }
+      // Close modals on background click
+      ['confirmWithNotesModal', 'addNoteModal', 'completeModal', 'rejectModal', 'archiveModal', 'resendModal'].forEach(modalId => {
+          document.getElementById(modalId)?.addEventListener('click', (e) => {
+              if (e.target === e.currentTarget) {
+                  closeModal(modalId);
+              }
+          });
+      });
     });
   </script>
 </x-admin-layout>

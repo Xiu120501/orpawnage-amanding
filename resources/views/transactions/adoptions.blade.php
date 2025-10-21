@@ -5,6 +5,85 @@
       <p class="text-sm text-gray-600 mt-1">Track and manage your adoption applications</p>
     </div>
 
+    <!-- Adoption Process Steps - Card Layout -->
+    <div class="mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Step 1 -->
+        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
+            <h4 class="font-semibold text-gray-800 text-sm">Submit Application</h4>
+          </div>
+          <p class="text-xs text-gray-700">Complete the adoption form with accurate information. One active application at a time.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
+            <h4 class="font-semibold text-gray-800 text-sm">Confirm (24h)</h4>
+          </div>
+          <p class="text-xs text-gray-700">Confirm via email within <strong>24 hours</strong> or application auto-cancels.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
+            <h4 class="font-semibold text-gray-800 text-sm">Background Review</h4>
+          </div>
+          <p class="text-xs text-gray-700">Team reviews application. Priority to Angeles City residents.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
+            <h4 class="font-semibold text-gray-800 text-sm">Schedule (48h)</h4>
+          </div>
+          <p class="text-xs text-gray-700">Schedule visitation within <strong>48 hours</strong> or application auto-cancels.</p>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">5</div>
+            <h4 class="font-semibold text-gray-800 text-sm">Visit & Verify</h4>
+          </div>
+          <p class="text-xs text-gray-700">Bring valid ID and transaction number. Discuss pet care requirements.</p>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">6</div>
+            <h4 class="font-semibold text-gray-800 text-sm">Documentation</h4>
+          </div>
+          <p class="text-xs text-gray-700">Official photo with pet taken. Health card provided. Featured online.</p>
+        </div>
+
+        <!-- Step 7 -->
+        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">7</div>
+            <h4 class="font-semibold text-gray-800 text-sm">Post-Adoption</h4>
+          </div>
+          <p class="text-xs text-gray-700">Follow-up visits to ensure pet's happiness and wellbeing.</p>
+        </div>
+
+        <!-- Tip Card -->
+        <div class="bg-green-500/10 border border-green-400 rounded-lg p-4 md:col-span-2 lg:col-span-4">
+          <div class="flex items-center gap-3">
+            <i class="ph-fill ph-info text-green-700 text-lg mt-0.5 flex-shrink-0"></i>
+            <div>
+              <h4 class="font-semibold text-green-700 text-sm mb-1">Tips for Success</h4>
+              <p class="text-xs text-green-700">Check your email regularly, meet all deadlines, and bring required documents. Young kittens/puppies (3 months or younger) can go home immediately.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Global Alerts -->
     @if (session('success'))
     <div id="global-alert-success"
@@ -50,86 +129,202 @@
     </div>
     @endif
 
+    <!-- Pending Action Banners -->
+    @php
+      $unconfirmedApp = \App\Models\AdoptionApplication::where('user_id', Auth::id())->where('status', 'to be confirmed')->first();
+      $unscheduledApp = \App\Models\AdoptionApplication::where('user_id', Auth::id())->where('status', 'to be scheduled')->first();
+    @endphp
+
+    @if($unconfirmedApp)
+    <div class="mb-6 p-4 bg-orange-50 border-l-4 border-orange-400 rounded-r-lg flex items-start gap-3">
+      <i class="ph-fill ph-warning text-orange-600 text-xl mt-0.5 flex-shrink-0"></i>
+      <div class="flex-1">
+        <h3 class="font-semibold text-orange-800 mb-1">Action Required: Confirm Your Application</h3>
+        <p class="text-sm text-orange-700 mb-2">
+          Your adoption application (Transaction #<span class="font-medium">{{ $unconfirmedApp->transaction_number }}</span>) needs to be confirmed within <strong>24 hours</strong>. Please check your email for the confirmation link.
+        </p>
+        <p class="text-xs text-orange-600">
+          If you don't confirm within 24 hours, your application will be automatically cancelled.
+        </p>
+      </div>
+    </div>
+    @endif
+
+    @if($unscheduledApp)
+    <div class="mb-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-r-lg flex items-start gap-3">
+      <i class="ph-fill ph-warning text-yellow-600 text-xl mt-0.5 flex-shrink-0"></i>
+      <div class="flex-1">
+        <h3 class="font-semibold text-yellow-800 mb-1">Action Required: Schedule Your Visitation</h3>
+        <p class="text-sm text-yellow-700 mb-2">
+          Your confirmed adoption application (Transaction #<span class="font-medium">{{ $unscheduledApp->transaction_number }}</span>) is ready for scheduling. You have <strong>48 hours</strong> to set a visitation date.
+        </p>
+        <p class="text-xs text-yellow-600 mb-3">
+          If you don't schedule within 48 hours, your application will be automatically cancelled.
+        </p>
+        <button type="button" onclick="scrollToApp('{{ $unscheduledApp->id }}')" class="inline-flex items-center px-3 py-1.5 bg-yellow-600 text-white text-xs rounded hover:bg-yellow-700 transition">
+          <i class="ph-fill ph-calendar mr-1"></i>Schedule Now
+        </button>
+      </div>
+    </div>
+    @endif
+
     <!-- Status Tabs -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
-      <div class="border-b border-gray-200">
-        <nav class="flex overflow-x-auto scrollbar-hidden" aria-label="Tabs">
-          <a href="{{ request()->fullUrlWithQuery(['status' => '']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ !request('status') ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-files mr-2"></i>
-            All Applications
-          </a>
-          <a href="{{ request()->fullUrlWithQuery(['status' => 'to be confirmed']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ request('status') === 'to be confirmed' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-clock mr-2"></i>
-            Waiting Confirmation
-          </a>
-          <a href="{{ request()->fullUrlWithQuery(['status' => 'confirmed']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ request('status') === 'confirmed' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-check-circle mr-2"></i>
-            Confirmed
-          </a>
-          <a href="{{ request()->fullUrlWithQuery(['status' => 'to be scheduled']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ request('status') === 'to be scheduled' ? 'border-yellow-500 text-yellow-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-calendar mr-2"></i>
-            To Be Scheduled
-          </a>
-          <a href="{{ request()->fullUrlWithQuery(['status' => 'adoption on-going']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ request('status') === 'adoption on-going' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-hourglass mr-2"></i>
-            On-going
-          </a>
-          <a href="{{ request()->fullUrlWithQuery(['status' => 'picked up']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ request('status') === 'picked up' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-check-square mr-2"></i>
-            Adopted
-          </a>
-          <a href="{{ request()->fullUrlWithQuery(['status' => 'rejected']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ request('status') === 'rejected' ? 'border-red-500 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-x-circle mr-2"></i>
-            Rejected
-          </a>
-        </nav>
-      </div>
+        <div class="border-b border-gray-200">
+            <nav class="flex overflow-x-auto scrollbar-hidden" aria-label="Tabs">
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'to be confirmed']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ (request('status') === 'to be confirmed' || !request('status')) ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-clock mr-2"></i>
+                    Waiting Confirmation
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ (request('status') === 'to be confirmed' || !request('status')) ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\AdoptionApplication::where('user_id', Auth::id())
+                            ->where(function($q) {
+                                $q->where('status', 'to be confirmed')
+                                  ->orWhere(function($subQ) {
+                                      $subQ->where('status', 'archived')->where('previous_status', 'to be confirmed');
+                                  });
+                            })->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'confirmed']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'confirmed' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-check-circle mr-2"></i>
+                    Confirmed
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'confirmed' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\AdoptionApplication::where('user_id', Auth::id())
+                            ->where(function($q) {
+                                $q->where('status', 'confirmed')
+                                  ->orWhere(function($subQ) {
+                                      $subQ->where('status', 'archived')->where('previous_status', 'confirmed');
+                                  });
+                            })->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'to be scheduled']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'to be scheduled' ? 'border-yellow-500 text-yellow-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-calendar mr-2"></i>
+                    To Be Scheduled
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'to be scheduled' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\AdoptionApplication::where('user_id', Auth::id())
+                            ->where(function($q) {
+                                $q->where('status', 'to be scheduled')
+                                  ->orWhere(function($subQ) {
+                                      $subQ->where('status', 'archived')->where('previous_status', 'to be scheduled');
+                                  });
+                            })->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'adoption on-going']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'adoption on-going' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-hourglass mr-2"></i>
+                    On-going
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'adoption on-going' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\AdoptionApplication::where('user_id', Auth::id())
+                            ->where(function($q) {
+                                $q->where('status', 'adoption on-going')
+                                  ->orWhere(function($subQ) {
+                                      $subQ->where('status', 'archived')->where('previous_status', 'adoption on-going');
+                                  });
+                            })->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'picked up']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'picked up' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-check-square mr-2"></i>
+                    Adopted
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'picked up' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\AdoptionApplication::where('user_id', Auth::id())
+                            ->where(function($q) {
+                                $q->where('status', 'picked up')
+                                  ->orWhere(function($subQ) {
+                                      $subQ->where('status', 'archived')->where('previous_status', 'picked up');
+                                  });
+                            })->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'rejected']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'rejected' ? 'border-red-500 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-x-circle mr-2"></i>
+                    Rejected
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\AdoptionApplication::where('user_id', Auth::id())
+                            ->where(function($q) {
+                                $q->where('status', 'rejected')
+                                  ->orWhere(function($subQ) {
+                                      $subQ->where('status', 'archived')->where('previous_status', 'rejected');
+                                  });
+                            })->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'cancelled']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'cancelled' ? 'border-gray-500 text-gray-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-prohibit mr-2"></i>
+                    Cancelled
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'cancelled' ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\AdoptionApplication::where('user_id', Auth::id())
+                            ->where(function($q) {
+                                $q->where('status', 'cancelled')
+                                  ->orWhere(function($subQ) {
+                                      $subQ->where('status', 'archived')->where('previous_status', 'cancelled');
+                                  });
+                            })->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'all']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'all' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-files mr-2"></i>
+                    All Applications
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'all' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\AdoptionApplication::where('user_id', Auth::id())->where('status', '!=', 'archived')->count() }}
+                    </span>
+                </a>
+            </nav>
+        </div>
 
-      <!-- Search and Sort -->
-      <div class="p-4 bg-gray-50 border-b border-gray-200">
-        <form method="GET" action="{{ request()->url() }}" class="flex flex-wrap gap-4 items-center">
-          <div class="flex-1 min-w-[250px]">
-            <div class="relative">
-              <input type="text" name="search" value="{{ request('search') }}"
-                placeholder="Search by transaction number, email, or name"
-                class="w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 pl-10 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition" />
-              <div class="absolute left-3 inset-y-0 flex items-center h-full pointer-events-none">
-                <i class="ph-fill ph-magnifying-glass text-gray-500"></i>
-              </div>
-            </div>
-          </div>
+        <!-- Search and Sort -->
+        <div class="p-4 bg-gray-50 border-b border-gray-200">
+            <form method="GET" action="{{ request()->url() }}" class="flex flex-wrap gap-4 items-center">
+                <div class="flex-1 min-w-[250px]">
+                    <div class="relative">
+                        <input type="text" name="search" value="{{ request('search') }}"
+                            placeholder="Search by transaction number, email, or name"
+                            class="w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 pl-10 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition" />
+                        <div class="absolute left-3 inset-y-0 flex items-center h-full pointer-events-none">
+                            <i class="ph-fill ph-magnifying-glass text-gray-500"></i>
+                        </div>
+                    </div>
+                </div>
 
-          <select name="direction"
-            class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px]"
-            onchange="this.form.submit()">
-            <option value="desc" {{ request('direction', 'desc' )==='desc' ? 'selected' : '' }}>Newest First</option>
-            <option value="asc" {{ request('direction')==='asc' ? 'selected' : '' }}>Oldest First</option>
-          </select>
+                <select name="direction"
+                    class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px]"
+                    onchange="this.form.submit()">
+                    <option value="desc" {{ request('direction', 'desc' )==='desc' ? 'selected' : '' }}>Newest First</option>
+                    <option value="asc" {{ request('direction')==='asc' ? 'selected' : '' }}>Oldest First</option>
+                </select>
 
-          <input type="hidden" name="status" value="{{ request('status') }}" />
+                <input type="hidden" name="status" value="{{ request('status') }}" />
 
-          @if(request('search'))
-          <a href="{{ request()->fullUrlWithQuery(['search' => null]) }}"
-            class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition">
-            <i class="ph-fill ph-x mr-1"></i>Clear
-          </a>
-          @endif
-        </form>
-      </div>
+                @if(request('search'))
+                <a href="{{ request()->fullUrlWithQuery(['search' => null]) }}"
+                    class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition">
+                    <i class="ph-fill ph-x mr-1"></i>Clear
+                </a>
+                @endif
+            </form>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-6 mb-3">
+      {{ $adoptionApplications->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
     </div>
 
     @if($adoptionApplications->isEmpty())
@@ -139,338 +334,415 @@
     </div>
     @else
     <!-- Applications Grid -->
-    <div class="space-y-6">
+    <div class="space-y-4">
       @foreach($adoptionApplications as $application)
-      <div
-        class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
-        <!-- Application Header -->
-        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200 p-4 sm:p-6">
-          <div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
-            <!-- Pet Image -->
-            <a href="{{ asset('storage/' . $application->pet->image_path) }}" target="_blank"
-              class="flex-shrink-0 w-20 h-20 sm:w-32 sm:h-32 bg-gray-200 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow group mx-auto sm:mx-0">
-              <img src="{{ asset('storage/' . $application->pet->image_path) }}" alt="{{ $application->pet->pet_name }}"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
-            </a>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow" id="app-{{ $application->id }}">
+        <div class="p-4">
+          <div class="flex flex-col lg:flex-row gap-4">
+            <!-- Pet Image + Details (side by side on mobile, left column on desktop) -->
+            <div class="flex gap-4 lg:flex-1">
+              <!-- Pet Image -->
+              <a href="{{ asset('storage/' . $application->pet->image_path) }}" target="_blank"
+                class="flex-shrink-0 w-24 h-24 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
+                <img src="{{ asset('storage/' . $application->pet->image_path) }}" alt="{{ $application->pet->pet_name }}"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+              </a>
 
-            <div class="flex-1 min-w-0 w-full">
-              <div class="flex flex-col gap-4 mb-4">
-                <div class="min-w-0 flex-1">
-                  <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2 break-words">
+              <!-- Pet Details -->
+              <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <h2 class="text-lg font-bold text-gray-900 truncate cursor-pointer hover:text-blue-600 transition-colors group relative" 
+                      onclick="copyToClipboard('{{ $application->transaction_number }}', this)"
+                      title="Click to copy">
                     {{ $application->transaction_number }}
+                    <i class="ph-fill ph-copy text-sm ml-1 opacity-0 group-hover:opacity-100 transition-opacity"></i>
                   </h2>
-                  <div class="flex flex-wrap gap-2 mb-3">
-                    <span
-                      class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700 inline-flex items-center">
-                      <i class="ph-fill ph-paw-print mr-1 flex-shrink-0"></i>
-                      <span class="truncate max-w-[120px] sm:max-w-none">{{ strtolower($application->pet->pet_name) !==
-                        'n/a' ? ucwords($application->pet->pet_name) : 'Unnamed' }}</span>
-                    </span>
-                    <span
-                      class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700 whitespace-nowrap">
-                      <i class="ph-fill ph-calendar mr-1"></i>
-                      {{ $application->created_at->format('M d, Y') }}
-                    </span>
-                    <span class="px-2 sm:px-3 py-1 
-              {{ $application->status === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : '' }}
-              {{ $application->status === 'confirmed' ? 'bg-blue-100 text-blue-700' : '' }}
-              {{ $application->status === 'to be scheduled' ? 'bg-yellow-100 text-yellow-700' : '' }}
-              {{ $application->status === 'adoption on-going' ? 'bg-indigo-100 text-indigo-700' : '' }}
-              {{ $application->status === 'picked up' ? 'bg-green-100 text-green-700' : '' }}
-              {{ $application->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}
-              rounded-full text-xs sm:text-sm font-medium whitespace-nowrap">
-                      @switch($application->status)
-                      @case('to be confirmed')
-                      <i class="ph-fill ph-clock mr-1"></i>Waiting Confirmation
-                      @break
-                      @case('confirmed')
-                      <i class="ph-fill ph-check-circle mr-1"></i>Confirmed
-                      @break
-                      @case('to be scheduled')
-                      <i class="ph-fill ph-calendar mr-1"></i>To Be Scheduled
-                      @break
-                      @case('adoption on-going')
-                      <i class="ph-fill ph-hourglass mr-1"></i>On-going
-                      @break
-                      @case('picked up')
-                      <i class="ph-fill ph-check-square mr-1"></i>Adopted
-                      @break
-                      @case('rejected')
-                      <i class="ph-fill ph-x-circle mr-1"></i>Rejected
-                      @break
-                      @endswitch
-                    </span>
+                  <span class="px-2.5 py-1 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0
+                    {{ $application->status === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : '' }}
+                    {{ $application->status === 'confirmed' ? 'bg-blue-100 text-blue-700' : '' }}
+                    {{ $application->status === 'to be scheduled' ? 'bg-yellow-100 text-yellow-700' : '' }}
+                    {{ $application->status === 'adoption on-going' ? 'bg-indigo-100 text-indigo-700' : '' }}
+                    {{ $application->status === 'picked up' ? 'bg-green-100 text-green-700' : '' }}
+                    {{ $application->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}
+                    {{ $application->status === 'cancelled' ? 'bg-gray-100 text-gray-700' : '' }}">
+                    @switch($application->status)
+                      @case('to be confirmed') <i class="ph-fill ph-clock"></i> Waiting @break
+                      @case('confirmed') <i class="ph-fill ph-check-circle"></i> Confirmed @break
+                      @case('to be scheduled') <i class="ph-fill ph-calendar"></i> Schedule @break
+                      @case('adoption on-going') <i class="ph-fill ph-hourglass"></i> On-going @break
+                      @case('picked up') <i class="ph-fill ph-check-square"></i> Adopted @break
+                      @case('rejected') <i class="ph-fill ph-x-circle"></i> Rejected @break
+                      @case('cancelled') <i class="ph-fill ph-prohibit"></i> Cancelled @break
+                    @endswitch
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+                  <div>
+                    <span class="text-gray-500">Pet:</span>
+                    <span class="text-gray-900 font-medium ml-1">{{ strtolower($application->pet->pet_name) !== 'n/a' ? ucwords($application->pet->pet_name) : 'Unnamed' }}</span>
                   </div>
-                  <div
-                    class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
-                    <span class="flex items-center min-w-0">
-                      <i class="ph-fill ph-user mr-1 flex-shrink-0"></i>
-                      <span class="truncate">{{ $application->full_name }}</span>
-                    </span>
-                    <span class="flex items-center min-w-0">
-                      <i class="ph-fill ph-envelope mr-1 flex-shrink-0"></i>
-                      <span class="truncate">{{ $application->email }}</span>
-                    </span>
-                    <span class="flex items-center whitespace-nowrap">
-                      <i class="ph-fill ph-phone mr-1 flex-shrink-0"></i>
-                      {{ $application->contact_number }}
-                    </span>
+                  <div>
+                    <span class="text-gray-500">Species:</span>
+                    <span class="text-gray-900 ml-1">{{ $application->pet->species === 'feline' ? 'Cat' : 'Dog' }}</span>
+                  </div>
+                  @if($application->pet->breed)
+                  <div>
+                    <span class="text-gray-500">Breed:</span>
+                    <span class="text-gray-900 ml-1">{{ ucwords($application->pet->breed) }}</span>
+                  </div>
+                  @endif
+                  <div>
+                    <span class="text-gray-500">Color:</span>
+                    <span class="text-gray-900 ml-1">{{ ucwords($application->pet->color) }}</span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Age:</span>
+                    <span class="text-gray-900 ml-1">{{ $application->pet->formatted_age }} {{ $application->pet->age == 1 ? Str::singular($application->pet->age_unit) : Str::plural($application->pet->age_unit) }}</span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Sex:</span>
+                    <span class="text-gray-900 ml-1">{{ ucfirst($application->pet->sex) }}</span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Status:</span>
+                    <span class="text-gray-900 ml-1">{{ ucwords(str_replace('_', ' ', $application->pet->reproductive_status)) }}</span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Source:</span>
+                    <span class="text-gray-900 ml-1">{{ ucwords($application->pet->source) }}</span>
+                  </div>
+                  <div class="col-span-1 sm:col-span-2">
+                    <span class="text-gray-500">Applied:</span>
+                    <span class="text-gray-900 ml-1">{{ $application->created_at->format('M d, Y') }} <span class="text-gray-500 text-xs">({{ $application->created_at->diffForHumans() }})</span></span>
                   </div>
                 </div>
-              </div>
 
-              <!-- Toggle Button -->
-              <button onclick="toggleApplicationDetails('{{ $application->id }}')"
-                class="w-full bg-white hover:bg-gray-50 border border-gray-300 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-left transition-colors flex items-center justify-between group">
-                <span
-                  class="font-medium text-sm sm:text-base text-gray-700 group-hover:text-gray-900 flex items-center gap-2 min-w-0 flex-1">
-                  <i id="app-icon-{{ $application->id }}"
-                    class="ph-fill ph-caret-right text-gray-400 group-hover:text-blue-600 transition-transform duration-200 flex-shrink-0"></i>
-                  <span class="truncate">View Application Details</span>
-                </span>
-                <span class="text-xs sm:text-sm text-gray-500 ml-2 flex-shrink-0 whitespace-nowrap">
-                  {{ $application->created_at->diffForHumans() }}
-                </span>
+                @if($application->pickup_date)
+                <div class="mt-2 p-2 bg-indigo-50 border border-indigo-200 rounded text-xs">
+                  <i class="ph-fill ph-calendar-check text-indigo-700"></i>
+                  <span class="text-indigo-800 font-medium ml-1">Visit Date:</span>
+                  <span class="text-indigo-700 ml-1">{{ \Carbon\Carbon::parse($application->pickup_date)->format('M d, Y') }}</span>
+                </div>
+                @endif
+
+                @if($application->status === 'rejected' && $application->reject_reason)
+                <div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs">
+                  <div>
+                    <span class="text-red-800 font-medium">Reason:</span>
+                    <p class="text-red-700 mt-1">{{ $application->reject_reason }}</p>
+                  </div>
+                </div>
+                @endif
+
+                @if($application->status === 'cancelled' && $application->reject_reason)
+                <div class="mt-2 p-2 bg-gray-50 border border-gray-200 rounded text-xs">
+                  <div>
+                    <span class="text-gray-800 font-medium">Cancellation Reason:</span>
+                    <p class="text-gray-700 mt-1">{{ $application->reject_reason }}</p>
+                  </div>
+                </div>
+                @endif
+              </div>
+            </div>
+
+            <!-- Applicant Details (full width row on mobile, right column on desktop) -->
+            <div class="w-full lg:w-auto lg:flex-1 space-y-2 pt-4 border-t lg:border-t-0 lg:border-l lg:pl-4 border-gray-200">
+              <button onclick="toggleApplicant('{{ $application->id }}')" 
+                class="w-full text-left lg:cursor-default">
+                <h3 class="text-sm font-semibold text-gray-700 mb-2 flex items-center justify-between lg:justify-start">
+                  <span><i class="ph-fill ph-user-circle mr-1"></i>Applicant Details</span>
+                  <i id="applicant-icon-{{ $application->id }}" class="ph-fill ph-caret-right text-sm lg:hidden"></i>
+                </h3>
               </button>
-            </div>
-          </div>
-        </div>
+              
+              <div id="applicant-{{ $application->id }}" class="hidden lg:block">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-2 gap-y-1.5 text-sm">
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Name:</span>
+                    <span class="text-gray-900 font-medium">{{ $application->full_name }}</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Age:</span>
+                    <span class="text-gray-900">{{ $application->age }} years</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Email:</span>
+                    <span class="text-gray-900">{{ $application->email }}</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Phone:</span>
+                    <span class="text-gray-900">{{ $application->contact_number }}</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Citizenship:</span>
+                    <span class="text-gray-900">{{ $application->citizenship }}</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Status:</span>
+                    <span class="text-gray-900">{{ $application->civil_status }}</span>
+                  </div>
+                  <div class="flex items-start sm:col-span-2">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Address:</span>
+                    <span class="text-gray-900">{{ $application->address }}</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Has Pets:</span>
+                    <span class="text-gray-900">{{ $application->existing_pets }} pet(s)</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Visits Vet:</span>
+                    <span class="text-gray-900">{{ $application->visit_veterinarian }}</span>
+                  </div>
+                </div>
 
-        <!-- Application Details (Hidden by default) -->
-        <div id="app-details-{{ $application->id }}" class="hidden divide-y divide-gray-200">
-          <div class="p-6 bg-gray-50">
-            <!-- Pet Information -->
-            <div class="mb-6">
-              <h3 class="text-lg font-medium text-gray-700 mb-3 flex items-center">
-                <i class="ph-fill ph-paw-print mr-2"></i>Pet Information
-              </h3>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Pet Number</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ $application->pet->pet_number }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Species</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ $application->pet->species === 'feline' ? 'Cat' : 'Dog' }}
-                  </p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Age</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ $application->pet->formatted_age }} {{ $application->pet->age
-                    == 1 ? Str::singular($application->pet->age_unit) : Str::plural($application->pet->age_unit) }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Sex</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ ucfirst($application->pet->sex) }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Color</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ ucfirst($application->pet->color) }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Reproductive Status</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ ucfirst($application->pet->reproductive_status) }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Source</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ ucfirst($application->pet->source) }}</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Applicant Information -->
-            <div class="mb-6">
-              <h3 class="text-lg font-medium text-gray-700 mb-3 flex items-center">
-                <i class="ph-fill ph-user-circle mr-2"></i>Applicant Information
-              </h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Age</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ $application->age }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Birthdate</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ $application->birthdate ?
-                    \Carbon\Carbon::parse($application->birthdate)->format('M d, Y') : 'Not set' }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Address</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ $application->address }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Civil Status</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ $application->civil_status }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Citizenship</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ $application->citizenship }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Visits Veterinarian</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ $application->visit_veterinarian }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Existing Pets</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ $application->existing_pets }}</p>
-                </div>
-                <div>
-                  <label class="text-sm font-medium text-gray-600">Valid ID</label>
-                  <div class="mt-1">
-                    <a href="{{ asset('storage/' . $application->valid_id) }}" target="_blank"
-                      class="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-blue-600 hover:bg-blue-50 transition">
-                      <i class="ph-fill ph-image mr-2"></i>View ID
-                    </a>
+                <!-- Collapsible Reason -->
+                <div class="mt-2">
+                  <button onclick="toggleReason('{{ $application->id }}')" 
+                    class="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1">
+                    <i id="reason-icon-{{ $application->id }}" class="ph-fill ph-caret-right text-sm"></i>
+                    View Adoption Reason
+                  </button>
+                  <div id="reason-{{ $application->id }}" class="hidden mt-2 p-2 bg-gray-50 rounded text-xs text-gray-700 border border-gray-200">
+                    {{ $application->reason_for_adoption }}
                   </div>
                 </div>
               </div>
-              <div class="mt-4">
-                <label class="text-sm font-medium text-gray-600">Reason for Adoption</label>
-                <p class="mt-2 text-sm text-gray-900 whitespace-pre-line">{{ $application->reason_for_adoption }}</p>
-              </div>
             </div>
-
-            @if($application->pickup_date)
-            <div class="p-4 bg-indigo-50 border border-indigo-200 rounded-lg">
-              <label class="text-sm font-medium text-indigo-800 block mb-2">
-                <i class="ph-fill ph-calendar-check mr-1"></i>Scheduled Visitation Date
-              </label>
-              <p class="text-sm text-indigo-700">{{ \Carbon\Carbon::parse($application->pickup_date)->format('M d, Y')
-                }}</p>
-              <p class="text-xs text-indigo-600 mt-1">Please make sure to visit our office on the scheduled date for visitation.</p>
-            </div>
-            @endif
-
-            @if($application->status === 'rejected' && $application->reject_reason)
-            <div class="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-              <label class="text-sm font-medium text-red-800 block mb-2">Rejection Reason</label>
-              <p class="text-sm text-red-700">{{ $application->reject_reason }}</p>
-            </div>
-            @endif
           </div>
 
           <!-- Action Buttons -->
-          <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3">
+          <div class="mt-3 pt-3 border-t border-gray-200 flex flex-wrap gap-2">
             @if($application->status === 'to be confirmed')
-            <form method="POST" action="{{ url('/transactions/' . $application->id . '/resend-email') }}">
-              @csrf
-              <button type="submit"
-                class="px-4 py-2 border border-orange-300 text-orange-600 rounded-lg hover:bg-orange-50 transition">
-                <i class="ph-fill ph-envelope-simple-open mr-2"></i>Resend Confirmation
-              </button>
-            </form>
+            <button type="button" onclick="openResendModal('{{ $application->id }}')"
+              class="px-3 py-1.5 text-xs border border-orange-300 text-orange-600 rounded hover:bg-orange-50 transition">
+              <i class="ph-fill ph-envelope-simple-open mr-1"></i>Resend Confirmation
+            </button>
             @endif
 
             @if($application->status === 'to be scheduled')
             <button type="button" onclick="openScheduleModal('{{ $application->id }}')"
-              class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition">
-              <i class="ph-fill ph-calendar mr-2"></i>Schedule a Visit
+              class="px-3 py-1.5 text-xs bg-yellow-600 text-white rounded hover:bg-yellow-700 transition">
+              <i class="ph-fill ph-calendar mr-1"></i>Schedule Visit
             </button>
             @endif
+
+            <a href="{{ asset('storage/' . $application->valid_id) }}" target="_blank"
+              class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-center">
+              <i class="ph-fill ph-image mr-1"></i>View ID
+            </a>
 
             @if(in_array($application->status, ['to be confirmed', 'confirmed', 'to be scheduled']))
             <button type="button" onclick="openCancelModal('{{ $application->id }}')"
-              class="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition">
-              <i class="ph-fill ph-x-circle mr-2"></i>Cancel Application
+              class="px-3 py-1.5 text-xs border border-red-300 text-red-600 rounded hover:bg-red-50 transition ml-auto">
+              <i class="ph-fill ph-x mr-1"></i>Cancel Application
             </button>
             @endif
-
-            @if($application->status === 'picked up')
-            <div class="px-4 py-2 bg-green-100 text-green-700 rounded-lg text-sm font-medium">
-              <i class="ph-fill ph-check-circle mr-2"></i>Adoption Completed
-            </div>
-            @endif
           </div>
+
+          @if($application->status === 'picked up')
+          <div class="mt-3 pt-3 border-t border-gray-200">
+            <div class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded text-xs font-medium">
+              <i class="ph-fill ph-check-circle mr-1"></i>Adoption Completed on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
+            </div>
+          </div>
+          @endif
+
+          @if($application->status === 'rejected')
+          <div class="mt-3 pt-3 border-t border-gray-200">
+            <div class="inline-flex items-center px-3 py-1.5 bg-red-100 text-red-700 rounded text-xs font-medium">
+              <i class="ph-fill ph-x-circle mr-1"></i>Rejected on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
+            </div>
+          </div>
+          @endif
+
+          @if($application->status === 'cancelled')
+          <div class="mt-3 pt-3 border-t border-gray-200">
+            <div class="inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-700 rounded text-xs font-medium">
+              <i class="ph-fill ph-prohibit mr-1"></i>Cancelled on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
+            </div>
+          </div>
+          @endif
         </div>
       </div>
       @endforeach
     </div>
-
-    <!-- Pagination -->
-    <div class="mt-6">
-      {{ $adoptionApplications->appends(request()->except('page'))->links() }}
-    </div>
     @endif
   </div>
 
-  <!-- Cancel Confirmation Modal -->
-  <div id="cancelModal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+  <!-- Toast Notification -->
+  <div id="copyToast" class="fixed bottom-4 left-4 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+    <i class="ph-fill ph-check-circle text-green-400"></i>
+    <span class="whitespace-nowrap">Transaction number copied!</span>
+  </div>
+
+  <!-- Resend Confirmation Modal -->
+  <div id="resendModal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
     <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
-      <button id="closeCancelModal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
-        <i class="ph-fill ph-x text-xl"></i>
-      </button>
-      <h2 class="text-lg font-semibold text-gray-800 mb-4">Cancel Application</h2>
-      <p class="text-gray-700 mb-6">Are you sure you want to cancel this adoption application? This action will remove
-        your application from our records.</p>
-      <div class="flex justify-end gap-3">
-        <button id="cancelCancelBtn"
-          class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
-        <form id="cancelForm" method="POST" action="" class="inline-block">
-          @csrf
-          @method('DELETE')
-          <button type="submit" class="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600">
-            Confirm Cancel
-          </button>
+        <button id="closeResendModal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Resend Confirmation Email</h2>
+        <p class="text-gray-700 mb-4">Are you sure you want to resend the confirmation email for this application?</p>
+        <form id="resendForm" method="POST" action="" class="space-y-4">
+            @csrf
+            <div class="flex justify-end gap-3">
+                <button type="button" id="cancelResendBtn" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="ph-fill ph-envelope-simple-open mr-2"></i>Resend Email
+                </button>
+            </div>
         </form>
-      </div>
     </div>
   </div>
 
-  <!-- Schedule Pickup Modal -->
-  <div id="scheduleModal"
-    class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+
+ <!-- Cancel Modal -->
+  <div id="cancelModal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
     <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
-      <button id="closeScheduleModal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
-        <i class="ph-fill ph-x text-xl"></i>
-      </button>
-      <h2 class="text-lg font-semibold text-gray-800 mb-4">Schedule a Visit</h2>
-      <p class="text-sm text-gray-600 mb-4">Please select a weekday (Monday-Friday) within the next 7 business days.</p>
-      <form id="scheduleForm" method="POST" action="{{ url('/transactions/schedule-pickup') }}">
-        @csrf
-        <input type="hidden" name="application_id" id="scheduleAppId">
-        <div class="mb-4">
-          <label class="text-sm font-medium text-gray-600 block mb-2">Visit on <span
-              class="text-red-600">*</span></label>
-          <input type="date" name="pickup_date" id="pickupDateInput"
-            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500"
-            required min="" max="">
-        </div>
-        <div class="flex justify-end gap-3">
-          <button type="button" id="cancelScheduleBtn"
-            class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
-          <button type="submit" class="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700">
-            <i class="ph-fill ph-calendar mr-2"></i>Submit
-          </button>
-        </div>
-      </form>
+        <button id="closeCancelModal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Cancel Application</h2>
+        <p class="text-gray-700 mb-4">Are you sure you want to cancel this adoption application?</p>
+        <form id="cancelForm" method="POST" action="" class="space-y-4">
+            @csrf
+            @method('POST')
+            <div>
+                <label for="cancelReason" class="block text-sm font-medium text-gray-700 mb-2">Reason for cancellation (optional)</label>
+                <textarea id="cancelReason" name="cancel_reason" rows="3" placeholder="Tell us why you're cancelling (optional)"
+                    class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 transition"></textarea>
+                <p class="text-xs text-gray-500 mt-1">Maximum 500 characters</p>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" id="cancelCancelBtn" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Confirm Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+  </div>
+
+  <!-- Schedule Modal -->
+  <div id="scheduleModal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+        <button id="closeScheduleModal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Schedule a Visit</h2>
+        <p class="text-sm text-gray-600 mb-2">Please select a weekday (Monday-Friday) within the next 7 business days.</p>
+        <p class="text-sm text-gray-600 mb-4">
+            <strong>Business Hours:</strong> 8:00 AM - 5:00 PM<br>
+            Please come as early as you can during these hours. Contact us if you cannot make it.
+        </p>
+        <form id="scheduleForm" method="POST" action="">
+            @csrf
+            <input type="hidden" name="application_id" id="scheduleAppId">
+            <div class="mb-4">
+                <label class="text-sm font-medium text-gray-600 block mb-2">Visit Date <span class="text-red-600">*</span></label>
+                <input type="date" name="pickup_date" id="pickupDateInput" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500" required min="" max="">
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" id="cancelScheduleBtn" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="ph-fill ph-calendar mr-2"></i>Submit
+                </button>
+            </div>
+        </form>
     </div>
   </div>
 
   <script>
-    function toggleApplicationDetails(id) {
-      const details = document.getElementById('app-details-' + id);
-      const icon = document.getElementById('app-icon-' + id);
-
-      if (details.classList.contains('hidden')) {
-        details.classList.remove('hidden');
-        icon.classList.remove('ph-caret-right');
-        icon.classList.add('ph-caret-down');
-      } else {
-        details.classList.add('hidden');
-        icon.classList.remove('ph-caret-down');
-        icon.classList.add('ph-caret-right');
+    function scrollToApp(id) {
+      const element = document.getElementById('app-' + id);
+      if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => {
+              openScheduleModal(id);
+          }, 300);
       }
     }
 
+    function copyToClipboard(text, element) {
+      navigator.clipboard.writeText(text).then(function() {
+          // Show toast notification
+          const toast = document.getElementById('copyToast');
+          toast.classList.remove('translate-y-20', 'opacity-0');
+          toast.classList.add('translate-y-0', 'opacity-100');
+          
+          // Visual feedback on the element
+          const originalText = element.innerHTML;
+          element.innerHTML = text + ' <i class="ph-fill ph-check text-sm ml-1 text-green-600"></i>';
+          element.classList.add('text-green-600');
+          
+          // Hide toast after 3 seconds
+          setTimeout(function() {
+              toast.classList.remove('translate-y-0', 'opacity-100');
+              toast.classList.add('translate-y-20', 'opacity-0');
+          }, 3000);
+          
+          // Reset element after 2 seconds
+          setTimeout(function() {
+              element.innerHTML = originalText;
+              element.classList.remove('text-green-600');
+          }, 2000);
+      }).catch(function(err) {
+          alert('Failed to copy: ' + err);
+      });
+    }
+
+    function toggleApplicant(id) {
+      // Only toggle on mobile (not on desktop)
+      if (window.innerWidth >= 1024) return;
+      
+      const applicant = document.getElementById('applicant-' + id);
+      const icon = document.getElementById('applicant-icon-' + id);
+      
+      if (applicant.classList.contains('hidden')) {
+          applicant.classList.remove('hidden');
+          icon.classList.remove('ph-caret-right');
+          icon.classList.add('ph-caret-down');
+      } else {
+          applicant.classList.add('hidden');
+          icon.classList.remove('ph-caret-down');
+          icon.classList.add('ph-caret-right');
+      }
+    }
+
+    function toggleReason(id) {
+      const reason = document.getElementById('reason-' + id);
+      const icon = document.getElementById('reason-icon-' + id);
+      if (reason.classList.contains('hidden')) {
+          reason.classList.remove('hidden');
+          icon.classList.remove('ph-caret-right');
+          icon.classList.add('ph-caret-down');
+      } else {
+          reason.classList.add('hidden');
+          icon.classList.remove('ph-caret-down');
+          icon.classList.add('ph-caret-right');
+      }
+    }
+
+    function openResendModal(appId) {
+      const form = document.getElementById('resendForm');
+      form.action = `/transactions/${appId}/resend-email`;
+      document.getElementById('resendModal').classList.remove('hidden');
+    }
+
     function openCancelModal(appId) {
-      document.getElementById('cancelForm').action = `/transactions/adoption-status/${appId}`;
+      const form = document.getElementById('cancelForm');
+      form.action = `/transactions/adoption-status/${appId}`;
       document.getElementById('cancelModal').classList.remove('hidden');
     }
 
     function openScheduleModal(appId) {
+      const form = document.getElementById('scheduleForm');
+      form.action = `/transactions/schedule-visit/${appId}`; // Add the ID to the URL
+      
       document.getElementById('scheduleAppId').value = appId;
-      const formAction = `/transactions/schedule-pickup/${appId}`;
-      document.getElementById('scheduleForm').action = formAction;
-
+      
+      // Set date constraints - cannot select today, only weekdays within next 7 business days
       const allowedDates = getNext7BusinessDays();
       const input = document.getElementById('pickupDateInput');
 
@@ -478,12 +750,13 @@
       input.max = allowedDates[allowedDates.length - 1];
       input.value = '';
 
+      // Add validation to prevent weekend selection
       input.addEventListener('input', function() {
-        const selectedDate = new Date(this.value);
-        if (isWeekend(selectedDate)) {
-          alert('Weekends are not allowed. Please select a weekday (Monday-Friday).');
-          this.value = '';
-        }
+          const selectedDate = new Date(this.value);
+          if (isWeekend(selectedDate)) {
+              alert('Weekends are not allowed. Please select a weekday (Monday-Friday).');
+              this.value = '';
+          }
       });
 
       document.getElementById('scheduleModal').classList.remove('hidden');
@@ -497,14 +770,17 @@
     function getNext7BusinessDays() {
       const days = [];
       let date = new Date();
+      
+      // Start from tomorrow (cannot select today)
+      date.setDate(date.getDate() + 1);
+      
       let daysAdded = 0;
-
       while (daysAdded < 7) {
-        if (!isWeekend(date)) {
-          days.push(formatDate(date));
-          daysAdded++;
-        }
-        date.setDate(date.getDate() + 1);
+          if (!isWeekend(date)) {
+              days.push(formatDate(date));
+              daysAdded++;
+          }
+          date.setDate(date.getDate() + 1);
       }
 
       return days;
@@ -517,42 +793,86 @@
       return `${year}-${month}-${day}`;
     }
 
-    // Close modals
-    document.getElementById('closeCancelModal').addEventListener('click', () => {
-      document.getElementById('cancelModal').classList.add('hidden');
-    });
+    // Handle all form submissions and auto-disable buttons
+    document.addEventListener('DOMContentLoaded', function() {  
+      // Handle all form submissions
+      const forms = document.querySelectorAll('form');
+      forms.forEach(form => {
+          form.addEventListener('submit', function(e) {
+            const submitButton = this.querySelector('button[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                const originalText = submitButton.innerHTML;
+                submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Processing...';
+                
+                // Store original content for potential reset
+                submitButton.setAttribute('data-original-text', originalText);
+                
+                // Safety net - re-enable after 10 seconds if form doesn't submit
+                setTimeout(() => {
+                    if (submitButton.disabled) {
+                        submitButton.disabled = false;
+                        const original = submitButton.getAttribute('data-original-text');
+                        submitButton.innerHTML = original;
+                        console.log('Form submission timeout - re-enabling button');
+                    }
+                }, 10000);
+            }
+        });
+      });
+    
+      // Modal event listeners
+      document.getElementById('closeResendModal')?.addEventListener('click', () => {
+          document.getElementById('resendModal').classList.add('hidden');
+      });
 
-    document.getElementById('cancelCancelBtn').addEventListener('click', () => {
-      document.getElementById('cancelModal').classList.add('hidden');
-    });
+      document.getElementById('cancelResendBtn')?.addEventListener('click', () => {
+          document.getElementById('resendModal').classList.add('hidden');
+      });
 
-    document.getElementById('closeScheduleModal').addEventListener('click', () => {
-      document.getElementById('scheduleModal').classList.add('hidden');
-    });
+      document.getElementById('closeCancelModal')?.addEventListener('click', () => {
+          document.getElementById('cancelModal').classList.add('hidden');
+      });
 
-    document.getElementById('cancelScheduleBtn').addEventListener('click', () => {
-      document.getElementById('scheduleModal').classList.add('hidden');
-    });
+      document.getElementById('cancelCancelBtn')?.addEventListener('click', () => {
+          document.getElementById('cancelModal').classList.add('hidden');
+      });
 
-    // Close modals with Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        document.getElementById('cancelModal').classList.add('hidden');
-        document.getElementById('scheduleModal').classList.add('hidden');
-      }
-    });
+      document.getElementById('closeScheduleModal')?.addEventListener('click', () => {
+          document.getElementById('scheduleModal').classList.add('hidden');
+      });
 
-    // Close when clicking outside
-    document.getElementById('cancelModal').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) {
-        e.currentTarget.classList.add('hidden');
-      }
-    });
+      document.getElementById('cancelScheduleBtn')?.addEventListener('click', () => {
+          document.getElementById('scheduleModal').classList.add('hidden');
+      });
 
-    document.getElementById('scheduleModal').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) {
-        e.currentTarget.classList.add('hidden');
-      }
+      // Close modals on escape key
+      document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+              document.getElementById('resendModal')?.classList.add('hidden');
+              document.getElementById('cancelModal')?.classList.add('hidden');
+              document.getElementById('scheduleModal')?.classList.add('hidden');
+          }
+      });
+
+      // Close modals on background click
+      document.getElementById('resendModal')?.addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) {
+              e.currentTarget.classList.add('hidden');
+          }
+      });
+
+      document.getElementById('cancelModal')?.addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) {
+              e.currentTarget.classList.add('hidden');
+          }
+      });
+
+      document.getElementById('scheduleModal')?.addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) {
+              e.currentTarget.classList.add('hidden');
+          }
+      });
     });
   </script>
 </x-transactions-layout>

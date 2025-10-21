@@ -20,7 +20,7 @@
     }
   </style>
   <!-- ========== START OF HERO CAROUSEL ========== -->
-  <div class="relative w-full h-screen 4xl:h-50 overflow-hidden pb-[env(safe-area-inset-bottom)] md:pb-0">
+  <div class="relative w-full h-[70vh] overflow-hidden">
     <!-- Carousel wrapper -->
     <div id="default-carousel" class="relative w-full h-full flex transition-transform duration-[1100ms] ease-in-out"
       data-carousel="static">

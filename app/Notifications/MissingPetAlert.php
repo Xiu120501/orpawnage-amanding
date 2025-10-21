@@ -58,7 +58,7 @@ class MissingPetAlert extends Notification implements ShouldQueue
         ->line('**Owner:** ' . $this->report->owner_name)
         ->line('**Phone:** ' . $this->report->contact_no)
         ->line('')
-        ->action('You may also help us find other missing pets', url('/missing-pets-browse'));
+        ->action('View Missing Pet Details', url('/missing-pets/' . $this->report->slug));
 
       // Add reporter-specific message
       if ($notifiable->id === $this->report->user_id) {

@@ -1,6 +1,6 @@
 <x-layout>
   <!-- Hero -->
-  <section id="mainContent" class="relative min-h-screen bg-gradient-to-b from-orange-50 to-white">
+  <section id="mainContent" class="relative min-h-screen py-6 sm:py-16">
 
     <!-- Desktop/Large screens: warm gradient + subtle pattern background -->
     <div class="hidden sm:block absolute inset-0 z-0">
@@ -190,37 +190,6 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      const header = document.getElementById('main-header');
-      const mainContent = document.getElementById('mainContent');
-      const adminIndicator = document.getElementById('adminIndicator');
-
-      const EXTRA_TOP_SPACING_PX = 8;
-
-      function computeHeights() {
-        const headerHeight = header ? header.offsetHeight : 0;
-        const adminHeight = adminIndicator ? adminIndicator.offsetHeight : 0;
-        return { headerHeight, adminHeight };
-      }
-
-      function updateHeaderSpacer() {
-        if (!mainContent) return;
-        const { headerHeight, adminHeight } = computeHeights();
-        const totalTop = (headerHeight || 0) + (adminHeight || 0);
-
-        mainContent.style.marginTop = '0px';
-        mainContent.style.paddingTop = `${(totalTop + EXTRA_TOP_SPACING_PX) * .8}px`;
-        mainContent.style.paddingBottom = `${(totalTop + EXTRA_TOP_SPACING_PX * .8)}px`;
-      }
-
-      updateHeaderSpacer();
-      window.addEventListener('resize', updateHeaderSpacer);
-
-      if (window.ResizeObserver) {
-        const ro = new ResizeObserver(updateHeaderSpacer);
-        if (header) ro.observe(header);
-        if (adminIndicator) ro.observe(adminIndicator);
-      }
-
       // Modal functionality with navigation
       const modal = document.getElementById('imageModal');
       const modalImg = document.getElementById('modalImage');

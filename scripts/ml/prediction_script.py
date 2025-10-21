@@ -235,8 +235,7 @@ available_query = """
     WHERE p.archived_at IS NULL
     AND p.id NOT IN (
         SELECT DISTINCT pet_id FROM adoption_applications
-        WHERE status IN ('picked up', 'to be confirmed', 'confirmed', 'to be scheduled',
-                         'adoption on-going', 'to be picked up', 'archived')
+        WHERE status IN ('to be scheduled', 'adoption on-going', 'picked up')
     )
 """
 available_pets = pd.read_sql(available_query, db_connection)

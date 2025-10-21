@@ -11,9 +11,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 class SurrenderApplicationController extends Controller
 {
+  const MAX_IMAGE_SIZE = 1024;
+  const IMAGE_QUALITY = 85;
+  const MAX_IMAGE_WIDTH = 1200;
+  const MAX_IMAGE_HEIGHT = 1200;
+
   public function index()
   {
     $sort = request('sort', 'created_at');
@@ -30,8 +37,12 @@ class SurrenderApplicationController extends Controller
       ->where('status', '!=', 'archived')
       ->orderBy($sort, $direction);
 
+    // Status filter - default to 'confirmed' when no status is provided
     if ($status && $status !== 'all') {
       $query->where('status', $status);
+    } else if (!$status) {
+      // When no status is provided, default to 'confirmed'
+      $query->where('status', 'confirmed');
     }
 
     if ($search) {
@@ -71,9 +82,9 @@ class SurrenderApplicationController extends Controller
       'breed' => ['nullable', 'string', 'max:255'],
       'sex' => ['required', 'string', 'in:Male,Female,Unknown'],
       'reason' => ['required', 'string', 'max:1000'],
-      'valid_id' => ['required', 'file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
+      'valid_id' => ['required', 'file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:' . self::MAX_IMAGE_SIZE],
       'animal_photos' => ['required', 'array', 'max:5'],
-      'animal_photos.*' => ['file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
+      'animal_photos.*' => ['file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:' . self::MAX_IMAGE_SIZE],
       'declaration' => ['required', 'accepted'],
     ]);
 
@@ -120,16 +131,15 @@ class SurrenderApplicationController extends Controller
     $validated['reason'] = trim($validated['reason']);
     $validated['transaction_number'] = $this->generateUniqueTransactionNumber();
 
-    $validIdExtension = $request->valid_id->getClientOriginalExtension();
-    $validIdFilename = str_replace(' ', '_', $validated['email']) . '_' . $validated['transaction_number'] . '.' . $validIdExtension;
-    $validIdPath = $request->file('valid_id')->storeAs('valid_ids', $validIdFilename, 'public');
+    // Optimize and upload valid ID
+    $validIdPath = $this->optimizeAndStoreImage($request->file('valid_id'), $validated['email'], $validated['transaction_number']);
     $validated['valid_id_path'] = $validIdPath;
 
+    // Optimize and upload animal photos
     $animalPhotos = [];
     foreach ($request->file('animal_photos') as $index => $photo) {
-      $photoName = "animal_photo_{$validated['transaction_number']}_{$index}." . $photo->getClientOriginalExtension();
-      $path = $photo->storeAs('surrender_animal_photos', $photoName, 'public');
-      $animalPhotos[] = $path;
+      $photoPath = $this->optimizeAndStoreAnimalPhoto($photo, $validated['transaction_number'], $index);
+      $animalPhotos[] = $photoPath;
     }
     $validated['animal_photos'] = json_encode($animalPhotos);
 
@@ -201,6 +211,81 @@ class SurrenderApplicationController extends Controller
     ]);
   }
 
+  /**
+   * Confirm surrender application with admin notes
+   */
+  public function confirmWithNotes(Request $request)
+  {
+    $request->validate([
+      'application_id' => ['required', 'exists:surrender_applications,id'],
+      'note' => ['required', 'string', 'max:1000'],
+    ]);
+
+    $application = SurrenderApplication::with(['user'])->findOrFail($request->application_id);
+
+    if ($application->status !== 'to be confirmed') {
+      return redirect()->back()->with('error', 'Application must be in "to be confirmed" status.');
+    }
+
+    // Get existing notes or initialize empty array
+    $adminNotes = $application->admin_notes ? json_decode($application->admin_notes, true) : [];
+
+    // Add confirmation note
+    $adminNotes[] = [
+      'note' => $request->note,
+      'admin_name' => Auth::user()->name ?? 'Admin',
+      'admin_id' => Auth::id(),
+      'created_at' => now()->toDateTimeString(),
+      'type' => 'confirmation'
+    ];
+
+    // Update application
+    $application->update([
+      'status' => 'confirmed',
+      'confirmed_at' => now(),
+      'admin_notes' => json_encode($adminNotes)
+    ]);
+
+    $application->user->notify(new SurrenderStatusNotification($application->id));
+
+    return redirect()->back()->with('success', 'Application confirmed with notes.');
+  }
+
+  /**
+   * Add admin note to surrender application
+   */
+  public function addNote(Request $request)
+  {
+    $request->validate([
+      'application_id' => ['required', 'exists:surrender_applications,id'],
+      'note' => ['required', 'string', 'max:1000'],
+    ]);
+
+    $application = SurrenderApplication::findOrFail($request->application_id);
+
+    // Ensure only confirmed and completed applications can have notes
+    if (!in_array($application->status, ['confirmed', 'completed'])) {
+      return redirect()->back()->with('error', 'Notes can only be added to confirmed or completed surrenders.');
+    }
+
+    // Get existing notes or initialize empty array
+    $adminNotes = $application->admin_notes ? json_decode($application->admin_notes, true) : [];
+
+    // Add new note
+    $adminNotes[] = [
+      'note' => $request->note,
+      'admin_name' => Auth::user()->name ?? 'Admin',
+      'admin_id' => Auth::id(),
+      'created_at' => now()->toDateTimeString()
+    ];
+
+    // Save notes
+    $application->admin_notes = json_encode($adminNotes);
+    $application->save();
+
+    return redirect()->back()->with('success', 'Admin note added successfully.');
+  }
+
   public function markAsCompleted(Request $request)
   {
     $application = SurrenderApplication::with(['user'])->findOrFail($request->application_id);
@@ -254,6 +339,30 @@ class SurrenderApplicationController extends Controller
     return redirect()->back()->with('success', 'Surrender application archived.');
   }
 
+  public function unarchive(Request $request)
+  {
+    $request->validate([
+      'application_id' => 'required|exists:surrender_applications,id'
+    ]);
+
+    $application = SurrenderApplication::findOrFail($request->application_id);
+
+    if ($application->status !== 'archived') {
+      return redirect()->back()->with('error', 'Only archived applications can be unarchived.');
+    }
+
+    if (!$application->previous_status) {
+      return redirect()->back()->with('error', 'Cannot unarchive application: previous status not found.');
+    }
+
+    $application->update([
+      'status' => $application->previous_status,
+      'previous_status' => null
+    ]);
+
+    return redirect()->back()->with('success', 'Surrender application unarchived successfully.');
+  }
+
   public function resendEmail($id)
   {
     $application = SurrenderApplication::findOrFail($id);
@@ -288,5 +397,70 @@ class SurrenderApplicationController extends Controller
     } while (SurrenderApplication::where('transaction_number', $transactionNumber)->exists());
 
     return $transactionNumber;
+  }
+
+  /**
+   * Optimize and store uploaded image with reduced file size using Intervention Image
+   */
+  private function optimizeAndStoreImage($imageFile, $email, $transactionNumber)
+  {
+    // Create image instance using ImageManager with Driver
+    $manager = new ImageManager(new Driver());
+    $image = $manager->read($imageFile);
+
+    $filename = str_replace(' ', '_', $email) . '_' . $transactionNumber . '.webp';
+
+    // Optimize image dimensions
+    $this->optimizeImageDimensions($image);
+
+    // Encode as WebP with quality setting for best compression
+    $optimizedImage = $image->toWebp(self::IMAGE_QUALITY);
+
+    // Store the optimized image
+    $path = 'valid_ids/' . $filename;
+    Storage::disk('public')->put($path, $optimizedImage);
+
+    return $path;
+  }
+
+  /**
+   * Optimize and store animal photo with reduced file size
+   */
+  private function optimizeAndStoreAnimalPhoto($imageFile, $transactionNumber, $index)
+  {
+    // Create image instance using ImageManager with Driver
+    $manager = new ImageManager(new Driver());
+    $image = $manager->read($imageFile);
+
+    $filename = "animal_photo_{$transactionNumber}_{$index}.webp";
+
+    // Optimize image dimensions
+    $this->optimizeImageDimensions($image);
+
+    // Encode as WebP with quality setting for best compression
+    $optimizedImage = $image->toWebp(self::IMAGE_QUALITY);
+
+    // Store the optimized image
+    $path = 'surrender_animal_photos/' . $filename;
+    Storage::disk('public')->put($path, $optimizedImage);
+
+    return $path;
+  }
+
+  /**
+   * Optimize image dimensions for file size reduction
+   */
+  private function optimizeImageDimensions($image)
+  {
+    $currentWidth = $image->width();
+    $currentHeight = $image->height();
+
+    // Only resize if image is larger than our maximum dimensions
+    if ($currentWidth > self::MAX_IMAGE_WIDTH || $currentHeight > self::MAX_IMAGE_HEIGHT) {
+      $image->scale(
+        width: self::MAX_IMAGE_WIDTH,
+        height: self::MAX_IMAGE_HEIGHT
+      );
+    }
   }
 }

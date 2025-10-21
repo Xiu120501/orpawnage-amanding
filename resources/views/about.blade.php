@@ -1,13 +1,10 @@
 <x-layout>
   <div id="mainContent">
     <!-- ========== WHO WE ARE SECTION ========== -->
-    <section class="relative bg-gray-20 pt-16 pb-4">
+    <section class="relative bg-gray-20 py-6 sm:py-16">
 
       <!-- Desktop/Large screens: warm gradient + subtle pattern background -->
       <div class="hidden sm:block absolute inset-0 z-0">
-        <div
-          class="absolute inset-0 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-100 animate-[gradientShift_14s_ease-in-out_infinite]">
-        </div>
         <div class="absolute inset-0 opacity-40"
           style="background-image: radial-gradient(rgba(251, 191, 36, 0.25) 1px, transparent 1px); background-size: cover;">
         </div>
@@ -515,49 +512,5 @@
         </div>
       </div>
     </section>
-
-    <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        const header = document.getElementById('main-header');
-        const mainContent = document.getElementById('mainContent');
-        const adminIndicator = document.getElementById('adminIndicator');
-
-        const EXTRA_TOP_SPACING_PX = 0;
-
-        function computeHeights() {
-          const headerHeight = header ? header.offsetHeight : 0;
-          const adminHeight = adminIndicator ? adminIndicator.offsetHeight : 0;
-          return { headerHeight, adminHeight };
-        }
-
-        function updateHeaderSpacer() {
-          if (!mainContent) return;
-          const { headerHeight, adminHeight } = computeHeights();
-          const isMobile = window.innerWidth < 768;
-          let totalTop = (adminHeight || 0) + (isMobile ? (headerHeight || 0) : 0);
-          if (isMobile) {
-            const SECTION_TOP_PADDING_SM_PX = 80; // tighter gap on mobile
-            totalTop = Math.max(0, totalTop - SECTION_TOP_PADDING_SM_PX);
-          }
-
-          if (adminIndicator) {
-            mainContent.style.paddingTop = '0px';
-            mainContent.style.marginTop = `${((totalTop || 0) + EXTRA_TOP_SPACING_PX) * .7}px`;
-          } else {
-            mainContent.style.paddingTop = '0px';
-            mainContent.style.marginTop = `${(totalTop || 0) + EXTRA_TOP_SPACING_PX}px`;
-          }
-        }
-
-        updateHeaderSpacer();
-        window.addEventListener('resize', updateHeaderSpacer);
-
-        if (window.ResizeObserver) {
-          const ro = new ResizeObserver(updateHeaderSpacer);
-          if (header) ro.observe(header);
-          if (adminIndicator) ro.observe(adminIndicator);
-        }
-      });
-    </script>
   </div>
 </x-layout>

@@ -16,89 +16,82 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Notification;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 class AdoptionApplicationController extends Controller
 {
     const APPLICATION_LIMIT = 20;
+    const MAX_IMAGE_SIZE = 1024;
+    const IMAGE_QUALITY = 85;
+    const MAX_IMAGE_WIDTH = 1200;
+    const MAX_IMAGE_HEIGHT = 1200;
 
+    /**
+     * Admin index view - displays applications grouped by pet
+     */
     public function index()
     {
-        $sort = request('sort', 'created_at');
-        $direction = request('direction', 'desc');
         $status = request('status');
         $search = request('search');
+        $direction = request('direction', 'desc');
 
         $query = AdoptionApplication::with(['pet', 'user'])
-            ->where('status', '!=', 'archived'); // Exclude archived applications by default
+            ->where('status', '!=', 'archived');
 
-        if ($status && $status !== '') {
-            // Handle specific status filter
-            if (is_array($status)) {
-                $query->whereIn('status', $status);
-            } else {
-                $query->where('status', $status);
-            }
-
-            // Get filtered applications
-            $applications = $query->get();
-
-            // Group by pet and sort (only for status filters)
-            $grouped = $applications->groupBy('pet_id')->map(function ($applications) {
-                return $applications->sortBy(function ($app) {
-                    $statusOrder = [
-                        'to be confirmed' => 1,
-                        'confirmed' => 2,
-                        'to be scheduled' => 3,
-                        'adoption on-going' => 4,
-                        'picked up' => 5,
-                        'rejected' => 6,
-                    ];
-
-                    $order = $statusOrder[$app->status] ?? 7;
-
-                    // Boost priority for Angeles City residents in confirmed status
-                    if ($app->status === 'confirmed' && stripos($app->address, 'angeles') !== false) {
-                        $order = 1.5;
-                    }
-
-                    return $order;
-                })->values();
-            });
-
-            // Flatten back to collection for pagination
-            $flatApplications = $grouped->flatten(1);
-        } else {
-            // For "all applications" (no status filter) - ungrouped version
-            $query->whereIn('status', [
-                'to be confirmed',
-                'confirmed',
-                'to be scheduled',
-                'adoption on-going',
-                'picked up',
-                'rejected'
-            ]);
-
-            // Apply sorting for ungrouped version
-            $sort = request('sort', 'created_at');
-            $direction = request('direction', 'desc');
-
-            $flatApplications = $query->orderBy($sort, $direction)->get();
+        // Status filter - default to 'confirmed' when no status is provided
+        if ($status && $status !== 'all') {
+            $query->where('status', $status);
+        } else if (!$status) {
+            // When no status is provided, default to 'confirmed'
+            $query->where('status', 'confirmed');
         }
 
+        // Search filter
         if ($search) {
-            $flatApplications = $flatApplications->filter(function ($app) use ($search) {
-                return stripos($app->transaction_number, $search) !== false ||
-                    stripos($app->email, $search) !== false ||
-                    stripos($app->full_name, $search) !== false;
+            $query->where(function ($q) use ($search) {
+                $q->where('transaction_number', 'like', "%$search%")
+                    ->orWhere('email', 'like', "%$search%")
+                    ->orWhere('full_name', 'like', "%$search%");
             });
         }
 
-        // Manual pagination
+        // Get applications and group by pet
+        $applications = $query->orderBy('created_at', $direction)->get();
+
+        // Group applications by pet_id and sort within each group
+        $grouped = $applications->groupBy('pet_id')->map(function ($applications) {
+            return $applications->sortBy(function ($app) {
+                $statusOrder = [
+                    'confirmed' => 1,
+                    'to be scheduled' => 2,
+                    'adoption on-going' => 3,
+                    'to be confirmed' => 4,
+                    'picked up' => 5,
+                    'cancelled' => 6,
+                    'rejected' => 7,
+                ];
+
+                $order = $statusOrder[$app->status] ?? 8;
+
+                // Priority for confirmed Angeles City residents
+                if ($app->status === 'confirmed' && stripos($app->address, 'angeles') !== false) {
+                    $order = 0.5; // Highest priority
+                }
+
+                return $order;
+            })->values();
+        });
+
+        // Flatten the grouped applications back to a collection
+        $flatApplications = $grouped->flatten(1);
+
+        // Paginate the results
         $perPage = request()->get('per_page', 12);
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
         $currentItems = $flatApplications->slice(($currentPage - 1) * $perPage, $perPage)->values();
 
-        $applications = new LengthAwarePaginator(
+        $paginatedApplications = new LengthAwarePaginator(
             $currentItems,
             $flatApplications->count(),
             $perPage,
@@ -106,11 +99,10 @@ class AdoptionApplicationController extends Controller
             ['path' => LengthAwarePaginator::resolveCurrentPath()]
         );
 
-        // Append query parameters to pagination links
-        $applications->appends(request()->query());
+        $paginatedApplications->appends(request()->query());
 
         return view('admin.adoption-applications', [
-            'adoptionApplications' => $applications
+            'adoptionApplications' => $paginatedApplications
         ]);
     }
 
@@ -122,9 +114,8 @@ class AdoptionApplicationController extends Controller
             ->whereIn('status', ['to be confirmed', 'confirmed', 'adoption on-going', 'to be scheduled'])
             ->exists();
 
-        // Check if pet has reached application limit (excluding archived and rejected)
         $applicationCount = AdoptionApplication::where('pet_id', $pet->id)
-            ->whereNotIn('status', ['archived', 'rejected'])
+            ->whereNotIn('status', ['archived', 'rejected', 'cancelled'])
             ->count();
 
         $applicationLimitReached = $applicationCount >= self::APPLICATION_LIMIT;
@@ -139,7 +130,6 @@ class AdoptionApplicationController extends Controller
 
     public function store(Request $request, Pet $pet)
     {
-        // Check if user has any pending/ongoing applications
         $existingApplication = AdoptionApplication::where('user_id', Auth::id())
             ->whereIn('status', ['to be confirmed', 'confirmed', 'adoption on-going', 'to be scheduled'])
             ->first();
@@ -153,9 +143,8 @@ class AdoptionApplicationController extends Controller
             );
         }
 
-        // Check if pet has reached application limit (excluding archived and rejected)
         $applicationCount = AdoptionApplication::where('pet_id', $pet->id)
-            ->whereNotIn('status', ['archived', 'rejected'])
+            ->whereNotIn('status', ['archived', 'rejected', 'cancelled'])
             ->count();
 
         if ($applicationCount >= self::APPLICATION_LIMIT) {
@@ -189,8 +178,7 @@ class AdoptionApplicationController extends Controller
             'reason_for_adoption' => ['required', 'string', 'max:1000'],
             'visit_veterinarian' => ['required', 'string', 'in:Yes,No,Sometimes'],
             'existing_pets' => ['required', 'integer', 'min:0'],
-            // Valid ID: 5MB max
-            'valid_id' => ['required', 'file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
+            'valid_id' => ['required', 'file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:' . self::MAX_IMAGE_SIZE],
         ]);
 
         if ($validator->fails()) {
@@ -200,7 +188,6 @@ class AdoptionApplicationController extends Controller
                 ->with('submission_error', 'Failed to submit application. Please check the form for errors.');
         }
 
-        // Check if pet is no longer available for adoption
         if (AdoptionApplication::where('pet_id', $pet->id)
             ->whereIn('status', ['adoption on-going', 'picked up'])
             ->exists()
@@ -208,7 +195,6 @@ class AdoptionApplicationController extends Controller
             return back()->with('error_request', 'This pet is no longer available for adoption.');
         }
 
-        // Check if pet has been archived
         if ($pet->archived_at !== null) {
             return back()->with('error_request', 'This pet is no longer available for adoption.');
         }
@@ -223,10 +209,8 @@ class AdoptionApplicationController extends Controller
         $validated['reason_for_adoption'] = trim($validated['reason_for_adoption']);
         $validated['transaction_number'] = $this->generateUniqueTransactionNumber();
 
-        // Upload valid ID
-        $extension = $request->valid_id->getClientOriginalExtension();
-        $filename = str_replace(' ', '_', $validated['email']) . '_' . $validated['transaction_number'] . '.' . $extension;
-        $validIdPath = $request->file('valid_id')->storeAs('valid_ids', $filename, 'public');
+        // Optimize and upload valid ID
+        $validIdPath = $this->optimizeAndStoreImage($request->file('valid_id'), $validated['email'], $validated['transaction_number']);
         $validated['valid_id'] = $validIdPath;
 
         $application = AdoptionApplication::create([
@@ -259,7 +243,6 @@ class AdoptionApplicationController extends Controller
         }
 
         if ($application->created_at->diffInHours(now()) > 24) {
-            // Auto-reject expired applications
             $application->update([
                 'status' => 'rejected',
                 'reject_reason' => 'Application expired - not confirmed within 24 hours'
@@ -271,10 +254,7 @@ class AdoptionApplicationController extends Controller
             ]);
         }
 
-        // Update the application status to confirmed
         $application->update(['status' => 'confirmed']);
-
-        // Send confirmation notification
         $application->user->notify(new AdoptionStatusNotification($application->id));
 
         return response()->view('confirmation-result', [
@@ -291,11 +271,8 @@ class AdoptionApplicationController extends Controller
         ]);
 
         $application = AdoptionApplication::with(['user', 'pet'])->findOrFail($request->application_id);
-
-        // Update status to 'to be scheduled'
         $application->update(['status' => 'to be scheduled']);
 
-        // Reject only confirmed or to be confirmed applications (not already rejected ones)
         $otherApplications = AdoptionApplication::where('pet_id', $application->pet_id)
             ->where('id', '!=', $application->id)
             ->whereIn('status', ['confirmed', 'to be confirmed'])
@@ -308,12 +285,10 @@ class AdoptionApplicationController extends Controller
                 'reject_reason' => 'Another applicant has been selected to move forward with the adoption process.'
             ]);
 
-            // Send rejection email only to newly rejected applicants
             $otherApp->user->notify(new AdoptionStatusNotification($otherApp->id));
             $rejectedCount++;
         }
 
-        // Send email to selected applicant with scheduling information
         $application->user->notify(new AdoptionStatusNotification($application->id));
 
         $message = $rejectedCount > 0
@@ -332,11 +307,8 @@ class AdoptionApplicationController extends Controller
         }
 
         $application->update(['status' => 'picked up', 'pickup_date' => now()]);
-
-        // Send email to adopter
         $application->user->notify(new AdoptionStatusNotification($application->id));
 
-        // Send general announcement to all users (including admins) in chunks
         \App\Models\User::where('id', '!=', $application->user_id)
             ->chunkById(500, function ($users) use ($application) {
                 Notification::send($users, new PetAdoptionAnnouncement($application->pet));
@@ -364,6 +336,26 @@ class AdoptionApplicationController extends Controller
         return redirect()->back()->with('success', 'Adoption application rejected.');
     }
 
+    public function cancel(Request $request, AdoptionApplication $application)
+    {
+        if (!in_array($application->status, ['to be confirmed', 'confirmed', 'to be scheduled', 'adoption on-going'])) {
+            return redirect()->back()->with('error', 'This application cannot be cancelled in its current status.');
+        }
+
+        $previousStatus = $application->status;
+        $cancelReason = $request->cancel_reason ?? 'User requested cancellation';
+
+        $application->update([
+            'previous_status' => $previousStatus,
+            'status' => 'cancelled',
+            'reject_reason' => $cancelReason,
+        ]);
+
+        $application->user->notify(new AdoptionStatusNotification($application->id));
+
+        return redirect()->back()->with('success', 'Adoption application cancelled successfully.');
+    }
+
     public function archive(Request $request)
     {
         $request->validate([
@@ -372,8 +364,8 @@ class AdoptionApplicationController extends Controller
 
         $application = AdoptionApplication::findOrFail($request->application_id);
 
-        if (!in_array($application->status, ['picked up', 'rejected'])) {
-            return redirect()->back()->with('error', 'Only completed or rejected adoptions can be archived.');
+        if (!in_array($application->status, ['picked up', 'rejected', 'cancelled'])) {
+            return redirect()->back()->with('error', 'Only completed, rejected, or cancelled adoptions can be archived.');
         }
 
         $application->update([
@@ -382,6 +374,30 @@ class AdoptionApplicationController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Adoption application archived.');
+    }
+
+    public function unarchive(Request $request)
+    {
+        $request->validate([
+            'application_id' => 'required|exists:adoption_applications,id'
+        ]);
+
+        $application = AdoptionApplication::findOrFail($request->application_id);
+
+        if ($application->status !== 'archived') {
+            return redirect()->back()->with('error', 'Only archived applications can be unarchived.');
+        }
+
+        if (!$application->previous_status) {
+            return redirect()->back()->with('error', 'Cannot unarchive application: previous status not found.');
+        }
+
+        $application->update([
+            'status' => $application->previous_status,
+            'previous_status' => null
+        ]);
+
+        return redirect()->back()->with('success', 'Adoption application unarchived successfully.');
     }
 
     private function generateUniqueTransactionNumber()
@@ -398,24 +414,31 @@ class AdoptionApplicationController extends Controller
     public function resendEmail($id)
     {
         $application = AdoptionApplication::findOrFail($id);
-
-        // Resend confirmation email
         $application->user->notify(new AdoptionStatusNotification($application->id));
 
         return back()->with('success', 'Confirmation email resent successfully.');
     }
 
-    public function schedulePickup(Request $request, $id)
+    public function scheduleVisit(Request $request, $id)
     {
         $application = AdoptionApplication::findOrFail($id);
 
         $validated = $request->validate([
-            'pickup_date' => 'required|date|after_or_equal:today'
+            'pickup_date' => [
+                'required',
+                'date',
+                'after:today',
+                function ($attribute, $value, $fail) {
+                    $selectedDate = Carbon::parse($value);
+                    if ($selectedDate->isWeekend()) {
+                        $fail('Weekends are not allowed. Please select a weekday (Monday-Friday).');
+                    }
+                }
+            ]
         ]);
 
         $pickupDate = Carbon::parse($validated['pickup_date']);
 
-        // Build 7 business day window
         $start = Carbon::now();
         $end = $start->copy();
         $businessDays = 0;
@@ -429,9 +452,9 @@ class AdoptionApplicationController extends Controller
             }
         }
 
-        if ($pickupDate->gt($end) || $pickupDate->isWeekend()) {
+        if ($pickupDate->gt($end)) {
             return redirect()->back()->withErrors([
-                'pickup_date' => 'Date must be a weekday within 7 business days.'
+                'pickup_date' => 'Date must be within 7 business days from today.'
             ]);
         }
 
@@ -444,15 +467,90 @@ class AdoptionApplicationController extends Controller
         return redirect()->back()->with('success', 'Visitation scheduled successfully!');
     }
 
+    /**
+     * Add admin note to adoption application
+     */
+    public function addNote(Request $request)
+    {
+        $request->validate([
+            'application_id' => 'required|exists:adoption_applications,id',
+            'note' => 'required|string|max:1000'
+        ]);
+
+        $application = AdoptionApplication::findOrFail($request->application_id);
+
+        // Ensure only on-going and picked up applications can have notes
+        if (!in_array($application->status, ['adoption on-going', 'picked up'])) {
+            return redirect()->back()->with('error', 'Notes can only be added to on-going or completed adoptions.');
+        }
+
+        // Get existing notes or initialize empty array
+        $adminNotes = $application->admin_notes ? json_decode($application->admin_notes, true) : [];
+
+        // Add new note
+        $adminNotes[] = [
+            'note' => $request->note,
+            'admin_name' => Auth::user()->name ?? 'Admin',
+            'admin_id' => Auth::id(),
+            'created_at' => now()->toDateTimeString()
+        ];
+
+        // Save notes
+        $application->admin_notes = json_encode($adminNotes);
+        $application->save();
+
+        return redirect()->back()->with('success', 'Admin note added successfully.');
+    }
+
+    /**
+     * Optimize and store uploaded image with reduced file size using Intervention Image
+     */
+    private function optimizeAndStoreImage($imageFile, $email, $transactionNumber)
+    {
+        // Create image instance using ImageManager with Driver
+        $manager = new ImageManager(new Driver());
+        $image = $manager->read($imageFile);
+
+        $filename = str_replace(' ', '_', $email) . '_' . $transactionNumber . '.webp';
+
+        // Optimize image dimensions
+        $this->optimizeImageDimensions($image);
+
+        // Encode as WebP with quality setting for best compression
+        $optimizedImage = $image->toWebp(self::IMAGE_QUALITY);
+
+        // Store the optimized image
+        $path = 'valid_ids/' . $filename;
+        Storage::disk('public')->put($path, $optimizedImage);
+
+        return $path;
+    }
+
+    /**
+     * Optimize image dimensions for file size reduction
+     */
+    private function optimizeImageDimensions($image)
+    {
+        $currentWidth = $image->width();
+        $currentHeight = $image->height();
+
+        // Only resize if image is larger than our maximum dimensions
+        if ($currentWidth > self::MAX_IMAGE_WIDTH || $currentHeight > self::MAX_IMAGE_HEIGHT) {
+            $image->scale(
+                width: self::MAX_IMAGE_WIDTH,
+                height: self::MAX_IMAGE_HEIGHT
+            );
+        }
+    }
+
     public function destroy(AdoptionApplication $application)
     {
-        // Delete the associated photo if it exists
         if ($application->valid_id) {
             Storage::disk('public')->delete($application->valid_id);
         }
 
         $application->delete();
 
-        return redirect()->back()->with('success', 'Adoption request deleted successfully.');
+        return redirect()->back()->with('success', 'Surrender request deleted successfully.');
     }
 }

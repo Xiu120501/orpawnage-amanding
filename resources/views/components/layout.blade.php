@@ -43,8 +43,18 @@
       color: #1f2937;
       /* gray-900 */
       text-decoration: none;
-      padding: 0.25rem 0;
-      transition: color 0.3s ease;
+      padding: 0.25rem 0.5rem;
+      transition: all 0.3s ease;
+      background-color: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(8px);
+      border-radius: 0.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .nav-link {
+        background-color: transparent;
+        backdrop-filter: none;
+      }
     }
 
     .nav-link::after {
@@ -207,29 +217,196 @@
   </div>
   <!-- ===== Preloader End ===== -->
 
-  <div id="main-content" class="bg-white hidden">
-    <header class="absolute inset-x-0">
-      <!-- ========== START OF NAVBAR ========== -->
-      <!-- Admin Indicator Bar -->
-      <nav id="main-header" class="bg-white fixed w-full z-40 start-0 border-b border-gray-200 shadow-sm">
-        @if (Auth::check() && Auth::user()->isAdmin)
-        <div id="adminIndicator" class="footer-gradient text-black font-semibold text-center py-2 px-4 shadow-md">
-          <div class="flex items-center justify-center gap-2 flex-wrap">
-            <i class="ph-fill ph-shield-check text-lg"></i>
-            <span class="text-sm sm:text-base">You are viewing as an Administrator</span>
-            <a href="/admin"
-              class="ml-2 sm:ml-4 bg-yellow-500 hover:bg-yellow-200 px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm transition-colors duration-200">
-              Go to Admin Dashboard
-            </a>
-          </div>
-        </div>
-        @endif
+  <div id="main-content" class="bg-white hidden pt-16 md:pt-0">
+   <header class="absolute inset-x-0">
+      <!-- ========== MOBILE NAVIGATION ========== -->
+      <!-- Mobile Header Bar -->
+      <div class="bg-white/80 backdrop-blur-md md:hidden fixed top-0 left-0 right-0 z-50 px-4 py-3 flex items-center justify-between">
+        <a href="/" class="flex items-center">
+          <img src="{{ asset('images/orpawnage-brand-logo-2.PNG') }}" class="h-8" alt="OrPAWnage Logo" />
+        </a>
+        
+        <button id="mobileMenuToggle" type="button" class="p-2 text-white bg-black/20 backdrop-blur-sm hover:bg-black/30 rounded-lg transition-colors">
+          <svg id="hamburgerIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg id="closeIcon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
 
+      <!-- Fullscreen Mobile Menu -->
+      <div id="mobileFullscreenMenu" class="md:hidden fixed inset-0 z-40 bg-white transform -translate-x-full transition-transform duration-300 ease-in-out overflow-y-auto">
+        <div class="flex flex-col h-full pt-20 pb-6">
+          
+          <!-- User Section -->
+          @auth
+          <div class="px-6 py-4 bg-gradient-to-r from-orange-50 to-yellow-50 border-b border-orange-100">
+            @if(Auth::user()->isAdmin)
+            <div class="flex items-center gap-2 mb-3 bg-yellow-400/90 rounded-full px-3 py-1.5 w-fit">
+              <i class="ph-fill ph-shield-check text-sm"></i>
+              <span class="text-xs font-medium">Administrator</span>
+            </div>
+            @endif
+            
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="white" viewBox="0 0 256 256">
+                  <path d="M172,120a44,44,0,1,1-44-44A44.05,44.05,0,0,1,172,120Zm60,8A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88.09,88.09,0,0,0-91.47-87.93C77.43,41.89,39.87,81.12,40,128.25a87.65,87.65,0,0,0,22.24,58.16A79.71,79.71,0,0,1,84,165.1a4,4,0,0,1,4.83.32,59.83,59.83,0,0,0,78.28,0,4,4,0,0,1,4.83-.32,79.71,79.71,0,0,1,21.79,21.31A87.62,87.62,0,0,0,216,128Z"></path>
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-gray-900">Your Account</p>
+                <p class="text-xs text-gray-600 truncate">{{ Auth::user()->email }}</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Quick Actions -->
+          <div class="px-6 py-3 bg-gray-50 border-b border-gray-200">
+            <div class="grid grid-cols-2 gap-3">
+              @if(Auth::user()->isAdmin)
+              <a href="/admin" target="_blank" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                <i class="ph-fill ph-grid-four text-orange-500"></i>
+                <span class="text-sm font-medium">Dashboard</span>
+              </a>
+              @endif
+              
+              <a href="/transactions" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                <i class="ph-fill ph-bell text-orange-500"></i>
+                <span class="text-sm font-medium">History</span>
+              </a>
+              
+              @unless(Auth::user()->is_banned)
+              <button onclick="openSettingsModal(); closeMobileMenu();" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                <i class="ph-fill ph-gear text-orange-500"></i>
+                <span class="text-sm font-medium">Settings</span>
+              </button>
+              @endunless
+              
+              <form action="/logout" method="POST" class="contents">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-red-200 rounded-lg hover:bg-red-50 transition-colors text-red-600">
+                  <i class="ph-fill ph-sign-out"></i>
+                  <span class="text-sm font-medium">Sign Out</span>
+                </button>
+              </form>
+            </div>
+          </div>
+          @else
+          <!-- Guest User Section -->
+          <div class="px-6 py-4 bg-gradient-to-r from-orange-50 to-yellow-50 border-b border-orange-100">
+            <p class="text-sm text-gray-600 mb-3">Welcome to OrPAWnage!</p>
+            <div class="flex gap-3">
+              <a href="{{ route('login') }}" class="flex-1 text-center px-4 py-2.5 text-sm font-medium text-orange-600 bg-white border border-orange-600 rounded-lg hover:bg-orange-50 transition-all">
+                Log In
+              </a>
+              <a href="{{ route('Sign Up') }}" class="flex-1 text-center px-4 py-2.5 text-sm font-medium text-white bg-orange-500 rounded-lg hover:bg-yellow-500 hover:text-black transition-all">
+                Sign Up
+              </a>
+            </div>
+          </div>
+          @endauth
+
+          <!-- Main Navigation Menu -->
+          <nav class="flex-1 px-6 py-4 overflow-y-auto">
+            <ul class="space-y-1">
+              <!-- Home -->
+              <li>
+                <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('/') ? 'bg-orange-50 text-orange-600' : 'text-gray-700' }}">
+                  <i class="ph-fill ph-house text-xl"></i>
+                  <span class="font-medium">Home</span>
+                </a>
+              </li>
+              
+              <!-- Featured Pets -->
+              <li>
+                <a href="/featured-pets" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('featured-pets') ? 'bg-orange-50 text-orange-600' : 'text-gray-700' }}">
+                  <i class="ph-fill ph-paw-print text-xl"></i>
+                  <span class="font-medium">Featured Pets</span>
+                </a>
+              </li>
+              
+              <!-- Services -->
+              <li>
+                <div class="space-y-1">
+                  <button onclick="toggleMobileSubmenu('servicesSubmenu')" class="w-full flex items-center justify-between px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('services/*') ? 'bg-orange-50 text-orange-600' : 'text-gray-700' }}">
+                    <div class="flex items-center gap-3">
+                      <i class="ph-fill ph-hand-heart text-xl"></i>
+                      <span class="font-medium">Services</span>
+                    </div>
+                    <i class="ph-fill ph-caret-down text-sm transition-transform duration-300" id="servicesSubmenuIcon"></i>
+                  </button>
+                  
+                  <div id="servicesSubmenu" class="hidden pl-12 pr-4 py-2 space-y-1">
+                    <a href="/services/adopt-a-pet" class="block px-4 py-2 text-sm rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('services/adopt-a-pet') ? 'text-orange-600 font-medium' : 'text-gray-600' }}">
+                      Adopt a Pet
+                    </a>
+                    <a href="/services/surrender-an-animal" class="block px-4 py-2 text-sm rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('services/surrender-an-animal') ? 'text-orange-600 font-medium' : 'text-gray-600' }}">
+                      Surrender / Rehome
+                    </a>
+                  </div>
+                </div>
+              </li>
+              
+              <!-- Report -->
+              <li>
+                <div class="space-y-1">
+                  <button onclick="toggleMobileSubmenu('reportSubmenu')" class="w-full flex items-center justify-between px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('report/*') ? 'bg-orange-50 text-orange-600' : 'text-gray-700' }}">
+                    <div class="flex items-center gap-3">
+                      <i class="ph-fill ph-warning-circle text-xl"></i>
+                      <span class="font-medium">Report</span>
+                    </div>
+                    <i class="ph-fill ph-caret-down text-sm transition-transform duration-300" id="reportSubmenuIcon"></i>
+                  </button>
+                  
+                  <div id="reportSubmenu" class="hidden pl-12 pr-4 py-2 space-y-1">
+                    <a href="/report/missing-pet" class="block px-4 py-2 text-sm rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('report/missing-pet') ? 'text-orange-600 font-medium' : 'text-gray-600' }}">
+                      Missing Pet
+                    </a>
+                    <a href="/report/abused-stray-animal" class="block px-4 py-2 text-sm rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('report/abused-stray-animal') ? 'text-orange-600 font-medium' : 'text-gray-600' }}">
+                      Abused / Stray Animal
+                    </a>
+                  </div>
+                </div>
+              </li>
+              
+              <!-- Adopted Pets -->
+              <li>
+                <a href="/featured-adoptions" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('featured-adoptions') ? 'bg-orange-50 text-orange-600' : 'text-gray-700' }}">
+                  <i class="ph-fill ph-heart text-xl"></i>
+                  <span class="font-medium">Adopted Pets</span>
+                </a>
+              </li>
+              
+              <!-- About Us -->
+              <li>
+                <a href="/about" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('about') ? 'bg-orange-50 text-orange-600' : 'text-gray-700' }}">
+                  <i class="ph-fill ph-info text-xl"></i>
+                  <span class="font-medium">About Us</span>
+                </a>
+              </li>
+              
+              <!-- Donate -->
+              <li>
+                <a href="/donate" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('donate') ? 'bg-orange-50 text-orange-600' : 'text-gray-700' }}">
+                  <i class="ph-fill ph-currency-circle-dollar text-xl"></i>
+                  <span class="font-medium">Donate</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+          
+        </div>
+      </div>
+
+      <!-- ========== DESKTOP NAVIGATION (ORIGINAL) ========== -->
+      <nav id="main-header" class="hidden md:block bg-white/80 fixed w-full z-40 start-0 border-b border-gray-200/50 shadow-sm">
         <div class="max-w-screen-xl flex flex-wrap gap-y-4 items-center justify-between mx-auto p-4">
           <a href="/" class="flex items-center space-x-3">
             <img src="{{ asset('images/orpawnage-brand-logo-2.PNG') }}" class="h-8" alt="Flowbite Logo" />
-            {{-- <span class="self-center text-2xl font-semibold whitespace-nowrap text-orange-400" id="title">Or<strong
-                class="text-yellow-500">PAW</strong>nage</span> --}}
           </a>
 
           <!-- Dropdown Menu Button / Guest CTA -->
@@ -247,11 +424,17 @@
             @else
             <!-- Authenticated: User Menu Button -->
             <button type="button"
-              class="group flex items-center justify-center text-sm bg-transparent rounded-full md:me-0 focus:ring-4 focus:ring-orange-400/40 relative px-2 py-1"
+              class="group flex items-center justify-center text-sm bg-white/70 backdrop-blur-sm rounded-full md:me-0 focus:ring-4 focus:ring-orange-400/40 relative px-2 py-1 hover:bg-white/90 transition-all"
               id="user-menu-button" aria-expanded="false" data-dropdown-toggle="user-dropdown"
               data-dropdown-placement="bottom">
               <span class="sr-only">Open user menu</span>
               <div class="relative z-10 flex items-center space-x-1">
+                @if (Auth::user()->isAdmin)
+                <div class="flex items-center gap-1 px-2 py-1 bg-yellow-400/90 rounded-full">
+                  <i class="ph-fill ph-shield-check text-sm"></i>
+                  <span class="hidden sm:inline text-xs font-medium">Admin</span>
+                </div>
+                @endif
                 <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="#fd6d09" viewBox="0 0 256 256">
                   <path
                     d="M172,120a44,44,0,1,1-44-44A44.05,44.05,0,0,1,172,120Zm60,8A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88.09,88.09,0,0,0-91.47-87.93C77.43,41.89,39.87,81.12,40,128.25a87.65,87.65,0,0,0,22.24,58.16A79.71,79.71,0,0,1,84,165.1a4,4,0,0,1,4.83.32,59.83,59.83,0,0,0,78.28,0,4,4,0,0,1,4.83-.32,79.71,79.71,0,0,1,21.79,21.31A87.62,87.62,0,0,0,216,128Z">
@@ -266,8 +449,16 @@
 
             <!-- Dropdown menu -->
             <div
-              class="z-50 hidden my-4 text-base list-none bg-white divide-y divide-gray-100 border-t border-t-orange-400 rounded-lg shadow-md"
+              class="z-50 hidden my-4 text-base list-none bg-white/95 backdrop-blur-md divide-y divide-gray-100 border-t border-t-orange-400 rounded-lg shadow-lg"
               id="user-dropdown">
+              @if (Auth::check() && Auth::user()->isAdmin)
+              <div class="bg-yellow-50/90 backdrop-blur-sm px-4 py-3 border-b border-yellow-200">
+                <div class="flex items-center gap-2 text-sm">
+                  <i class="ph-fill ph-shield-check text-orange-500"></i>
+                  <span class="font-medium text-gray-900">Administrator Account</span>
+                </div>
+              </div>
+              @endif
               <div class="px-4 py-3">
                 <span class="block text-sm text-gray-900">Your Account</span>
                 <span class="block text-sm text-gray-500 truncate">
@@ -305,22 +496,11 @@
               </ul>
             </div>
             @endguest
-
-            <!-- Mobile Menu Toggle -->
-            <button data-collapse-toggle="navbar-user" type="button"
-              class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200"
-              aria-controls="navbar-user" aria-expanded="false">
-              <span class="sr-only">Open main menu</span>
-              <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
-                viewBox="0 0 17 14">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M1 1h15M1 7h15M1 13h15" />
-              </svg>
-            </button>
           </div>
+          
           <div class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1" id="navbar-user">
             <ul
-              class="flex flex-col gap-y-4 font-normal p-4 sm:p-0 mt-4 border border-gray-100 rounded-lg bg-gray-50 sm:flex-row sm:mt-0 sm:border-0 sm:bg-white transition-colors duration-300">
+              class="flex flex-col gap-y-4 font-normal p-4 sm:p-0 mt-4 border border-gray-100 rounded-lg bg-white/70 backdrop-blur-sm sm:flex-row sm:mt-0 sm:border-0 sm:bg-transparent transition-colors duration-300">
               <!-- HOME -->
               <li class="xl:mr-6 md:mr-4">
                 <a href="/" class="nav-link {{ request()->is('/') ? 'active' : '' }}">Home</a>
@@ -337,7 +517,7 @@
                 <div class="relative">
                   <!-- Desktop dropdown trigger (button) -->
                   <button id="dropdownNavbarLink1" data-dropdown-toggle="dropdownNavbar1"
-                    class="hidden md:flex nav-link items-center justify-between w-full md:w-auto {{ request()->is('services/adopt-a-pet') || request()->is('services/surrender-an-animal') ? 'active' : '' }}">
+                    class="flex nav-link items-center justify-between w-full md:w-auto {{ request()->is('services/adopt-a-pet') || request()->is('services/surrender-an-animal') ? 'active' : '' }}">
                     Services
                     <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
                       viewBox="0 0 10 6">
@@ -346,37 +526,11 @@
                     </svg>
                   </button>
 
-                  <!-- Mobile dropdown trigger (button) -->
-                  <button id="mobileDropdownNavbarLink1" onclick="toggleMobileDropdown('mobileDropdownNavbar1')"
-                    class="md:hidden flex nav-link items-center justify-between w-full {{ request()->is('services/adopt-a-pet') || request()->is('services/surrender-an-animal') ? 'active' : '' }}">
-                    Services
-                    <svg id="mobileDropdownNavbarLink1Icon"
-                      class="w-2.5 h-2.5 ms-2.5 transform transition-transform duration-300" aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="m1 1 4 4 4-4" />
-                    </svg>
-                  </button>
-
                   <!-- Desktop dropdown menu -->
                   <div id="dropdownNavbar1"
-                    class="z-10 hidden font-normal bg-white divide-y divide-gray-100 border-t border-t-orange-400 rounded-lg shadow-md w-56 transition-colors duration-300">
+                    class="z-10 hidden font-normal bg-white/95 backdrop-blur-md divide-y divide-gray-100 border-t border-t-orange-400 rounded-lg shadow-lg w-56 transition-colors duration-300">
                     <ul class="p-4 text-md text-gray-700 transition-colors duration-300 space-y-2"
                       aria-labelledby="dropdownLargeButton">
-                      <li>
-                        <a href="/services/adopt-a-pet"
-                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Adopt a Pet</a>
-                      </li>
-                      <li>
-                        <a href="/services/surrender-an-animal"
-                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Surrender / Rehome</a>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <!-- Mobile dropdown menu -->
-                  <div id="mobileDropdownNavbar1" class="mobile-dropdown md:hidden">
-                    <ul class="py-2 pl-4 text-md text-gray-700 space-y-2">
                       <li>
                         <a href="/services/adopt-a-pet"
                           class="nav-link block rounded-full mx-1 transition-colors duration-300">Adopt a Pet</a>
@@ -395,7 +549,7 @@
                 <div class="relative">
                   <!-- Desktop dropdown trigger (button) -->
                   <button id="dropdownNavbarLink2" data-dropdown-toggle="dropdownNavbar2"
-                    class="hidden md:flex nav-link items-center justify-between w-full md:w-auto {{ request()->is('report/missing-pet') || request()->is('report/abused-stray-animal') ? 'active' : '' }}">
+                    class="flex nav-link items-center justify-between w-full md:w-auto {{ request()->is('report/missing-pet') || request()->is('report/abused-stray-animal') ? 'active' : '' }}">
                     Report
                     <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
                       viewBox="0 0 10 6">
@@ -404,38 +558,11 @@
                     </svg>
                   </button>
 
-                  <!-- Mobile dropdown trigger (button) -->
-                  <button id="mobileDropdownNavbarLink2" onclick="toggleMobileDropdown('mobileDropdownNavbar2')"
-                    class="md:hidden flex nav-link items-center justify-between w-full {{ request()->is('report/missing-pet') || request()->is('report/abused-stray-animal') ? 'active' : '' }}">
-                    Report
-                    <svg id="mobileDropdownNavbarLink2Icon"
-                      class="w-2.5 h-2.5 ms-2.5 transform transition-transform duration-300" aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="m1 1 4 4 4-4" />
-                    </svg>
-                  </button>
-
                   <!-- Desktop dropdown menu -->
                   <div id="dropdownNavbar2"
-                    class="z-10 hidden font-normal bg-white divide-y divide-gray-100 border-t border-t-orange-400 rounded-lg shadow-md w-56 transition-colors duration-300">
+                    class="z-10 hidden font-normal bg-white/95 backdrop-blur-md divide-y divide-gray-100 border-t border-t-orange-400 rounded-lg shadow-lg w-56 transition-colors duration-300">
                     <ul class="p-4 text-md text-gray-700 transition-colors duration-300 space-y-2"
                       aria-labelledby="dropdownLargeButton">
-                      <li>
-                        <a href="/report/missing-pet"
-                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Missing Pet</a>
-                      </li>
-                      <li>
-                        <a href="/report/abused-stray-animal"
-                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Abused / Stray
-                          Animal</a>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <!-- Mobile dropdown menu -->
-                  <div id="mobileDropdownNavbar2" class="mobile-dropdown md:hidden">
-                    <ul class="py-2 pl-4 text-md text-gray-700 space-y-2">
                       <li>
                         <a href="/report/missing-pet"
                           class="nav-link block rounded-full mx-1 transition-colors duration-300">Missing Pet</a>
@@ -1055,7 +1182,6 @@ text-white text-lg font-bold w-12 h-12 flex items-center justify-center rounded-
       </div>
     </div>
   </div>
-  </div>
 
   <script>
     // Settings Modal Functions
@@ -1070,7 +1196,7 @@ text-white text-lg font-bold w-12 h-12 flex items-center justify-center rounded-
       document.getElementById('settingsModal').classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
       window.location.hash = '';
-      history.replaceState(null, null);
+      history.replaceState(null, null, ' ');
     }
 
     // Update your DOMContentLoaded event listener
@@ -1218,55 +1344,46 @@ text-white text-lg font-bold w-12 h-12 flex items-center justify-center rounded-
     }
 
     // Prevent default form submission and handle it manually
-    document.getElementById('emailUpdateForm').addEventListener('submit', function(e) {
+    document.getElementById('emailUpdateForm')?.addEventListener('submit', function(e) {
       e.preventDefault();
 
-      // You can add validation or other logic here before submission
       const submitButton = this.querySelector('button[type="submit"]');
       submitButton.disabled = true;
       submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i> Processing...';
 
-      // Submit the form after validation
       this.submit();
     });
 
-    document.getElementById('contactUpdateForm').addEventListener('submit', function(e) {
+    document.getElementById('contactUpdateForm')?.addEventListener('submit', function(e) {
       e.preventDefault();
 
-      // You can add validation or other logic here before submission
       const submitButton = this.querySelector('button[type="submit"]');
       submitButton.disabled = true;
       submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i> Processing...';
 
-      // Submit the form after validation
       this.submit();
     });
 
-    document.getElementById('passwordChangeForm').addEventListener('submit', function(e) {
+    document.getElementById('passwordChangeForm')?.addEventListener('submit', function(e) {
       e.preventDefault();
 
-      // You can add validation or other logic here before submission
       const submitButton = this.querySelector('button[type="submit"]');
       submitButton.disabled = true;
       submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i> Processing...';
 
-      // Submit the form after validation
       this.submit();
     });
 
-    document.getElementById('deleteAccountForm').addEventListener('submit', function(e) {
+    document.getElementById('deleteAccountForm')?.addEventListener('submit', function(e) {
       e.preventDefault();
 
-      // You can add validation or other logic here before submission
       const submitButton = this.querySelector('button[type="submit"]');
       submitButton.disabled = true;
       submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i> Processing...';
 
-      // Submit the form after validation
       this.submit();
     });
 
-    // Add this to your existing script section
     document.getElementById('passwordSetupForm')?.addEventListener('submit', function(e) {
       e.preventDefault();
 
@@ -1277,70 +1394,81 @@ text-white text-lg font-bold w-12 h-12 flex items-center justify-center rounded-
       this.submit();
     });
 
-    // Admin indicator height adjustment
-    function adjustNavbarPosition() {
-      const adminIndicator = document.getElementById('adminIndicator');
-      const navbar = document.getElementById('main-header');
-      const header = document.querySelector('header');
-
-      if (adminIndicator && navbar && header) {
-        // Get the computed styles to account for any CSS
-        const indicatorStyles = window.getComputedStyle(adminIndicator);
-        const indicatorHeight = adminIndicator.offsetHeight;
-        const indicatorTop = parseInt(indicatorStyles.top) || 0;
-        const indicatorMarginTop = parseInt(indicatorStyles.marginTop) || 0;
-        const indicatorMarginBottom = parseInt(indicatorStyles.marginBottom) || 0;
-
-        // Calculate total height including margins
-        const totalIndicatorHeight = indicatorHeight + indicatorTop + indicatorMarginTop + indicatorMarginBottom;
-
-        // Set navbar and header position
-        navbar.style.top = totalIndicatorHeight + 'px';
-        header.style.top = totalIndicatorHeight + 'px';
-
-        // Ensure navbar is visible
-        navbar.style.position = 'fixed';
-        navbar.style.zIndex = '20';
-
-        // Add some debugging for mobile
-        console.log('Indicator height:', indicatorHeight, 'Total height:', totalIndicatorHeight);
-      } else if (navbar && header) {
-        // No admin indicator, reset to top
-        navbar.style.top = '0px';
-        header.style.top = '0px';
+    // Mobile Menu Toggle Functions
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileFullscreenMenu');
+      const hamburger = document.getElementById('hamburgerIcon');
+      const close = document.getElementById('closeIcon');
+      const body = document.body;
+      
+      if (menu.classList.contains('-translate-x-full')) {
+        // Open menu
+        menu.classList.remove('-translate-x-full');
+        menu.classList.add('translate-x-0');
+        hamburger.classList.add('hidden');
+        close.classList.remove('hidden');
+        body.classList.add('overflow-hidden');
+      } else {
+        // Close menu
+        closeMobileMenu();
       }
     }
 
-    // Call on page load, window resize, and after a short delay to ensure all elements are rendered
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobileFullscreenMenu');
+      const hamburger = document.getElementById('hamburgerIcon');
+      const close = document.getElementById('closeIcon');
+      const body = document.body;
+      
+      menu.classList.add('-translate-x-full');
+      menu.classList.remove('translate-x-0');
+      hamburger.classList.remove('hidden');
+      close.classList.add('hidden');
+      body.classList.remove('overflow-hidden');
+    }
+
+    function toggleMobileSubmenu(submenuId) {
+      const submenu = document.getElementById(submenuId);
+      const icon = document.getElementById(submenuId + 'Icon');
+      
+      if (submenu.classList.contains('hidden')) {
+        submenu.classList.remove('hidden');
+        icon.style.transform = 'rotate(180deg)';
+      } else {
+        submenu.classList.add('hidden');
+        icon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    // Initialize mobile menu on page load
     document.addEventListener('DOMContentLoaded', function() {
-      adjustNavbarPosition();
-      // Additional check after a short delay to handle any dynamic content
-      adjustNavbarPosition();
-
-      // Use ResizeObserver to watch for changes in admin indicator size
-      const adminIndicator = document.getElementById('adminIndicator');
-      if (adminIndicator && window.ResizeObserver) {
-        const resizeObserver = new ResizeObserver(function(entries) {
-          adjustNavbarPosition();
+      const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+      
+      if (mobileMenuToggle) {
+        mobileMenuToggle.addEventListener('click', toggleMobileMenu);
+      }
+      
+      // Close menu when clicking outside
+      const mobileMenu = document.getElementById('mobileFullscreenMenu');
+      if (mobileMenu) {
+        mobileMenu.addEventListener('click', function(e) {
+          if (e.target === mobileMenu) {
+            closeMobileMenu();
+          }
         });
-        resizeObserver.observe(adminIndicator);
+      }
+      
+      // Close menu on navigation
+      const mobileMenuLinks = mobileMenu?.querySelectorAll('a');
+      if (mobileMenuLinks) {
+        mobileMenuLinks.forEach(link => {
+          link.addEventListener('click', function() {
+            // Add small delay for better UX
+            setTimeout(closeMobileMenu, 150);
+          });
+        });
       }
     });
-
-    window.addEventListener('resize', adjustNavbarPosition);
-
-    // Also adjust when the page becomes visible (for mobile browsers)
-    document.addEventListener('visibilitychange', function() {
-      if (!document.hidden) {
-        adjustNavbarPosition();
-      }
-    });
-
-    // Additional check for mobile orientation changes
-    window.addEventListener('orientationchange', function() {
-      adjustNavbarPosition();
-    });
-
   </script>
 
   <!-- Bug Report Button - Only show on non-admin pages -->

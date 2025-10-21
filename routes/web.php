@@ -85,8 +85,10 @@ Route::get('/services/{pet:slug}/adoption-form', [AdoptionApplicationController:
 
 Route::get('/services/surrender-an-animal', [SurrenderApplicationController::class, 'create'])->name('Surrender a Pet');
 
+// Missing Pets
 Route::get('/report/missing-pet', [MissingPetReportController::class, 'publicIndex'])->name('Report a Missing Pet');
 Route::get('/missing-pets-browse', [MissingPetReportController::class, 'browsePage'])->name('Browse Missing Pets');
+Route::get('/missing-pets/{missing_pet_report:slug}', [MissingPetReportController::class, 'show'])->name('missing-pet.show');
 
 Route::get('/report/abused-stray-animal', function () {
     return view('abused-stray-form');
@@ -200,7 +202,7 @@ Route::middleware(['auth', 'verified', 'check.banned'])->group(function () {
     Route::get('/transactions', [TransactionController::class, 'adoption']);
     Route::prefix('transactions')->group(function () {
         Route::get('/adoption-status', [TransactionController::class, 'adoption'])->name('Adoption Applications Status');
-        Route::post('/schedule-pickup/{id}', [AdoptionApplicationController::class, 'schedulePickup'])->name('schedule.pickup');
+        Route::post('/schedule-visit/{id}', [AdoptionApplicationController::class, 'scheduleVisit'])->name('schedule.visit');
         Route::post('/schedule-surrender/{id}', [SurrenderApplicationController::class, 'scheduleSurrender'])->name('schedule.surrender');
 
         Route::get('/surrender-status', [TransactionController::class, 'surrender'])->name('Surrender Applications Status');
@@ -209,11 +211,10 @@ Route::middleware(['auth', 'verified', 'check.banned'])->group(function () {
         Route::post('/missing-status/repost', [MissingPetReportController::class, 'repost'])->name('missing.repost');
         Route::get('/abused-status', [TransactionController::class, 'abused'])->name('Abused/Stray Reports Status');
 
-        // Delete actions
+        // Delete/Cancel actions
         Route::delete('/missing-status/{missingReport}', [MissingPetReportController::class, 'destroy']);
         Route::delete('/abused-status/{abusedReport}', [AnimalAbuseReportController::class, 'destroy']);
-        Route::delete('/adoption-status/{application}', [AdoptionApplicationController::class, 'destroy'])
-            ->name('adoption-applications.destroy');
+        Route::post('/adoption-status/{application}', [AdoptionApplicationController::class, 'cancel'])->name('adoption-applications.cancel');
         Route::delete('/surrender-status/{application}', [SurrenderApplicationController::class, 'destroy']);
 
         // Resend emails
@@ -266,15 +267,26 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
 
     // Surrender Applications
     Route::get('/admin/surrender-applications', [SurrenderApplicationController::class, 'index'])->name('Manage Surrender Applications');
+    Route::post('/admin/surrender-applications/confirm-with-notes', [SurrenderApplicationController::class, 'confirmWithNotes'])->name('admin.surrender.confirm-with-notes');
+    Route::post('/admin/surrender-applications/add-note', [SurrenderApplicationController::class, 'addNote'])->name('admin.surrender.add-note');
     Route::post('/admin/surrender-applications/move-to-schedule', [SurrenderApplicationController::class, 'moveToSchedule'])->name('surrender-applications.move-to-schedule');
     Route::patch('/admin/surrender-applications/completed', [SurrenderApplicationController::class, 'markAsCompleted'])->name('surrender-applications.completed');
     Route::patch('/admin/surrender-applications/reject', [SurrenderApplicationController::class, 'reject'])->name('surrender-applications.reject');
+    Route::patch('/admin/surrender-applications/archive', [SurrenderApplicationController::class, 'archive'])->name('admin.surrender-applications.archive');
 
     // Adoption Applications
-    Route::get('/admin/adoption-applications', [AdoptionApplicationController::class, 'index'])->name('admin.adoption-applications');
-    Route::post('/admin/adoption-applications/move-to-schedule', [AdoptionApplicationController::class, 'moveToSchedule'])->name('adoption-applications.move-to-schedule');
-    Route::patch('/admin/adoption-applications/pickedup', [AdoptionApplicationController::class, 'markAsPickedUp']);
-    Route::patch('/admin/adoption-applications/reject', [AdoptionApplicationController::class, 'reject']);
+    Route::get('/admin/adoption-applications', [AdoptionApplicationController::class, 'index'])
+        ->name('admin.adoption-applications');
+    Route::post('/admin/adoption-applications/move-to-schedule', [AdoptionApplicationController::class, 'moveToSchedule'])
+        ->name('adoption-applications.move-to-schedule');
+    Route::patch('/admin/adoption-applications/pickedup', [AdoptionApplicationController::class, 'markAsPickedUp'])
+        ->name('admin.adoption-applications.pickedup');
+    Route::patch('/admin/adoption-applications/reject', [AdoptionApplicationController::class, 'reject'])
+        ->name('admin.adoption-applications.reject');
+    Route::patch('/admin/adoption-applications/archive', [AdoptionApplicationController::class, 'archive'])
+        ->name('admin.adoption-applications.archive');
+    Route::post('/admin/adoption-applications/add-note', [AdoptionApplicationController::class, 'addNote'])
+        ->name('admin.adoption-applications.add-note');
 
     // Abuse Reports
     Route::get('/admin/abused-or-stray-pets', [AnimalAbuseReportController::class, 'index'])->name('Manage Abused or Stray Pet Reports');

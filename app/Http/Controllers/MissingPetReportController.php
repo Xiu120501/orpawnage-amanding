@@ -6,22 +6,30 @@ use App\Http\Controllers\Controller;
 use App\Models\MissingPetReport;
 use App\Models\User;
 use App\Notifications\MissingPetAlert;
-use App\Notifications\MissingPetReportApproved;
-use App\Notifications\MissingPetReportReceived;
-use App\Notifications\MissingPetReportRejected;
+use App\Notifications\MissingPetStatusNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 class MissingPetReportController extends Controller
 {
+    const MAX_IMAGE_SIZE = 1024;
+    const IMAGE_QUALITY = 85;
+    const MAX_IMAGE_WIDTH = 1200;
+    const MAX_IMAGE_HEIGHT = 1200;
+
     // Public view for missing pets page
     public function publicIndex()
     {
-        $recentPosts = MissingPetReport::where('status', 'approved')
+        $recentPosts = MissingPetReport::where(function ($query) {
+            $query->where('status', 'approved')
+                ->orWhere('previous_status', 'approved');
+        })
             ->latest('last_reposted_at')
             ->latest('created_at')
             ->take(8)
@@ -31,29 +39,54 @@ class MissingPetReportController extends Controller
     }
 
     public function browsePage()
-{
-    $recentPosts = MissingPetReport::where('status', 'approved')
-        ->latest('last_reposted_at')
-        ->latest('created_at')
-        ->paginate(12);
+    {
+        $recentPosts = MissingPetReport::where(function ($query) {
+            $query->where('status', 'approved')
+                ->orWhere('previous_status', 'approved');
+        })
+            ->latest('last_reposted_at')
+            ->latest('created_at')
+            ->paginate(12);
 
-    return view('missing-pets-browse', compact('recentPosts'));
-}
+        return view('missing-pets-browse', compact('recentPosts'));
+    }
+
+    public function show($slug)
+    {
+        $post = MissingPetReport::where('slug', $slug)
+            ->where(function ($query) {
+                $query->where('status', 'approved')
+                    ->orWhere(function ($subQuery) {
+                        $subQuery->where('status', 'archived')
+                            ->where('previous_status', 'approved');
+                    });
+            })
+            ->firstOrFail();
+
+        return view('missing-pet-detail', compact('post'));
+    }
 
     // User transaction page - view own reports
     public function userIndex(Request $request)
     {
         $query = MissingPetReport::where('user_id', Auth::id());
 
-        // Exclude archived reports
-        $query->where('status', '!=', 'archived');
-
         // Status Filter
         $status = $request->status;
         $search = $request->search;
-        
+
         if ($status && in_array($status, ['pending', 'approved', 'rejected', 'found'])) {
-            $query->where('status', $status);
+            // Check both current status and previous_status for archived reports
+            $query->where(function ($q) use ($status) {
+                $q->where('status', $status)
+                    ->orWhere(function ($subQ) use ($status) {
+                        $subQ->where('status', 'archived')
+                            ->where('previous_status', $status);
+                    });
+            });
+        } elseif ($status === 'archived') {
+            // Allow filtering for archived status
+            $query->where('status', 'archived');
         }
 
         if ($search) {
@@ -65,7 +98,7 @@ class MissingPetReportController extends Controller
 
         // Order by last reposted date first, then created date
         $query->latest('last_reposted_at')
-              ->latest('created_at');
+            ->latest('created_at');
 
         $missingReports = $query->paginate(12)->appends($request->query());
 
@@ -77,13 +110,17 @@ class MissingPetReportController extends Controller
     {
         $query = MissingPetReport::query();
 
+        // Exclude archived reports from admin view
         $query->where('status', '!=', 'archived');
 
         $status = $request->status;
         $search = $request->search;
-        
+
         if ($status && in_array($status, ['pending', 'approved', 'rejected', 'found'])) {
             $query->where('status', $status);
+        } else if (!$status) {
+            $query->where('status', 'pending');
+            $status = 'pending'; // Set the status variable for the view
         }
 
         if ($search) {
@@ -112,11 +149,11 @@ class MissingPetReportController extends Controller
             'last_seen_location' => ['required', 'string'],
             'last_seen_date' => ['required', 'date', 'before_or_equal:today'],
             'pet_description' => ['required', 'string'],
-            'valid_id' => ['required', 'file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
+            'valid_id' => ['required', 'file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:' . self::MAX_IMAGE_SIZE],
             'pet_photos' => ['required', 'array', 'max:5'],
-            'pet_photos.*' => ['file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
+            'pet_photos.*' => ['file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:' . self::MAX_IMAGE_SIZE],
             'location_photos' => ['nullable', 'array', 'max:5'],
-            'location_photos.*' => ['file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
+            'location_photos.*' => ['file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:' . self::MAX_IMAGE_SIZE],
         ]);
 
         $validator->after(function ($validator) use ($request) {
@@ -141,34 +178,49 @@ class MissingPetReportController extends Controller
             }
         });
 
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput()
+                ->with('submission_error', 'Failed to submit report. Please check the form for errors.');
+        }
+
         $validated = $validator->validated();
+
+        $validated['slug'] = $this->generateSlug($validated['pet_name'], $validated['report_number']);
         $validated['user_id'] = Auth::id();
         $validated['report_number'] = $this->generateUniqueReportNumber();
 
+        // Clean up text fields
+        $validated['owner_name'] = ucwords(strtolower(trim($validated['owner_name'])));
+        $validated['pet_name'] = ucwords(strtolower(trim($validated['pet_name'])));
+        $validated['last_seen_location'] = ucfirst(trim($validated['last_seen_location']));
+        $validated['pet_description'] = trim($validated['pet_description']);
+
+        // Optimize and store valid ID
         if ($request->hasFile('valid_id')) {
-            $validIdFile = $request->file('valid_id');
-            $validIdName = "valid_id_{$validated['report_number']}." . $validIdFile->getClientOriginalExtension();
-            $validated['valid_id_path'] = $validIdFile->storeAs('missing_pet_valid_ids', $validIdName, 'public');
+            $validIdPath = $this->optimizeAndStoreImage($request->file('valid_id'), $validated['report_number'], 'valid_id');
+            $validated['valid_id_path'] = $validIdPath;
             unset($validated['valid_id']);
         }
 
+        // Optimize and store pet photos
         $petPhotos = [];
         if ($request->hasFile('pet_photos')) {
             foreach ($request->file('pet_photos') as $index => $photo) {
-                $photoName = "pet_photo_{$validated['report_number']}_{$index}." . $photo->getClientOriginalExtension();
-                $path = $photo->storeAs('missing_pet_photos', $photoName, 'public');
-                $petPhotos[] = $path;
+                $petPhotoPath = $this->optimizeAndStoreImage($photo, $validated['report_number'], "pet_photo_{$index}");
+                $petPhotos[] = $petPhotoPath;
             }
             unset($validated['pet_photos']);
         }
         $validated['pet_photos'] = json_encode($petPhotos);
 
+        // Optimize and store location photos
         $locationPhotos = [];
         if ($request->hasFile('location_photos')) {
             foreach ($request->file('location_photos') as $index => $photo) {
-                $photoName = "location_photo_{$validated['report_number']}_{$index}." . $photo->getClientOriginalExtension();
-                $path = $photo->storeAs('missing_pet_location_photos', $photoName, 'public');
-                $locationPhotos[] = $path;
+                $locationPhotoPath = $this->optimizeAndStoreImage($photo, $validated['report_number'], "location_photo_{$index}");
+                $locationPhotos[] = $locationPhotoPath;
             }
             unset($validated['location_photos']);
         }
@@ -177,7 +229,7 @@ class MissingPetReportController extends Controller
 
         $report = MissingPetReport::create($validated);
 
-        $report->user->notify(new MissingPetReportReceived($report));
+        $report->user->notify(new MissingPetStatusNotification($report->id));
 
         return redirect()->back()->with('success', 'Missing pet report submitted successfully! Kindly await for an email update or visit the <a href="/transactions/missing-status" class="text-blue-500 underline">Transactions</a> page to track your report.');
     }
@@ -191,11 +243,12 @@ class MissingPetReportController extends Controller
         $report = MissingPetReport::findOrFail($request->report_id);
         $report->update([
             'status' => 'approved',
+            'previous_status' => null, // Clear previous_status when approving
             'last_reposted_at' => now()
         ]);
 
         try {
-            $report->user->notify(new MissingPetReportApproved($report));
+            $report->user->notify(new MissingPetStatusNotification($report->id));
 
             User::chunkById(500, function ($users) use ($report) {
                 Notification::send($users, new MissingPetAlert($report));
@@ -219,11 +272,12 @@ class MissingPetReportController extends Controller
         $report = MissingPetReport::findOrFail($request->report_id);
         $report->update([
             'status' => 'rejected',
+            'previous_status' => null, // Clear previous_status when rejecting
             'reject_reason' => $request->reject_reason
         ]);
 
         try {
-            $report->user->notify(new MissingPetReportRejected($report));
+            $report->user->notify(new MissingPetStatusNotification($report->id));
             return redirect()->back()
                 ->with('success', 'Report has been rejected and user notified.');
         } catch (\Exception $e) {
@@ -239,12 +293,17 @@ class MissingPetReportController extends Controller
         ]);
 
         $report = MissingPetReport::findOrFail($request->report_id);
-        
+
         if ($report->user_id !== Auth::id()) {
             return redirect()->back()->with('error', 'Unauthorized action.');
         }
 
-        $report->update(['status' => 'found']);
+        $report->update([
+            'status' => 'found',
+            'previous_status' => null // Clear previous_status when marking as found
+        ]);
+
+        $report->user->notify(new MissingPetStatusNotification($report->id));
 
         return redirect()->back()
             ->with('success', 'Your missing pet has been marked as found! Congratulations!');
@@ -257,12 +316,16 @@ class MissingPetReportController extends Controller
         ]);
 
         $report = MissingPetReport::findOrFail($request->report_id);
-        
+
         if ($report->user_id !== Auth::id()) {
             return redirect()->back()->with('error', 'Unauthorized action.');
         }
 
-        if ($report->status !== 'approved') {
+        // Check both status and previous_status for archived reports
+        $isApproved = $report->status === 'approved' ||
+            ($report->status === 'archived' && $report->previous_status === 'approved');
+
+        if (!$isApproved) {
             return redirect()->back()->with('error', 'Only approved reports can be reposted.');
         }
 
@@ -322,7 +385,31 @@ class MissingPetReportController extends Controller
             'status' => 'archived'
         ]);
 
-        return redirect()->back()->with('success', 'Missing pet report archived.');
+        return redirect()->back()->with('success', 'Missing pet report archived successfully.');
+    }
+
+    public function unarchive(Request $request)
+    {
+        $request->validate([
+            'report_id' => 'required|exists:missing_pet_reports,id'
+        ]);
+
+        $report = MissingPetReport::findOrFail($request->report_id);
+
+        if ($report->status !== 'archived') {
+            return redirect()->back()->with('error', 'Only archived reports can be unarchived.');
+        }
+
+        if (!$report->previous_status) {
+            return redirect()->back()->with('error', 'Cannot unarchive report: previous status not found.');
+        }
+
+        $report->update([
+            'status' => $report->previous_status,
+            'previous_status' => null
+        ]);
+
+        return redirect()->back()->with('success', 'Missing pet report unarchived successfully.');
     }
 
     private function generateUniqueReportNumber()
@@ -334,5 +421,63 @@ class MissingPetReportController extends Controller
         } while (MissingPetReport::where('report_number', $reportNumber)->exists());
 
         return $reportNumber;
+    }
+
+    /**
+     * Optimize and store uploaded image with reduced file size using Intervention Image
+     */
+    private function optimizeAndStoreImage($imageFile, $reportNumber, $type)
+    {
+        // Create image instance using ImageManager with Driver
+        $manager = new ImageManager(new Driver());
+        $image = $manager->read($imageFile);
+
+        $filename = "{$type}_{$reportNumber}.webp";
+
+        // Optimize image dimensions
+        $this->optimizeImageDimensions($image);
+
+        // Encode as WebP with quality setting for best compression
+        $optimizedImage = $image->toWebp(self::IMAGE_QUALITY);
+
+        // Store the optimized image in appropriate directory
+        $directory = 'missing_pet_' . ($type === 'valid_id' ? 'valid_ids' : 'photos');
+        $path = $directory . '/' . $filename;
+
+        Storage::disk('public')->put($path, $optimizedImage);
+
+        return $path;
+    }
+
+    /**
+     * Optimize image dimensions for file size reduction
+     */
+    private function optimizeImageDimensions($image)
+    {
+        $currentWidth = $image->width();
+        $currentHeight = $image->height();
+
+        // Only resize if image is larger than our maximum dimensions
+        if ($currentWidth > self::MAX_IMAGE_WIDTH || $currentHeight > self::MAX_IMAGE_HEIGHT) {
+            $image->scale(
+                width: self::MAX_IMAGE_WIDTH,
+                height: self::MAX_IMAGE_HEIGHT
+            );
+        }
+    }
+
+    private function generateSlug($petName, $reportNumber)
+    {
+        $slug = Str::slug($petName . ' ' . $reportNumber);
+
+        // Ensure slug is unique
+        $originalSlug = $slug;
+        $counter = 1;
+        while (MissingPetReport::where('slug', $slug)->exists()) {
+            $slug = $originalSlug . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
     }
 }

@@ -1,6 +1,6 @@
 <x-layout>
   <!-- ========== START OF DONATION SECTION ========== -->
-  <section class="relative w-full min-h-screen bg-cover bg-center flex justify-start sm:justify-center items-center bg-black/50" id="mainContent">
+  <section class="relative w-full min-h-screen bg-cover bg-center flex justify-start sm:justify-center items-center bg-black/50 py-0 sm:py-8" id="mainContent">
 
     <!-- Background Image -->
     <div class="absolute inset-0 overflow-hidden">
@@ -93,38 +93,4 @@
     </div>
   </section>
   <!-- ========== END OF DONATION SECTION ========== -->
-
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      const header = document.getElementById('main-header');
-      const mainContent = document.getElementById('mainContent');
-      const adminIndicator = document.getElementById('adminIndicator');
-
-      const EXTRA_TOP_SPACING_PX = 8;
-
-      function computeHeights() {
-        const headerHeight = header ? header.offsetHeight : 0;
-        const adminHeight = adminIndicator ? adminIndicator.offsetHeight : 0;
-        return { headerHeight, adminHeight };
-      }
-
-      function updateHeaderSpacer() {
-        if (!mainContent) return;
-        const { headerHeight, adminHeight } = computeHeights();
-        const totalTop = headerHeight + adminHeight;
-
-        mainContent.style.paddingTop = `${totalTop + EXTRA_TOP_SPACING_PX}px`;
-        mainContent.style.paddingBottom = `${totalTop + EXTRA_TOP_SPACING_PX}px`;
-      }
-
-      updateHeaderSpacer();
-      window.addEventListener('resize', updateHeaderSpacer);
-
-      if (window.ResizeObserver) {
-        const ro = new ResizeObserver(updateHeaderSpacer);
-        if (header) ro.observe(header);
-        if (adminIndicator) ro.observe(adminIndicator);
-      }
-    });
-  </script>
 </x-layout>

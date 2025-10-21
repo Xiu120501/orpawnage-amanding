@@ -178,7 +178,7 @@ class PetListing extends Component
         }
 
         return view('livewire.pet-listing', [
-            'pets' => $query->paginate(8)
+            'pets' => $query->paginate(16)
         ]);
     }
 

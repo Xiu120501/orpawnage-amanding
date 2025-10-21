@@ -72,18 +72,13 @@
       <div class="mt-10">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           @foreach($recentPosts as $post)
-          <div
+          <a href="{{ route('missing-pet.show', $post->slug) }}"
             class="missing-card relative bg-white rounded-xl shadow-md overflow-hidden group hover:shadow-lg transition-all duration-200 border border-gray-100"
             data-pet-name="{{ strtolower($post->pet_name) }}"
-            data-location="{{ strtolower($post->last_seen_location) }}" data-contact="{{ $post->contact_no }}"
-            data-owner="{{ $post->owner_name }}" data-photos="{{ $post->pet_photos }}"
-            data-location-photos="{{ $post->location_photos }}" data-description="{{ $post->pet_description }}"
-            data-posted="{{ \Carbon\Carbon::parse($post->created_at)->format('M d, Y') }}"
-            data-updated="{{ \Carbon\Carbon::parse($post->last_reposted_at ?? $post->created_at)->format('M d, Y') }}">
+            data-location="{{ strtolower($post->last_seen_location) }}">
 
             <!-- Image Container -->
-            <div class="relative overflow-hidden h-80 cursor-pointer"
-              onclick="openCardModal(this.closest('.missing-card'))">
+            <div class="relative overflow-hidden h-80">
               @php
               $petPhotos = json_decode($post->pet_photos);
               $firstPhoto = $petPhotos[0] ?? null;
@@ -138,7 +133,7 @@
                 </p>
               </div>
             </div>
-          </div>
+          </a>
           @endforeach
         </div>
       </div>
@@ -165,92 +160,7 @@
     </div>
   </section>
 
-  <!-- Card Detail Modal -->
-  <div id="cardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4">
-    <button id="closeModal"
-      class="absolute top-4 right-4 text-white hover:text-orange-400 text-4xl leading-none">&times;</button>
-
-    <div
-      class="relative max-w-2xl w-full bg-white rounded-lg shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto scrollbar-hidden">
-      <!-- Image Section -->
-      <div class="relative h-80 overflow-hidden bg-gray-200">
-        <img id="modalImage" src="" alt="Pet image" class="w-full h-full object-cover" />
-
-        <!-- Badge -->
-        <div class="absolute top-3 left-3">
-          <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
-            <i class="ph-fill ph-warning"></i> MISSING
-          </span>
-        </div>
-      </div>
-
-      <!-- Content Section -->
-      <div class="p-6">
-        <!-- Pet Name and Basic Info -->
-        <div class="mb-4">
-          <h2 id="modalPetName" class="text-3xl font-bold text-gray-900 mb-2"></h2>
-          <p id="modalLastSeen" class="text-sm text-gray-600 flex items-start gap-2">
-            <i class="ph-fill ph-map-pin text-red-500 flex-shrink-0 mt-0.5"></i>
-            <span></span>
-          </p>
-          <p id="modalDate" class="text-xs text-gray-500 mt-1"></p>
-        </div>
-
-        <!-- Description -->
-        <div class="mb-6">
-          <h3 class="font-semibold text-gray-800 mb-2">Message/Description</h3>
-          <p id="modalDescription" class="text-sm text-gray-700 leading-relaxed"></p>
-        </div>
-
-        <!-- Photo Gallery -->
-        <div id="photoGallery" class="mb-6 hidden">
-          <h3 class="font-semibold text-gray-800 mb-3">Pet Photos</h3>
-          <div class="grid grid-cols-3 gap-2" id="photoGrid"></div>
-        </div>
-
-        <!-- Contact Section -->
-        <div class="bg-orange-50 p-4 rounded-lg border border-orange-100 mb-4">
-          <h3 class="font-semibold text-orange-900 mb-2 flex items-center">
-            <i class="ph-fill ph-phone text-orange-600 mr-2"></i>Contact Owner
-          </h3>
-          <p id="modalOwner" class="text-sm text-gray-800 font-medium mb-2"></p>
-
-          <!-- Phone number display - visible if logged in -->
-          <div id="phoneDisplay" class="hidden">
-            <p class="text-sm text-gray-800 font-mono bg-white px-3 py-2 rounded border border-orange-200 mb-3">
-              <span id="modalPhoneDisplay"></span>
-            </p>
-            <a id="modalPhoneBtn" href=""
-              class="inline-flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-yellow-400 text-white hover:text-black text-sm font-medium rounded-lg transition duration-300">
-              <i class="ph-fill ph-phone"></i> Call Now
-            </a>
-          </div>
-
-          <!-- Login prompt - visible if not logged in -->
-          <div id="loginPrompt" class="hidden">
-            <p class="text-sm text-gray-700 mb-3">Log in to view the contact number</p>
-            <a href="{{ route('login') }}"
-              class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition duration-300">
-              <i class="ph-fill ph-sign-in"></i> Log In to View Number
-            </a>
-          </div>
-        </div>
-
-        <!-- Additional Info -->
-        <div class="bg-gray-50 p-4 rounded-lg">
-          <h3 class="font-semibold text-gray-800 mb-3">Report Information</h3>
-          <div class="text-sm text-gray-600 space-y-2">
-            <p><span class="font-medium text-gray-800">Posted:</span> <span id="modalPosted"></span></p>
-            <p><span class="font-medium text-gray-800">Last Updated:</span> <span id="modalUpdated"></span></p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const isAuthenticated = {{ Auth::check() ? 'true' : 'false' }};
-
     document.addEventListener('DOMContentLoaded', function () {
       // Header spacer
       const header = document.getElementById('main-header');
@@ -321,97 +231,6 @@
       }
 
       updateResultCount();
-
-      // Modal functionality
-      const modal = document.getElementById('cardModal');
-      const closeModal = document.getElementById('closeModal');
-
-      closeModal.addEventListener('click', () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      });
-
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-        }
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-        }
-      });
     });
-
-    function openCardModal(card) {
-      const modal = document.getElementById('cardModal');
-      const petName = card.querySelector('h3').textContent;
-      const location = card.getAttribute('data-location');
-      const contact = card.getAttribute('data-contact');
-      const owner = card.getAttribute('data-owner');
-      const description = card.getAttribute('data-description');
-      const posted = card.getAttribute('data-posted');
-      const updated = card.getAttribute('data-updated');
-      const image = card.querySelector('img').src;
-
-      document.getElementById('modalImage').src = image;
-      document.getElementById('modalPetName').textContent = petName;
-      document.getElementById('modalLastSeen').querySelector('span').textContent = location;
-
-      const lastSeenText = card.querySelector('.text-xs').textContent.replace('Last seen: ', '');
-      document.getElementById('modalDate').textContent = `Last seen: ${lastSeenText}`;
-
-      document.getElementById('modalDescription').textContent = description;
-      document.getElementById('modalOwner').textContent = owner;
-      document.getElementById('modalPosted').textContent = posted;
-      document.getElementById('modalUpdated').textContent = updated;
-
-      // Handle phone display based on auth
-      const phoneDisplay = document.getElementById('phoneDisplay');
-      const loginPrompt = document.getElementById('loginPrompt');
-      const modalPhoneDisplay = document.getElementById('modalPhoneDisplay');
-      const modalPhoneBtn = document.getElementById('modalPhoneBtn');
-
-      if (isAuthenticated) {
-        phoneDisplay.classList.remove('hidden');
-        loginPrompt.classList.add('hidden');
-        modalPhoneDisplay.textContent = contact;
-        modalPhoneBtn.href = `tel:${contact}`;
-      } else {
-        phoneDisplay.classList.add('hidden');
-        loginPrompt.classList.remove('hidden');
-      }
-
-      // Handle photos
-      const photoGrid = document.getElementById('photoGrid');
-      const photoGallery = document.getElementById('photoGallery');
-
-      try {
-        const photos = JSON.parse(card.getAttribute('data-photos') || '[]');
-        if (photos.length > 0) {
-          photoGrid.innerHTML = '';
-          photos.forEach(photo => {
-            const img = document.createElement('img');
-            img.src = "{{ asset('storage/') }}/" + photo;
-            img.className = 'w-full h-24 object-cover rounded-lg border border-gray-200 cursor-pointer hover:border-orange-400 transition';
-            img.addEventListener('click', () => {
-              document.getElementById('modalImage').src = img.src;
-            });
-            photoGrid.appendChild(img);
-          });
-          photoGallery.classList.remove('hidden');
-        } else {
-          photoGallery.classList.add('hidden');
-        }
-      } catch (e) {
-        photoGallery.classList.add('hidden');
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
   </script>
 </x-layout>

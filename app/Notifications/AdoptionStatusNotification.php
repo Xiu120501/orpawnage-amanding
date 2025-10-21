@@ -44,6 +44,7 @@ class AdoptionStatusNotification extends Notification implements ShouldQueue
             'to be confirmed' => 'Confirm Your Application',
             'to be scheduled' => 'Selected for Adoption - Schedule Your Visit',
             'adoption on-going' => 'Scheduled for Visit',
+            'cancelled' => 'Application Cancelled',
         ];
 
         $customSubject = $statusSubjectMap[$status] ?? ucwords($status);
@@ -64,7 +65,7 @@ class AdoptionStatusNotification extends Notification implements ShouldQueue
         switch ($application->status) {
             case 'to be confirmed':
                 $mailMessage
-                    ->line('í°¾ Thank you for submitting your adoption application!')
+                    ->line('Thank you for submitting your adoption application!')
                     ->line('**Action Required:** Please confirm your application within **24 hours** to proceed.')
                     ->action('Confirm Application', URL::signedRoute('adoption.confirm', ['application' => $application->id]))
                     ->line('âš ï¸ Failure to confirm within 24 hours will automatically cancel your application.')
@@ -87,7 +88,7 @@ class AdoptionStatusNotification extends Notification implements ShouldQueue
 
             case 'to be scheduled':
                 $mailMessage
-                    ->line('í¾‰ Congratulations! You have been **selected** to move forward with the adoption' . ($application->pet->pet_name ? ' of **' . $application->pet->pet_name . '**' : '') . '!')
+                    ->line('ðŸŽ‰ Congratulations! You have been **selected** to move forward with the adoption' . ($application->pet->pet_name ? ' of **' . $application->pet->pet_name . '**' : '') . '!')
                     ->line('')
                     ->line('**Action Required:** You must schedule your visitation date within **48 hours**. Failure to respond will cancel your application.')
                     ->line('')
@@ -111,7 +112,7 @@ class AdoptionStatusNotification extends Notification implements ShouldQueue
             case 'adoption on-going':
                 $petNameText = $application->pet->pet_name ?? 'your selected pet';
                 $mailMessage
-                    ->line('í¿  Your visit has been scheduled!')
+                    ->line('ðŸ  Your visit has been scheduled!')
                     ->line('')
                     ->line('**Scheduled Visit Date:** ' . $application->pickup_date->format('F j, Y'))
                     ->line('**Location:** Orpawnage Angeles Main Office')
@@ -126,7 +127,7 @@ class AdoptionStatusNotification extends Notification implements ShouldQueue
                     ->line('â€¢ We\'ll complete the adoption paperwork')
                     ->line('â€¢ If **' . $petNameText . '** is 3 months or younger, you may take them home the same day')
                     ->line('')
-                    ->line('í³¸ Upon successful pickup, we\'ll take an official photo of you with your new pet. This will be featured on our Facebook page and website for documentation.')
+                    ->line('ðŸ“¸ Upon successful pickup, we\'ll take an official photo of you with your new pet. This will be featured on our Facebook page and website for documentation.')
                     ->line('')
                     ->line('âš ï¸ If you cannot make your scheduled visit, please contact us immediately to reschedule.');
                 break;
@@ -134,7 +135,7 @@ class AdoptionStatusNotification extends Notification implements ShouldQueue
             case 'picked up':
                 $petNameText = $application->pet->pet_name ?? 'your new pet';
                 $mailMessage
-                    ->line('í¾Š Congratulations! Your adoption is now **complete**.')
+                    ->line('ðŸŽŠ Congratulations! Your adoption is now **complete**.')
                     ->line('')
                     ->line('**Completion Date:** ' . $application->updated_at->format('F j, Y'))
                     ->line('')
@@ -144,9 +145,24 @@ class AdoptionStatusNotification extends Notification implements ShouldQueue
                     ->line('â€¢ If **' . $petNameText . '** has health or behavioral issues, you may need to return for follow-up visits')
                     ->line('â€¢ Keep your contact information updated in case we need to reach you')
                     ->line('')
-                    ->line('í²š We would love to see how your new pet is doing! Share updates on our [Facebook page](https://www.facebook.com/orpawnage/).')
+                    ->line('ðŸ’­ We would love to see how your new pet is doing! Share updates on our [Facebook page](https://www.facebook.com/orpawnage/).')
                     ->line('')
                     ->line('Your official adoption photo will soon be featured on [official website](https://orpawnage.site/featured-adoptions/) and our social media platforms.');
+                break;
+
+            case 'cancelled':
+                $cancelReason = $application->reject_reason ?? 'No reason provided';
+                $mailMessage
+                    ->line('Your adoption application has been **cancelled**.')
+                    ->line('')
+                    ->line('**Cancellation Date:** ' . $application->updated_at->format('F j, Y'))
+                    ->line('')
+                    ->line('**Reason:** ' . $cancelReason)
+                    ->line('')
+                    ->line('If you would like to apply for adoption in the future, you are welcome to submit a new application for any available pet.')
+                    ->action('Browse Available Pets', url('/services/adopt-a-pet'))
+                    ->line('')
+                    ->line('If you have any questions about this cancellation, please contact us and reference your transaction number.');
                 break;
 
             case 'rejected':
