@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
+            'isSuperAdmin' => \App\Http\Middleware\IsSuperAdmin::class,
             'isAdmin' => \App\Http\Middleware\IsAdmin::class,
             'verified' => \App\Http\Middleware\EnsureEmailIsVerifiedExceptSettings::class,
             'check.banned' => \App\Http\Middleware\CheckBanned::class,
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', [
             \App\Http\Middleware\EnsureEmailIsVerifiedExceptSettings::class,
             \App\Http\Middleware\CheckBanned::class,
+            // \App\Http\Middleware\IsSuperAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

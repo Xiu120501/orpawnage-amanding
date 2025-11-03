@@ -42,8 +42,8 @@ class AdoptionStatusNotification extends Notification implements ShouldQueue
         $statusSubjectMap = [
             'picked up' => 'Adoption Completed',
             'to be confirmed' => 'Confirm Your Application',
-            'to be scheduled' => 'Selected for Adoption - Schedule Your Visit',
-            'adoption on-going' => 'Scheduled for Visit',
+            'to be scheduled' => 'Selected for Adoption - Schedule Your Pickup Date',
+            'adoption on-going' => 'Scheduled for Pickup',
             'cancelled' => 'Application Cancelled',
         ];
 
@@ -90,7 +90,7 @@ class AdoptionStatusNotification extends Notification implements ShouldQueue
                 $mailMessage
                     ->line('🎉 Congratulations! You have been **selected** to move forward with the adoption' . ($application->pet->pet_name ? ' of **' . $application->pet->pet_name . '**' : '') . '!')
                     ->line('')
-                    ->line('**Action Required:** You must schedule your visitation date within **48 hours**. Failure to respond will cancel your application.')
+                    ->line('**Action Required:** You must schedule your pickup date within **48 hours**. Failure to respond will cancel your application.')
                     ->line('')
                     ->line('**Available visitation dates:** Within the next 7 business days')
                     ->line('**Available time slots:** 8:00 AM to 4:00 PM, Monday to Friday')
@@ -105,16 +105,16 @@ class AdoptionStatusNotification extends Notification implements ShouldQueue
                     ->line('• Complete the final adoption paperwork')
                     ->line('')
                     ->line('**Good news:** Kittens/puppies 3 months or younger can usually go home immediately as they don\'t require additional taming.')
-                    ->action('Schedule Your Visit', url('/transactions/adoption-status'))
+                    ->action('Schedule Your Pickup Date', url('/transactions/adoption-status'))
                     ->line('**Note:** Other applicants will be notified that a candidate has been selected.');
                 break;
 
             case 'adoption on-going':
                 $petNameText = $application->pet->pet_name ?? 'your selected pet';
                 $mailMessage
-                    ->line('🏠 Your visit has been scheduled!')
+                    ->line('🏠 Your pickup date has been scheduled!')
                     ->line('')
-                    ->line('**Scheduled Visit Date:** ' . $application->pickup_date->format('F j, Y'))
+                    ->line('**Scheduled Pickup Date:** ' . $application->pickup_date->format('F j, Y'))
                     ->line('**Location:** Orpawnage Angeles Main Office')
                     ->line('')
                     ->line('**Please bring on your visit:**')

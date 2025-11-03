@@ -59,7 +59,7 @@
     </div>
   </div>
 
-  <script>
+  {{-- <script>
     document.addEventListener('DOMContentLoaded', function () {
       const header = document.getElementById('main-header');
       const mainContent = document.getElementById('mainContent');
@@ -91,5 +91,5 @@
         if (adminIndicator) ro.observe(adminIndicator);
       }
     });
-  </script>
+  </script> --}}
 </x-layout>

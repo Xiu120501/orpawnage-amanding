@@ -218,7 +218,7 @@
   <!-- ===== Preloader End ===== -->
 
   <div id="main-content" class="bg-white hidden pt-16 md:pt-0">
-   <header class="absolute inset-x-0">
+   <header class="">
       <!-- ========== MOBILE NAVIGATION ========== -->
       <!-- Mobile Header Bar -->
       <div class="bg-white/80 backdrop-blur-md md:hidden fixed top-0 left-0 right-0 z-50 px-4 py-3 flex items-center justify-between">
@@ -275,7 +275,7 @@
               
               <a href="/transactions" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                 <i class="ph-fill ph-bell text-orange-500"></i>
-                <span class="text-sm font-medium">History</span>
+                <span class="text-sm font-medium">Transactions</span>
               </a>
               
               @unless(Auth::user()->is_banned)
@@ -373,11 +373,11 @@
                 </div>
               </li>
               
-              <!-- Adopted Pets -->
+              <!-- Gallery -->
               <li>
-                <a href="/featured-adoptions" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('featured-adoptions') ? 'bg-orange-50 text-orange-600' : 'text-gray-700' }}">
+                <a href="/gallery" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('gallery') ? 'bg-orange-50 text-orange-600' : 'text-gray-700' }}">
                   <i class="ph-fill ph-heart text-xl"></i>
-                  <span class="font-medium">Adopted Pets</span>
+                  <span class="font-medium">Gallery</span>
                 </a>
               </li>
               
@@ -403,14 +403,112 @@
       </div>
 
       <!-- ========== DESKTOP NAVIGATION (ORIGINAL) ========== -->
-      <nav id="main-header" class="hidden md:block bg-white/80 fixed w-full z-40 start-0 border-b border-gray-200/50 shadow-sm">
+      <nav id="main-header" class="hidden relative md:block bg-white/80 w-full z-40 start-0 border-b border-gray-200/50 shadow-sm">
         <div class="max-w-screen-xl flex flex-wrap gap-y-4 items-center justify-between mx-auto p-4">
-          <a href="/" class="flex items-center space-x-3">
+          <a href="/" class="flex items-center space-x-3 mr-auto">
             <img src="{{ asset('images/orpawnage-brand-logo-2.PNG') }}" class="h-8" alt="Flowbite Logo" />
           </a>
 
+          {{-- Main Links --}}
+          <div class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1" id="navbar-user">
+            <ul
+              class="flex flex-col gap-y-4 font-normal p-4 sm:p-0 mt-4 border border-gray-100 rounded-lg bg-white/70 backdrop-blur-sm sm:flex-row sm:mt-0 sm:border-0 sm:bg-transparent transition-colors duration-300">
+              <!-- HOME -->
+              <li class="xl:mr-6 md:mr-4">
+                <a href="/" class="nav-link {{ request()->is('/') ? 'active' : '' }}">Home</a>
+              </li>
+
+              <!-- FEATURED PETS -->
+              <li class="xl:mr-6 md:mr-4">
+                <a href="/featured-pets" class="nav-link {{ request()->is('featured-pets') ? 'active' : '' }}">Featured
+                  Pets</a>
+              </li>
+
+              <!-- SERVICES -->
+              <li class="xl:mr-6 md:mr-4">
+                <div class="relative">
+                  <!-- Desktop dropdown trigger (button) -->
+                  <button id="dropdownNavbarLink1" data-dropdown-toggle="dropdownNavbar1"
+                    class="flex nav-link items-center justify-between w-full md:w-auto {{ request()->is('services/adopt-a-pet') || request()->is('services/surrender-an-animal') ? 'active' : '' }}">
+                    Services
+                    <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
+                      viewBox="0 0 10 6">
+                      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="m1 1 4 4 4-4" />
+                    </svg>
+                  </button>
+
+                  <!-- Desktop dropdown menu -->
+                  <div id="dropdownNavbar1"
+                    class="z-10 hidden font-normal bg-white/95 backdrop-blur-md divide-y divide-gray-100 border-t border-t-orange-400 rounded-lg shadow-lg w-56 transition-colors duration-300">
+                    <ul class="p-4 text-md text-gray-700 transition-colors duration-300 space-y-2"
+                      aria-labelledby="dropdownLargeButton">
+                      <li>
+                        <a href="/services/adopt-a-pet"
+                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Adopt a Pet</a>
+                      </li>
+                      <li>
+                        <a href="/services/surrender-an-animal"
+                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Surrender / Rehome</a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </li>
+
+              <!-- REPORT -->
+              <li class="xl:mr-6 md:mr-4">
+                <div class="relative">
+                  <!-- Desktop dropdown trigger (button) -->
+                  <button id="dropdownNavbarLink2" data-dropdown-toggle="dropdownNavbar2"
+                    class="flex nav-link items-center justify-between w-full md:w-auto {{ request()->is('report/missing-pet') || request()->is('report/abused-stray-animal') ? 'active' : '' }}">
+                    Report
+                    <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
+                      viewBox="0 0 10 6">
+                      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="m1 1 4 4 4-4" />
+                    </svg>
+                  </button>
+
+                  <!-- Desktop dropdown menu -->
+                  <div id="dropdownNavbar2"
+                    class="z-10 hidden font-normal bg-white/95 backdrop-blur-md divide-y divide-gray-100 border-t border-t-orange-400 rounded-lg shadow-lg w-56 transition-colors duration-300">
+                    <ul class="p-4 text-md text-gray-700 transition-colors duration-300 space-y-2"
+                      aria-labelledby="dropdownLargeButton">
+                      <li>
+                        <a href="/report/missing-pet"
+                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Missing Pet</a>
+                      </li>
+                      <li>
+                        <a href="/report/abused-stray-animal"
+                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Abused / Stray
+                          Animal</a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </li>
+
+              <!-- SUCCESSFUL ADOPTION -->
+              <li class="xl:mr-6 md:mr-4">
+                <a href="/gallery"
+                  class="nav-link {{ request()->is('gallery') ? 'active' : '' }}">Gallery</a>
+              </li>
+
+              <!-- ABOUT US -->
+              <li class="xl:mr-6 md:mr-4">
+                <a href="/about" class="nav-link {{ request()->is('about') ? 'active' : '' }}">About Us</a>
+              </li>
+
+              <!-- DONATE -->
+              <li class="xl:mr-6 md:mr-4 lg:mr-4">
+                <a href="/donate" class="nav-link {{ request()->is('donate') ? 'active' : '' }}">Donate</a>
+              </li>
+            </ul>
+          </div>
+
           <!-- Dropdown Menu Button / Guest CTA -->
-          <div class="flex items-center md:order-2 space-x-1 transition duration-300">
+          <div class="flex items-center md:order-2 space-x-1 transition duration-300 ml-auto">
             @guest
             <!-- Guest: CTA Buttons -->
             <a href="{{ route('login') }}"
@@ -496,104 +594,6 @@
               </ul>
             </div>
             @endguest
-          </div>
-          
-          <div class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1" id="navbar-user">
-            <ul
-              class="flex flex-col gap-y-4 font-normal p-4 sm:p-0 mt-4 border border-gray-100 rounded-lg bg-white/70 backdrop-blur-sm sm:flex-row sm:mt-0 sm:border-0 sm:bg-transparent transition-colors duration-300">
-              <!-- HOME -->
-              <li class="xl:mr-6 md:mr-4">
-                <a href="/" class="nav-link {{ request()->is('/') ? 'active' : '' }}">Home</a>
-              </li>
-
-              <!-- FEATURED PETS -->
-              <li class="xl:mr-6 md:mr-4">
-                <a href="/featured-pets" class="nav-link {{ request()->is('featured-pets') ? 'active' : '' }}">Featured
-                  Pets</a>
-              </li>
-
-              <!-- SERVICES -->
-              <li class="xl:mr-6 md:mr-4">
-                <div class="relative">
-                  <!-- Desktop dropdown trigger (button) -->
-                  <button id="dropdownNavbarLink1" data-dropdown-toggle="dropdownNavbar1"
-                    class="flex nav-link items-center justify-between w-full md:w-auto {{ request()->is('services/adopt-a-pet') || request()->is('services/surrender-an-animal') ? 'active' : '' }}">
-                    Services
-                    <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
-                      viewBox="0 0 10 6">
-                      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="m1 1 4 4 4-4" />
-                    </svg>
-                  </button>
-
-                  <!-- Desktop dropdown menu -->
-                  <div id="dropdownNavbar1"
-                    class="z-10 hidden font-normal bg-white/95 backdrop-blur-md divide-y divide-gray-100 border-t border-t-orange-400 rounded-lg shadow-lg w-56 transition-colors duration-300">
-                    <ul class="p-4 text-md text-gray-700 transition-colors duration-300 space-y-2"
-                      aria-labelledby="dropdownLargeButton">
-                      <li>
-                        <a href="/services/adopt-a-pet"
-                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Adopt a Pet</a>
-                      </li>
-                      <li>
-                        <a href="/services/surrender-an-animal"
-                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Surrender / Rehome</a>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </li>
-
-              <!-- REPORT -->
-              <li class="xl:mr-6 md:mr-4">
-                <div class="relative">
-                  <!-- Desktop dropdown trigger (button) -->
-                  <button id="dropdownNavbarLink2" data-dropdown-toggle="dropdownNavbar2"
-                    class="flex nav-link items-center justify-between w-full md:w-auto {{ request()->is('report/missing-pet') || request()->is('report/abused-stray-animal') ? 'active' : '' }}">
-                    Report
-                    <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
-                      viewBox="0 0 10 6">
-                      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="m1 1 4 4 4-4" />
-                    </svg>
-                  </button>
-
-                  <!-- Desktop dropdown menu -->
-                  <div id="dropdownNavbar2"
-                    class="z-10 hidden font-normal bg-white/95 backdrop-blur-md divide-y divide-gray-100 border-t border-t-orange-400 rounded-lg shadow-lg w-56 transition-colors duration-300">
-                    <ul class="p-4 text-md text-gray-700 transition-colors duration-300 space-y-2"
-                      aria-labelledby="dropdownLargeButton">
-                      <li>
-                        <a href="/report/missing-pet"
-                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Missing Pet</a>
-                      </li>
-                      <li>
-                        <a href="/report/abused-stray-animal"
-                          class="nav-link block rounded-full mx-1 transition-colors duration-300">Abused / Stray
-                          Animal</a>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </li>
-
-              <!-- SUCCESSFUL ADOPTION -->
-              <li class="xl:mr-6 md:mr-4">
-                <a href="/featured-adoptions"
-                  class="nav-link {{ request()->is('featured-adoptions') ? 'active' : '' }}">Adopted
-                  Pets</a>
-              </li>
-
-              <!-- ABOUT US -->
-              <li class="xl:mr-6 md:mr-4">
-                <a href="/about" class="nav-link {{ request()->is('about') ? 'active' : '' }}">About Us</a>
-              </li>
-
-              <!-- DONATE -->
-              <li class="xl:mr-6 md:mr-4 lg:mr-4">
-                <a href="/donate" class="nav-link {{ request()->is('donate') ? 'active' : '' }}">Donate</a>
-              </li>
-            </ul>
           </div>
         </div>
       </nav>
@@ -722,9 +722,12 @@
   </div>
 
   <!-- Scroll to Top Button -->
-  <button id="scrollToTop" class="fixed bottom-8 right-8 z-50 hidden bg-orange-500 hover:bg-yellow-400 hover:text-black
-text-white text-lg font-bold w-12 h-12 flex items-center justify-center rounded-full transition-opacity duration-300">
-    <i class="ph-fill ph-arrow-up"></i>
+  <button id="scrollToTop" class="fixed bottom-8 right-8 z-50 hidden bg-orange-500 hover:bg-yellow-400 text-white hover:text-black rounded-full transition-all duration-300 transform hover:scale-110">
+    <div class="w-12 h-12 flex items-center justify-center shadow-lg hover:shadow-xl relative">
+      <i class="ph-fill ph-arrow-up"></i>
+      <div
+        class="absolute p-1 overflow-hidden bg-white text-orange-500 right-14 w-24 h-auto text-sm rounded-md shadow-md">Back to Top</div>
+    </div>
   </button>
 
   @php
@@ -850,7 +853,8 @@ text-white text-lg font-bold w-12 h-12 flex items-center justify-center rounded-
                 </div>
 
                 <!-- Profile & Contact -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 {{ auth()->user()->isSuperAdmin || !auth()->user()->isAdmin ? 'md:grid-cols-2' : ''}} gap-6">
+                  @if (auth()->user()->isSuperAdmin || !auth()->user()->isAdmin)
                   <!-- Email Update -->
                   <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 shadow-sm">
                     <h3 class="text-base font-semibold text-gray-800 mb-4 flex items-center">
@@ -894,6 +898,7 @@ text-white text-lg font-bold w-12 h-12 flex items-center justify-center rounded-
                       </div>
                     </form>
                   </div>
+                  @endif
 
                   <!-- Contact Number Update -->
                   <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 shadow-sm">
@@ -961,6 +966,15 @@ text-white text-lg font-bold w-12 h-12 flex items-center justify-center rounded-
                   </h3>
 
                   @if(auth()->user()->signed_up_with_google && !auth()->user()->has_set_password)
+                  <div class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4 rounded-r-lg">
+                      <div class="flex items-center">
+                        <i class="ph-fill ph-info text-blue-500 text-xl mr-2"></i>
+                        <p class="text-sm text-gray-700">
+                          You signed in with Google. Set a password in case of account deletion need.
+                        </p>
+                      </div>
+                    </div>
+
                   <form method="POST" action="{{ route('settings.password.setup') }}" id="passwordSetupForm">
                     @csrf
                     @method('PATCH')
@@ -1062,7 +1076,7 @@ text-white text-lg font-bold w-12 h-12 flex items-center justify-center rounded-
                         <x-form-error name="settings_password" />
 
                         <div class="mt-2 space-y-2">
-                          <p id="strength-text" class="text-xs text-blue-700">Start typing to see strength...</p>
+                          <p id="strength-text" class="text-xs text-blue-700"><span class="text-green-600 font-semibold">Strong</span> password is required...</p>
                           <div class="h-1.5 mt-1 rounded-full w-full bg-transparent">
                             <div id="strength-progress"
                               class="h-1.5 rounded-full w-0 bg-transparent transition-all duration-300"></div>
@@ -1120,7 +1134,7 @@ text-white text-lg font-bold w-12 h-12 flex items-center justify-center rounded-
               <!-- Danger Zone Tab -->
               <div id="danger-tab" class="tab-content {{ $activeTab === 'danger-tab' ? 'activeTab' : 'hidden' }}">
                 @auth
-                @unless(Auth::user()->isAdmin)
+                @unless(Auth::user()->isSuperAdmin || Auth::user()->isAdmin)
                 <div class="bg-red-50 p-6 rounded-xl border border-red-200 shadow-sm">
                   <h3 class="text-base font-semibold text-red-800 mb-4 flex items-center">
                     <i class="ph-fill ph-trash mr-2 text-red-500"></i>Delete Account
@@ -1322,7 +1336,7 @@ text-white text-lg font-bold w-12 h-12 flex items-center justify-center rounded-
         strengthText.innerText = 'Weak';
         strengthText.className = 'text-xs text-red-600';
         strengthProgress.style.backgroundColor = '#ef4444'; // Red
-      } else if (progressPercentage < 70) {
+      } else if (progressPercentage < 100) {
         strengthText.innerText = 'Medium';
         strengthText.className = 'text-xs text-yellow-600';
         strengthProgress.style.backgroundColor = '#f59e0b'; // Orange

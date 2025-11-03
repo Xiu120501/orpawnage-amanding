@@ -1,12 +1,13 @@
 <?php
 
 use App\Http\Controllers\AdoptionApplicationController;
+use App\Http\Controllers\AdoptionCertificateController;
 use App\Http\Controllers\AnimalAbuseReportController;
 use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\BugReportController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FeaturedAdoptionController;
 use App\Http\Controllers\FeaturedPetController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\MissingPetReportController;
 use App\Http\Controllers\OfficeStaffController;
@@ -18,7 +19,6 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SurrenderApplicationController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
-use App\Livewire\PetListing;
 use App\Models\OfficeStaff;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\Request;
@@ -38,7 +38,7 @@ Route::get('/generate-sitemap', function () {
         config('app.url') . '/report/missing-pet',
         config('app.url') . '/report/abused-stray-animal',
         config('app.url') . '/featured-pets',
-        config('app.url') . '/featured-adoptions',
+        config('app.url') . '/gallery',
         config('app.url') . '/donate',
         config('app.url') . '/about',
         config('app.url') . '/privacy-policy',
@@ -62,10 +62,11 @@ Route::get('/generate-sitemap', function () {
 // Home Page
 Route::view('/', 'home');
 
-// Featured Pages
+// Featured Pets
 Route::get('/featured-pets', [FeaturedPetController::class, 'index'])->name('Featured Pets');
-Route::get('/featured-adoptions', [FeaturedAdoptionController::class, 'index'])->name('Featured Adoptions');
-Route::get('/featured-adoptions/load-more', [FeaturedAdoptionController::class, 'loadMore'])->name('featured-adoptions.load-more');
+
+// Gallery
+Route::get('/gallery', [GalleryController::class, 'publicIndex'])->name('gallery');
 
 // Information Pages
 Route::get('/about', function () {
@@ -82,7 +83,6 @@ Route::get('/services/adopt-a-pet', function () {
 })->name('Available Pets');
 
 Route::get('/services/{pet:slug}/adoption-form', [AdoptionApplicationController::class, 'create'])->name('Adopt a Pet');
-
 Route::get('/services/surrender-an-animal', [SurrenderApplicationController::class, 'create'])->name('Surrender a Pet');
 
 // Missing Pets
@@ -94,10 +94,6 @@ Route::get('/report/abused-stray-animal', function () {
     return view('abused-stray-form');
 })->name('report.animal.abuse');
 
-// Debug route (consider removing in production)
-Route::get('/debug-component', function () {
-    return app(PetListing::class)->render();
-});
 
 // Contact redirect
 Route::get('/contact', function () {
@@ -211,16 +207,19 @@ Route::middleware(['auth', 'verified', 'check.banned'])->group(function () {
         Route::post('/missing-status/repost', [MissingPetReportController::class, 'repost'])->name('missing.repost');
         Route::get('/abused-status', [TransactionController::class, 'abused'])->name('Abused/Stray Reports Status');
 
-        // Delete/Cancel actions
         Route::delete('/missing-status/{missingReport}', [MissingPetReportController::class, 'destroy']);
-        Route::delete('/abused-status/{abusedReport}', [AnimalAbuseReportController::class, 'destroy']);
         Route::post('/adoption-status/{application}', [AdoptionApplicationController::class, 'cancel'])->name('adoption-applications.cancel');
-        Route::delete('/surrender-status/{application}', [SurrenderApplicationController::class, 'destroy']);
 
         // Resend emails
         Route::post('/{id}/resend-email', [AdoptionApplicationController::class, 'resendEmail']);
         Route::post('/{id}/resend-surrender-email', [SurrenderApplicationController::class, 'resendEmail']);
     });
+
+    // Certificate downloads for users
+    Route::get('/adoption/certificate/{application}/download', [AdoptionCertificateController::class, 'downloadCertificate'])
+        ->name('adoption.certificate.download');
+    Route::get('/adoption/vaccination-card/{application}/download', [AdoptionCertificateController::class, 'downloadVaccinationCard'])
+        ->name('adoption.vaccination-card.download');
 
     // Profile Settings
     Route::prefix('settings')->group(function () {
@@ -243,7 +242,7 @@ Route::delete('/logout', [SessionController::class, 'destroy'])->name('logout')-
 // =============================================================================
 
 Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(function () {
-    Route::get('/admin', [DashboardController::class, 'index'])->name('Home');
+    Route::get('/admin', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/admin/adoption-stats', [DashboardController::class, 'getAdoptionStats'])->name('admin.adoption-stats');
     Route::get('/admin/monthly-trend-stats', [DashboardController::class, 'getMonthlyTrendStats'])->name('admin.monthly-trend-stats');
 
@@ -262,6 +261,8 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
         ->name('admin.adoption-applications.archive');
     Route::patch('/admin/surrender-applications/archive', [SurrenderApplicationController::class, 'archive'])
         ->name('admin.surrender-applications.archive');
+    Route::patch('admin/missing-pet-reports/archive', [MissingPetReportController::class, 'archive'])
+        ->name('admin.missing-reports.archive');
     Route::patch('/admin/abused-reports/archive', [AnimalAbuseReportController::class, 'archive'])
         ->name('admin.abused-reports.archive');
 
@@ -272,7 +273,6 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
     Route::post('/admin/surrender-applications/move-to-schedule', [SurrenderApplicationController::class, 'moveToSchedule'])->name('surrender-applications.move-to-schedule');
     Route::patch('/admin/surrender-applications/completed', [SurrenderApplicationController::class, 'markAsCompleted'])->name('surrender-applications.completed');
     Route::patch('/admin/surrender-applications/reject', [SurrenderApplicationController::class, 'reject'])->name('surrender-applications.reject');
-    Route::patch('/admin/surrender-applications/archive', [SurrenderApplicationController::class, 'archive'])->name('admin.surrender-applications.archive');
 
     // Adoption Applications
     Route::get('/admin/adoption-applications', [AdoptionApplicationController::class, 'index'])
@@ -283,14 +283,17 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
         ->name('admin.adoption-applications.pickedup');
     Route::patch('/admin/adoption-applications/reject', [AdoptionApplicationController::class, 'reject'])
         ->name('admin.adoption-applications.reject');
-    Route::patch('/admin/adoption-applications/archive', [AdoptionApplicationController::class, 'archive'])
-        ->name('admin.adoption-applications.archive');
     Route::post('/admin/adoption-applications/add-note', [AdoptionApplicationController::class, 'addNote'])
         ->name('admin.adoption-applications.add-note');
+
+    // Admin: Email certificates to adopter
+    Route::post('/admin/adoption-applications/email-certificates', [AdoptionCertificateController::class, 'emailCertificates'])
+        ->name('adoption.certificates.email');
 
     // Abuse Reports
     Route::get('/admin/abused-or-stray-pets', [AnimalAbuseReportController::class, 'index'])->name('Manage Abused or Stray Pet Reports');
     Route::prefix('admin/abused-or-stray-pets')->name('admin.abused-reports.')->group(function () {
+        Route::post('/add-note', [AnimalAbuseReportController::class, 'addNote'])->name('add-note');
         Route::patch('/acknowledge', [AnimalAbuseReportController::class, 'acknowledge'])->name('acknowledge');
         Route::patch('/reject', [AnimalAbuseReportController::class, 'reject'])->name('reject');
     });
@@ -300,23 +303,29 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
     Route::prefix('admin/missing-pet-reports')->name('admin.missing-reports.')->group(function () {
         Route::patch('/approve', [MissingPetReportController::class, 'approve'])->name('approve');
         Route::patch('/reject', [MissingPetReportController::class, 'reject'])->name('reject');
-        Route::patch('/archive', [MissingPetReportController::class, 'archive'])->name('archive');
     });
 
     // Admin Settings
     Route::prefix('admin/settings')->group(function () {
         Route::patch('/email', [SettingsController::class, 'adminUpdateEmail'])->name('admin.settings.email.update');
         Route::patch('/password', [SettingsController::class, 'adminUpdatePassword'])->name('admin.settings.password.update');
+        Route::patch('/password/setup', [SettingsController::class, 'adminSetupPassword'])->name('admin.settings.password.setup');
         Route::patch('/contact', [SettingsController::class, 'adminUpdateContact'])->name('admin.settings.contact.update');
     });
 
-    // User Management
-    Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users');
-    Route::patch('/admin/users/{user}/ban', [UserController::class, 'ban'])->name('admin.users.ban');
-    Route::patch('/admin/users/{user}/temporary-ban', [UserController::class, 'temporaryBan'])->name('admin.users.temporary-ban');
-    Route::patch('/admin/users/{user}/unban', [UserController::class, 'unban'])->name('admin.users.unban');
-    Route::get('/admin/users/{user}/details', [UserController::class, 'showDetails'])->name('admin.users.details');
-    Route::post('/admin/users/{user}/password-reset', [UserController::class, 'sendPasswordReset'])->name('admin.users.password-reset');
+    // User Management (SuperAdmin only)
+    Route::middleware('isSuperAdmin')->group(function () {
+        Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users');
+        Route::patch('/admin/users/{user}/ban', [UserController::class, 'ban'])->name('admin.users.ban');
+        Route::patch('/admin/users/{user}/temporary-ban', [UserController::class, 'temporaryBan'])->name('admin.users.temporary-ban');
+        Route::patch('/admin/users/{user}/unban', [UserController::class, 'unban'])->name('admin.users.unban');
+        Route::get('/admin/users/{user}/details', [UserController::class, 'showDetails'])->name('admin.users.details');
+        Route::post('/admin/users/{user}/password-reset', [UserController::class, 'sendPasswordReset'])->name('admin.users.password-reset');
+        Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->name('admin.users.delete');
+        Route::patch('/admin/users/{user}/grant-admin', [UserController::class, 'grantAdmin'])->name('admin.users.grant-admin');
+        Route::patch('/admin/users/{user}/revoke-admin', [UserController::class, 'revokeAdmin'])->name('admin.users.revoke-admin');
+        Route::get('/admin/audit-trail', [UserController::class, 'getAuditTrails'])->name('admin.audit-trail');
+    });
 
     // Team Members
     Route::get('/admin/team-members', [OfficeStaffController::class, 'index'])->name('team.management');
@@ -326,18 +335,21 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
     Route::patch('/admin/office-staff/{staff}/update-order', [OfficeStaffController::class, 'updateOrder'])
         ->name('office-staff.update-order');
 
-    // Featured Adoptions
-    Route::prefix('admin/featured-adoptions')->group(function () {
-        Route::get('/', [FeaturedAdoptionController::class, 'adminIndex'])->name('admin.featured.adoptions');
-        Route::post('/', [FeaturedAdoptionController::class, 'store'])->name('featured-adoptions.store');
-        Route::put('/{featuredPet}', [FeaturedAdoptionController::class, 'update'])->name('featured-adoptions.update');
-        Route::delete('/{featuredPet}', [FeaturedAdoptionController::class, 'destroy'])->name('featured-adoptions.destroy');
-        Route::patch('/{featuredPet}/update-order', [FeaturedAdoptionController::class, 'updateOrder'])->name('featured-adoptions.update-order');
+    // Gallery
+    Route::prefix('admin/gallery')->group(function () {
+        Route::get('/', [GalleryController::class, 'index'])->name('gallery.index');
+        Route::post('/', [GalleryController::class, 'store'])->name('gallery.store');
+        Route::get('/{gallery}', [GalleryController::class, 'show'])->name('gallery.show');
+        Route::put('/{gallery}', [GalleryController::class, 'update'])->name('gallery.update');
+        Route::delete('/{gallery}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
+        Route::delete('/', [GalleryController::class, 'bulkDestroy'])->name('gallery.bulk-destroy'); // Add this line
+        Route::post('/{gallery}/remove-image', [GalleryController::class, 'removeImage'])->name('gallery.remove-image');
     });
 
     // Bug Report Management
     Route::get('/admin/bug-reports', [BugReportController::class, 'index'])->name('admin.bug-reports');
     Route::patch('/admin/bug-reports/{bugReport}/status', [BugReportController::class, 'updateStatus'])->name('admin.bug-reports.update-status');
+    Route::post('/admin/bug-reports/add-note', [BugReportController::class, 'addNote'])->name('admin.bug-reports.add-note');
     Route::delete('/admin/bug-reports/{bugReport}', [BugReportController::class, 'destroy'])->name('admin.bug-reports.destroy');
 });
 

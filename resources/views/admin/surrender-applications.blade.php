@@ -191,15 +191,15 @@
     <!-- Applications Grid -->
     <div class="space-y-6">
       @foreach($surrenderApplications as $application)
-      <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden" id="application-{{ $application->id }}" data-application-id="{{ $application->id }}">
         <!-- Application Header -->
         <div class="p-4">
           <div class="flex flex-col lg:flex-row gap-4">
             <!-- Animal Image + Details -->
             <div class="flex gap-4 lg:flex-1">
               <!-- Animal Image -->
-              <a href="{{ $application->animal_photos ? asset('storage/' . json_decode($application->animal_photos)[0]) : '#' }}" target="_blank"
-                class="flex-shrink-0 w-24 h-24 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
+              <div class="flex-shrink-0 w-24 h-24 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group cursor-zoom-in"
+                   onclick="openFullSize('{{ $application->animal_photos ? asset('storage/' . json_decode($application->animal_photos)[0]) : '#' }}', {{ $application->id }})">
                 @if($application->animal_photos)
                 <img src="{{ asset('storage/' . json_decode($application->animal_photos)[0]) }}" alt="{{ $application->pet_name ?? 'Animal' }}"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
@@ -208,12 +208,12 @@
                   <i class="ph-fill ph-paw-print text-4xl text-gray-400"></i>
                 </div>
                 @endif
-              </a>
+              </div>
 
               <!-- Animal Details -->
               <div class="flex-1 min-w-0 space-y-2">
                 <div class="flex items-start justify-between gap-2">
-                  <h2 class="text-lg font-bold text-gray-900 cursor-pointer hover:text-blue-600 transition-colors group relative" 
+                  <h2 class="text-lg font-bold text-gray-900 truncate cursor-pointer hover:text-blue-600 transition-colors group relative" 
                       onclick="copyToClipboard('{{ $application->transaction_number }}', this)"
                       title="Click to copy">
                     {{ $application->transaction_number }}
@@ -341,17 +341,49 @@
                   </button>
                   <div id="photos-{{ $application->id }}" class="hidden mt-2 flex flex-wrap gap-2">
                     @foreach(json_decode($application->animal_photos) as $index => $photo)
-                    <a href="{{ asset('storage/' . $photo) }}" target="_blank"
-                      class="w-16 h-16 rounded-lg overflow-hidden border border-gray-300 hover:border-blue-500 transition">
+                    <div class="w-16 h-16 rounded-lg overflow-hidden border border-gray-300 hover:border-blue-500 transition shadow-sm cursor-zoom-in"
+                         onclick="openFullSize('{{ asset('storage/' . $photo) }}', {{ $application->id }})">
                       <img src="{{ asset('storage/' . $photo) }}" alt="Animal photo {{ $index + 1 }}"
-                        class="w-full h-full object-cover">
-                    </a>
+                        class="w-full h-full object-cover hover:scale-105 transition-transform duration-200">
+                    </div>
                     @endforeach
                   </div>
                 </div>
                 @endif
               </div>
             </div>
+
+            @if(in_array($application->status, ['adoption on-going', 'picked up']))
+              <div class="bg-white rounded-lg p-4 border border-gray-200">
+                <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                  <i class="ph-fill ph-note-pencil"></i>
+                  Admin Notes
+                </h4>
+                
+                @php
+                $adminNotes = $application->admin_notes ? json_decode($application->admin_notes, true) : [];
+                $adminNotes = array_reverse($adminNotes);
+                @endphp
+
+                @if(count($adminNotes) > 0)
+                <div class="space-y-3 mb-4 max-h-40 overflow-y-auto">
+                  @foreach($adminNotes as $note)
+                  <div class="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                      <span class="text-xs font-medium text-gray-700 break-words">{{ $note['admin_name'] ?? 'Admin' }}</span>
+                      <span class="text-xs text-gray-500 whitespace-nowrap">{{ \Carbon\Carbon::parse($note['created_at'])->format('M d, Y h:i A') }}</span>
+                    </div>
+                    <p class="text-sm text-gray-700 break-words">{{ $note['note'] }}</p>
+                  </div>
+                  @endforeach
+                </div>
+                @else
+                <p class="text-sm text-gray-500 mb-4 italic">No notes added yet.</p>
+                @endif
+
+                
+              </div>
+              @endif
           </div>
 
           <!-- Action Buttons -->
@@ -381,12 +413,12 @@
             </button>
             @endif
 
-            <a href="{{ asset('storage/' . $application->valid_id_path) }}" target="_blank"
+            <button type="button" onclick="openFullSize('{{ asset('storage/' . $application->valid_id_path) }}', {{ $application->id }})"
               class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-center">
               <i class="ph-fill ph-image mr-1"></i>View ID
-            </a>
+            </button>
 
-            @if(in_array($application->status, ['confirmed', 'completed']))
+            @if(in_array($application->status, ['confirmed']))
             <button type="button" onclick="openAddNoteModal('{{ $application->id }}')"
               class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition">
               <i class="ph-fill ph-note-pencil mr-1"></i>Add Note
@@ -395,9 +427,21 @@
 
             @if(in_array($application->status, ['completed', 'rejected']))
             <button type="button" onclick="openArchiveModal('{{ $application->id }}')"
-              class="px-3 py-1.5 text-xs border border-gray-300 text-gray-600 rounded hover:bg-gray-50 transition">
+              class="px-3 py-1.5 text-xs bg-gray-600 text-white rounded hover:bg-gray-700 transition">
               <i class="ph-fill ph-archive mr-1"></i>Archive
             </button>
+            @endif
+
+            @if($application->status === 'rejected')
+              <div class="inline-flex items-center px-3 py-1.5 bg-red-100 text-red-700 rounded text-xs font-medium">
+                <i class="ph-fill ph-x-circle mr-1"></i>Rejected on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
+              </div>
+            @endif
+
+            @if($application->status === 'completed')
+              <div class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded text-xs font-medium">
+                <i class="ph-fill ph-x-circle mr-1"></i>Completed on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
+              </div>
             @endif
           </div>
 
@@ -460,6 +504,43 @@
   <div id="copyToast" class="fixed bottom-4 right-4 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg transform translate-x-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
     <i class="ph-fill ph-check-circle text-green-400"></i>
     <span class="whitespace-nowrap">Transaction number copied!</span>
+  </div>
+
+  <!-- Full Size Image Modal -->
+  <div id="fullSizeModal" class="fixed inset-0 bg-black/90 z-50 hidden flex-col items-center justify-center p-4">
+    <!-- Image Container -->
+    <div class="relative flex-1 flex items-center justify-center w-full max-h-full pt-12">
+      <div class="relative group">
+        <img id="fullSizeImage" src="" alt="Full size view" 
+          class="max-w-[90vw] max-h-[calc(100vh-16rem)] object-contain rounded-lg">
+        
+        <!-- Previous Button -->
+        <button onclick="navigateFullSize(-1)"
+          class="absolute left-2 top-1/2 -translate-y-1/2 z-10 text-white hover:text-blue-400 transition-all bg-black/50 hover:bg-black/70 rounded-full p-3 opacity-0 group-hover:opacity-100">
+          <i class="ph ph-caret-left text-2xl"></i>
+        </button>
+        
+        <!-- Next Button -->
+        <button onclick="navigateFullSize(1)"
+          class="absolute right-2 top-1/2 -translate-y-1/2 z-10 text-white hover:text-blue-400 transition-all bg-black/50 hover:bg-black/70 rounded-full p-3 opacity-0 group-hover:opacity-100">
+          <i class="ph ph-caret-right text-2xl"></i>
+        </button>
+        
+        <!-- Close Button - Top Right of Image -->
+        <button onclick="closeFullSize()"
+          class="absolute top-2 right-2 w-8 h-8 flex items-center justify-center text-white hover:text-blue-400 transition-colors bg-black/80 hover:bg-black rounded-full shadow-lg border border-white/20">
+          <i class="ph ph-x text-base"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Bottom Info - Centered -->
+    <div class="flex flex-col items-center justify-center gap-2 py-6 w-full">
+      <div class="bg-black/70 text-white px-4 py-2 rounded-full text-sm backdrop-blur-sm">
+        <span id="imageCounter">1 / 1</span>
+      </div>
+      <div id="imageType" class="bg-black/70 text-white px-3 py-1 rounded-full text-xs backdrop-blur-sm"></div>
+    </div>
   </div>
 
   <!-- Confirm with Notes Modal -->
@@ -644,6 +725,10 @@
   </div>
 
   <script>
+    let currentFullSizeIndex = 0;
+    let fullSizeImages = [];
+    let currentApplicationId = null;
+
     function toggleApplicant(applicationId) {
       const element = document.getElementById(`applicant-${applicationId}`);
       const icon = document.getElementById(`applicant-icon-${applicationId}`);
@@ -695,6 +780,87 @@
       });
     }
 
+    function openFullSize(imageSrc, applicationId) {
+        const modal = document.getElementById('fullSizeModal');
+        const fullSizeImage = document.getElementById('fullSizeImage');
+        
+        currentApplicationId = applicationId;
+        
+        // Get the specific application element using the data attribute
+        const applicationElement = document.querySelector(`[data-application-id="${applicationId}"]`);
+        if (!applicationElement) return;
+        
+        // Collect all images from THIS SPECIFIC application only
+        fullSizeImages = [];
+        const imageTypes = [];
+        
+        // Get animal photos from the photos section within this application
+        const photosContainer = applicationElement.querySelector(`#photos-${applicationId}`);
+        if (photosContainer) {
+            const animalPhotos = photosContainer.querySelectorAll('img[alt^="Animal photo"]');
+            animalPhotos.forEach(img => {
+                fullSizeImages.push(img.src);
+                imageTypes.push('Animal Photo');
+            });
+        }
+        
+        // Find the clicked image index
+        currentFullSizeIndex = fullSizeImages.findIndex(src => src === imageSrc);
+        
+        // If it's the valid ID (not found in animal photos)
+        if (currentFullSizeIndex === -1) {
+            fullSizeImages.push(imageSrc);
+            imageTypes.push('Valid ID');
+            currentFullSizeIndex = fullSizeImages.length - 1;
+        }
+        
+        // Store image types for display
+        window.imageTypes = imageTypes;
+        
+        fullSizeImage.src = imageSrc;
+        updateImageInfo();
+        
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeFullSize() {
+      const modal = document.getElementById('fullSizeModal');
+      modal.classList.remove('flex');
+      modal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+
+    function navigateFullSize(direction) {
+      currentFullSizeIndex += direction;
+      
+      // Loop around
+      if (currentFullSizeIndex < 0) {
+        currentFullSizeIndex = fullSizeImages.length - 1;
+      } else if (currentFullSizeIndex >= fullSizeImages.length) {
+        currentFullSizeIndex = 0;
+      }
+      
+      const fullSizeImage = document.getElementById('fullSizeImage');
+      fullSizeImage.src = fullSizeImages[currentFullSizeIndex];
+      updateImageInfo();
+    }
+
+    function updateImageInfo() {
+      const counter = document.getElementById('imageCounter');
+      const typeLabel = document.getElementById('imageType');
+      
+      counter.textContent = `${currentFullSizeIndex + 1} / ${fullSizeImages.length}`;
+      
+      if (window.imageTypes && window.imageTypes[currentFullSizeIndex]) {
+        typeLabel.textContent = window.imageTypes[currentFullSizeIndex];
+        typeLabel.style.display = 'block';
+      } else {
+        typeLabel.style.display = 'none';
+      }
+    }
+
     function openConfirmWithNotesModal(appId) {
       document.getElementById('confirmWithNotesId').value = appId;
       document.getElementById('confirmNote').value = '';
@@ -743,49 +909,68 @@
       document.getElementById(modalId).classList.add('hidden');
     }
 
+    // Keyboard navigation
+    document.addEventListener('keydown', function(event) {
+      const modal = document.getElementById('fullSizeModal');
+      if (!modal.classList.contains('hidden')) {
+        if (event.key === 'Escape') {
+          closeFullSize();
+        } else if (event.key === 'ArrowLeft') {
+          navigateFullSize(-1);
+        } else if (event.key === 'ArrowRight') {
+          navigateFullSize(1);
+        }
+      }
+
+      // Close other modals with escape
+      if (event.key === 'Escape') {
+        ['confirmWithNotesModal', 'addNoteModal', 'completeModal', 'rejectModal', 'archiveModal', 'resendModal'].forEach(modalId => {
+          const modal = document.getElementById(modalId);
+          if (modal && !modal.classList.contains('hidden')) {
+            closeModal(modalId);
+          }
+        });
+      }
+    });
+
+    // Click outside to close modals
+    document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
+      if (event.target === this) {
+        closeFullSize();
+      }
+    });
+
     // Handle all form submissions and auto-disable buttons
     document.addEventListener('DOMContentLoaded', function() {
       const forms = document.querySelectorAll('form');
       forms.forEach(form => {
-          form.addEventListener('submit', function(e) {
-            const submitButton = this.querySelector('button[type="submit"]');
-            if (submitButton) {
-                submitButton.disabled = true;
-                const originalText = submitButton.innerHTML;
-                submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Processing...';
-                
-                submitButton.setAttribute('data-original-text', originalText);
-                
-                setTimeout(() => {
-                    if (submitButton.disabled) {
-                        submitButton.disabled = false;
-                        const original = submitButton.getAttribute('data-original-text');
-                        submitButton.innerHTML = original;
-                    }
-                }, 10000);
-            }
-        });
-      });
-
-      // Close modals on escape key
-      document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') {
-              ['confirmWithNotesModal', 'addNoteModal', 'completeModal', 'rejectModal', 'archiveModal', 'resendModal'].forEach(modalId => {
-                  const modal = document.getElementById(modalId);
-                  if (modal && !modal.classList.contains('hidden')) {
-                      closeModal(modalId);
-                  }
-              });
+        form.addEventListener('submit', function(e) {
+          const submitButton = this.querySelector('button[type="submit"]');
+          if (submitButton) {
+            submitButton.disabled = true;
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Processing...';
+            
+            submitButton.setAttribute('data-original-text', originalText);
+            
+            setTimeout(() => {
+              if (submitButton.disabled) {
+                submitButton.disabled = false;
+                const original = submitButton.getAttribute('data-original-text');
+                submitButton.innerHTML = original;
+              }
+            }, 10000);
           }
+        });
       });
 
       // Close modals on background click
       ['confirmWithNotesModal', 'addNoteModal', 'completeModal', 'rejectModal', 'archiveModal', 'resendModal'].forEach(modalId => {
-          document.getElementById(modalId)?.addEventListener('click', (e) => {
-              if (e.target === e.currentTarget) {
-                  closeModal(modalId);
-              }
-          });
+        document.getElementById(modalId)?.addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) {
+            closeModal(modalId);
+          }
+        });
       });
     });
   </script>

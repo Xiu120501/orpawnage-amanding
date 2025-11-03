@@ -23,7 +23,7 @@
           <p class="text-base sm:text-lg text-gray-700 leading-relaxed">
             At OrPAWnage, we value your trust and are committed to protecting your privacy. This policy explains how we collect, use, and safeguard your information when you interact with our website, <a href="https://orpawnage.site" class="text-orange-500 hover:text-orange-600 break-all">https://orpawnage.site</a>.
           </p>
-          <p class="text-sm sm:text-base text-gray-700">
+          <p class="text-sm sm:text-base text-gray-700 mt-1">
             By using our services or submitting any form through our site, you agree to this Privacy Policy.
           </p>
         </div>
@@ -142,7 +142,7 @@
           <ul class="space-y-2 sm:space-y-3 text-sm sm:text-base text-gray-700">
             <li class="flex items-start gap-2">
               <i class="ph-fill ph-x text-orange-400 mt-0.5 sm:mt-1 flex-shrink-0"></i>
-              <span>Delete individual transactions (like a report or application) from your account history</span>
+              <span>Delete missing posts from your account transaction history</span>
             </li>
             <li class="flex items-start gap-2">
               <i class="ph-fill ph-x text-orange-400 mt-0.5 sm:mt-1 flex-shrink-0"></i>
@@ -195,39 +195,4 @@
       </div>
     </div>
   </section>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      const header = document.getElementById('main-header');
-      const mainContent = document.getElementById('mainContent');
-      const adminIndicator = document.getElementById('adminIndicator');
-
-      const EXTRA_TOP_SPACING_PX = 8;
-
-      function computeHeights() {
-        const headerHeight = header ? header.offsetHeight : 0;
-        const adminHeight = adminIndicator ? adminIndicator.offsetHeight : 0;
-        return { headerHeight, adminHeight };
-      }
-
-      function updateHeaderSpacer() {
-        if (!mainContent) return;
-        const { headerHeight, adminHeight } = computeHeights();
-        const totalTop = (headerHeight || 0) + (adminHeight || 0);
-
-        mainContent.style.marginTop = '0px';
-        mainContent.style.paddingTop = `${(totalTop + EXTRA_TOP_SPACING_PX) * .8}px`;
-        mainContent.style.paddingBottom = `${(totalTop + EXTRA_TOP_SPACING_PX * .2)}px`;
-      }
-
-      updateHeaderSpacer();
-      window.addEventListener('resize', updateHeaderSpacer);
-
-      if (window.ResizeObserver) {
-        const ro = new ResizeObserver(updateHeaderSpacer);
-        if (header) ro.observe(header);
-        if (adminIndicator) ro.observe(adminIndicator);
-      }
-    });
-  </script>
 </x-layout>

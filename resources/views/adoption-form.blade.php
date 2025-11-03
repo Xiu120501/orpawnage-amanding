@@ -1,6 +1,6 @@
 <x-layout>
   <!-- START OF THE SECTION -->
-  <section class="relative min-h-screen bg-white" id="mainContent">
+  <section class="relative min-h-screen bg-white pt-4 pb-8 sm:pt-4" id="mainContent">
 
     <!-- Desktop/Large screens: warm gradient + subtle pattern background -->
     <div class="hidden sm:block absolute inset-0 z-0">
@@ -45,14 +45,24 @@
       </div>
       @endif
 
+      <div class="my-6">
+        <a href="{{ url()->previous() === url()->current() ? route('Available Pets') : url()->previous() }}"
+          class="inline-flex items-center gap-2 text-gray-600 hover:text-orange-600 transition-colors">
+          <i class="ph ph-arrow-left"></i>
+          <span>Back to Browsing Pets</span>
+        </a>
+      </div>
+
       <!-- Pet Header -->
-      <div class="flex flex-wrap justify-between items-center gap-3 mt-2 mb-6">
-        <h2 class="text-2xl md:text-3xl font-bold text-gray-900">
-          {{ strtolower($pet->pet_name) !== 'n/a' ? ucwords($pet->pet_name) : 'Unnamed' }}
-        </h2>
-        <span class="flex items-center bg-yellow-400 text-black py-1 px-3 rounded-full text-2xl font-bold shadow-sm">
+      <div class="py-4 rounded-full mb-4">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-2 text-black font-bold text-2xl">
+             {{ strtolower($pet->pet_name) !== 'n/a' ? ucwords($pet->pet_name) : 'Unnamed' }}
+          </span>
+          <span class="flex items-center bg-yellow-500 text-black py-1 px-3 rounded-full text-2xl font-bold shadow-sm">
           {!! $pet->species === 'feline' ? '<i class="ph-fill ph-cat mr-1"></i> Cat' : '<i class="ph-fill ph-dog mr-1"></i> Dog' !!} #{{ $pet->pet_number }}
-        </span>
+          </span>
+        </div>
       </div>
 
       <!-- Global Alerts under Pet Header -->
@@ -326,9 +336,9 @@
             <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
               <div class="flex items-center gap-4 mb-4">
                 <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">4</div>
-                <h4 class="font-semibold text-lg leading-tight">Schedule (48h)</h4>
+                <h4 class="font-semibold text-lg leading-tight">Schedule Pickup (48h)</h4>
               </div>
-              <p class="text-sm text-gray-700">Schedule your visitation within <strong>48 hours</strong> or application auto-cancels.</p>
+              <p class="text-sm text-gray-700">Schedule pickup date within <strong>48 hours</strong> or application auto-cancels.</p>
             </div>
           </div>
 
@@ -437,7 +447,7 @@
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-600 mb-2">Contact Number</label>
-                  <input type="text" name="contact_number" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400" placeholder="Your contact number (e.g., 09123456789)" value="{{ old('contact_number') }}" required />
+                  <input type="text" name="contact_number" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400" pattern="^09\d{9}$" maxlength="11" placeholder="Your contact number (e.g., 09123456789)" value="{{ old('contact_number', auth()->user()->contact_number ?? '') }}" required />
                   <x-form-error name="contact_number" />
                 </div>
                 <div>
@@ -677,33 +687,6 @@
         termsCheckbox.addEventListener('change', () => {
           submitBtn.disabled = !termsCheckbox.checked;
         });
-      }
-
-      const header = document.getElementById('main-header');
-      const mainContent = document.getElementById('mainContent');
-      const EXTRA_TOP_SPACING_PX = 8;
-
-      function computeHeights() {
-        const headerHeight = header ? header.offsetHeight : 0;
-        return { headerHeight };
-      }
-
-      function updateHeaderSpacer() {
-        if (!mainContent) return;
-        const { headerHeight } = computeHeights();
-        const totalTop = headerHeight;
-
-        mainContent.style.paddingTop = `${(totalTop + EXTRA_TOP_SPACING_PX)}px`;
-        mainContent.style.paddingBottom = `${(totalTop + EXTRA_TOP_SPACING_PX)}px`;
-      }
-
-      updateHeaderSpacer();
-      window.addEventListener('resize', updateHeaderSpacer);
-
-      if (window.ResizeObserver) {
-        const ro = new ResizeObserver(updateHeaderSpacer);
-        if (header) ro.observe(header);
-        if (adminIndicator) ro.observe(adminIndicator);
       }
     });
 

@@ -1,189 +1,160 @@
 <x-admin-layout>
-  <h1 class="text-2xl font-bold text-gray-900" id="mainContent">Manage Pet Profiles</h1>
+  <div class="max-w-[1600px] mx-auto">
+    <!-- Page Header -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Manage Pet Profiles</h1>
+      <p class="text-sm text-gray-600 mt-1">Add, edit, and manage pet profiles available for adoption.</p>
+    </div>
 
-  <div class="mt-4">
-    <!-- Successful Add -->
+    <!-- Success Alerts -->
     @if(session('add_success') && !session('modal_open'))
-    <div id="alert-3"
-      class="flex items-center p-4 mb-1 text-green-800 rounded-lg bg-green-50 sm:col-span-7 edit-success w-full md:w-1/2"
-      role="alert">
-      <svg class="shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
-        viewBox="0 0 20 20">
-        <path
-          d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 1 1 1 1v4h1a1 1 0 1 1 0 2Z" />
+    <div id="alert-success"
+      class="flex items-center p-4 mb-4 text-green-800 rounded-lg bg-green-50 border-l-4 border-green-400" role="alert">
+      <svg class="shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
       </svg>
-      <span class="sr-only">Info</span>
-      <div class="ms-3 text-sm font-medium">
-        Pet {!! session('add_success') !!} has been added successfully!
-      </div>
-      <button type="button"
-        class="ms-auto -mx-1.5 -my-1.5 bg-green-50 text-green-500 rounded-lg focus:ring-2 focus:ring-green-400 p-1.5 hover:bg-green-200 inline-flex items-center justify-center h-8 w-8"
-        data-dismiss-target="#alert-3" aria-label="Close">
-        <span class="sr-only">Close</span>
-        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-        </svg>
+      <div class="ms-3 text-sm font-medium">Pet {!! session('add_success') !!} has been added successfully!</div>
+      <button type="button" class="ms-auto -mx-1.5 -my-1.5 bg-green-50 text-green-500 rounded-lg focus:ring-2 focus:ring-green-400 p-1.5 hover:bg-green-200 inline-flex items-center justify-center h-8 w-8" onclick="this.parentElement.remove()">
+        <svg class="w-3 h-3" fill="none" viewBox="0 0 14 14"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" /></svg>
       </button>
     </div>
     @endif
 
-    <!-- Successful Update -->
     @if(session('edit_success') && !session('modal_open'))
-    <div id="alert-3"
-      class="flex items-center p-4 mb-1 text-green-800 rounded-lg bg-green-50 sm:col-span-7 edit-success w-full md:w-1/2"
-      role="alert">
-      <svg class="shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
-        viewBox="0 0 20 20">
-        <path
-          d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 1 1 1 1v4h1a1 1 0 1 1 0 2Z" />
+    <div id="alert-success"
+      class="flex items-center p-4 mb-4 text-green-800 rounded-lg bg-green-50 border-l-4 border-green-400" role="alert">
+      <svg class="shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
       </svg>
-      <span class="sr-only">Info</span>
-      <div class="ms-3 text-sm font-medium">
-        Pet {!! session('edit_success') !!} has been updated!
-      </div>
-      <button type="button"
-        class="ms-auto -mx-1.5 -my-1.5 bg-green-50 text-green-500 rounded-lg focus:ring-2 focus:ring-green-400 p-1.5 hover:bg-green-200 inline-flex items-center justify-center h-8 w-8"
-        data-dismiss-target="#alert-3" aria-label="Close">
-        <span class="sr-only">Close</span>
-        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-        </svg>
+      <div class="ms-3 text-sm font-medium">Pet {!! session('edit_success') !!} has been updated!</div>
+      <button type="button" class="ms-auto -mx-1.5 -my-1.5 bg-green-50 text-green-500 rounded-lg focus:ring-2 focus:ring-green-400 p-1.5 hover:bg-green-200 inline-flex items-center justify-center h-8 w-8" onclick="this.parentElement.remove()">
+        <svg class="w-3 h-3" fill="none" viewBox="0 0 14 14"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" /></svg>
       </button>
     </div>
     @endif
 
-    <!-- Successful Delete -->
     @if(session('delete_success') && !session('modal_open'))
-    <div id="alert-3"
-      class="flex items-center p-4 mb-1 text-green-800 rounded-lg bg-green-50 sm:col-span-7 edit-success w-full md:w-1/2"
-      role="alert">
-      <svg class="shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
-        viewBox="0 0 20 20">
-        <path
-          d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 1 1 1 1v4h1a1 1 0 1 1 0 2Z" />
+    <div id="alert-success"
+      class="flex items-center p-4 mb-4 text-green-800 rounded-lg bg-green-50 border-l-4 border-green-400" role="alert">
+      <svg class="shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
       </svg>
-      <span class="sr-only">Info</span>
-      <div class="ms-3 text-sm font-medium">
-        {{ session('delete_success') }}
-      </div>
-      <button type="button"
-        class="ms-auto -mx-1.5 -my-1.5 bg-green-50 text-green-500 rounded-lg focus:ring-2 focus:ring-green-400 p-1.5 hover:bg-green-200 inline-flex items-center justify-center h-8 w-8"
-        data-dismiss-target="#alert-3" aria-label="Close">
-        <span class="sr-only">Close</span>
-        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-        </svg>
+      <div class="ms-3 text-sm font-medium">{{ session('delete_success') }}</div>
+      <button type="button" class="ms-auto -mx-1.5 -my-1.5 bg-green-50 text-green-500 rounded-lg focus:ring-2 focus:ring-green-400 p-1.5 hover:bg-green-200 inline-flex items-center justify-center h-8 w-8" onclick="this.parentElement.remove()">
+        <svg class="w-3 h-3" fill="none" viewBox="0 0 14 14"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" /></svg>
       </button>
     </div>
     @endif
 
-    <!-- Add New Pet Button -->
-    <div class="flex justify-between items-center mb-4">
-      <h2 class="text-xl font-semibold text-gray-800">Pet Profiles</h2>
-      <button id="openModal"
-        class="bg-yellow-400 text-black hover:bg-orange-500 hover:text-white font-semibold py-2 px-4 md:px-4 flex items-center justify-center md:rounded-md rounded-full w-10 h-10 md:w-auto md:h-auto">
-        <i class="ph-fill ph-plus-circle"></i>
-        <span class="hidden md:inline-flex ml-2">Add a New Pet</span>
-      </button>
-    </div>
+    <!-- Filter and Search Section -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
+      <div class="p-4 bg-gray-50 border-b border-gray-200">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-semibold text-gray-800">Pet Profiles</h2>
+          <button id="openModal"
+            class="bg-yellow-400 text-black hover:bg-orange-500 hover:text-white font-semibold py-2 px-4 rounded-lg flex items-center transition-colors">
+            <i class="ph-fill ph-plus-circle mr-2"></i>Add New Pet
+          </button>
+        </div>
 
-    <!-- Top Pagination -->
-    <div class="my-2">
-      {{ $pets->links() }}
-    </div>
+        <form method="GET" action="{{ request()->url() }}" class="space-y-4">
+          <!-- Search Bar -->
+          <div class="relative">
+            <input type="text" name="search" value="{{ request('search') }}"
+              placeholder="Search by pet number, name, or breed"
+              class="w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 pl-10 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition" />
+            <div class="absolute left-3 inset-y-0 flex items-center h-full pointer-events-none">
+              <i class="ph-fill ph-magnifying-glass text-gray-500"></i>
+            </div>
+          </div>
 
-    <!-- Filter Section -->
-    <div class="mb-6 mt-4 flex flex-col md:flex-row gap-4">
-      <div class="flex flex-wrap gap-2">
-        <form method="GET" action="{{ request()->url() }}#pets" class="flex flex-wrap gap-4">
-          <select name="species"
-            class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px] sm:min-w-[120px]"
-            onchange="this.form.submit()">
-            <option value="">All Species</option>
-            <option value="feline" {{ request('species')=='feline' ? 'selected' : '' }}>Cats</option>
-            <option value="canine" {{ request('species')=='canine' ? 'selected' : '' }}>Dogs</option>
-          </select>
+          <!-- Filters Row -->
+          <div class="flex flex-wrap gap-3">
+            <select name="species"
+              class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[140px]"
+              onchange="this.form.submit()">
+              <option value="">All Species</option>
+              <option value="feline" {{ request('species')=='feline' ? 'selected' : '' }}>Cats</option>
+              <option value="canine" {{ request('species')=='canine' ? 'selected' : '' }}>Dogs</option>
+            </select>
 
-          <select name="sex"
-            class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px] sm:min-w-[120px]"
-            onchange="this.form.submit()">
-            <option value="">All Sexes</option>
-            <option value="male" {{ request('sex')=='male' ? 'selected' : '' }}>Male</option>
-            <option value="female" {{ request('sex')=='female' ? 'selected' : '' }}>Female</option>
-          </select>
+            <select name="sex"
+              class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[140px]"
+              onchange="this.form.submit()">
+              <option value="">All Sexes</option>
+              <option value="male" {{ request('sex')=='male' ? 'selected' : '' }}>Male</option>
+              <option value="female" {{ request('sex')=='female' ? 'selected' : '' }}>Female</option>
+            </select>
 
-          <select name="reproductive_status"
-            class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px]"
-            onchange="this.form.submit()">
-            <option value="">Reproductive</option>
-            <option value="intact" {{ request('reproductive_status')=='intact' ? 'selected' : '' }}>Intact</option>
-            <option value="neutered" {{ request('reproductive_status')=='neutered' ? 'selected' : '' }}>Neutered/Spayed</option>
-          </select>
+            <select name="reproductive_status"
+              class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[160px]"
+              onchange="this.form.submit()">
+              <option value="">Fertility Status</option>
+              <option value="intact" {{ request('reproductive_status')=='intact' ? 'selected' : '' }}>Intact</option>
+              <option value="neutered" {{ request('reproductive_status')=='neutered' ? 'selected' : '' }}>Neutered/Spayed</option>
+            </select>
 
-          <select name="color"
-            class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px] sm:min-w-[120px]"
-            onchange="this.form.submit()">
-            <option value="">All Colors</option>
-            <option value="black" {{ request('color')=='black' ? 'selected' : '' }}>Black</option>
-            <option value="white" {{ request('color')=='white' ? 'selected' : '' }}>White</option>
-            <option value="gray" {{ request('color')=='gray' ? 'selected' : '' }}>Gray</option>
-            <option value="brown" {{ request('color')=='brown' ? 'selected' : '' }}>Brown</option>
-            <option value="brindle" {{ request('color')=='brindle' ? 'selected' : '' }}>Brindle</option>
-            <option value="orange" {{ request('color')=='orange' ? 'selected' : '' }}>Orange</option>
-            <option value="calico" {{ request('color')=='calico' ? 'selected' : '' }}>Calico</option>
-            <option value="tabby" {{ request('color')=='tabby' ? 'selected' : '' }}>Tabby</option>
-            <option value="bi-color" {{ request('color')=='bi-color' ? 'selected' : '' }}>Bi-Color</option>
-            <option value="tri-color" {{ request('color')=='tri-color' ? 'selected' : '' }}>Tri-Color</option>
-            <option value="others" {{ request('color')=='others' ? 'selected' : '' }}>Others</option>
-          </select>
+            <select name="color"
+              class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[140px]"
+              onchange="this.form.submit()">
+              <option value="">All Colors</option>
+              <option value="black" {{ request('color')=='black' ? 'selected' : '' }}>Black</option>
+              <option value="white" {{ request('color')=='white' ? 'selected' : '' }}>White</option>
+              <option value="gray" {{ request('color')=='gray' ? 'selected' : '' }}>Gray</option>
+              <option value="brown" {{ request('color')=='brown' ? 'selected' : '' }}>Brown</option>
+              <option value="brindle" {{ request('color')=='brindle' ? 'selected' : '' }}>Brindle</option>
+              <option value="orange" {{ request('color')=='orange' ? 'selected' : '' }}>Orange</option>
+              <option value="calico" {{ request('color')=='calico' ? 'selected' : '' }}>Calico</option>
+              <option value="tabby" {{ request('color')=='tabby' ? 'selected' : '' }}>Tabby</option>
+              <option value="bi-color" {{ request('color')=='bi-color' ? 'selected' : '' }}>Bi-Color</option>
+              <option value="tri-color" {{ request('color')=='tri-color' ? 'selected' : '' }}>Tri-Color</option>
+              <option value="others" {{ request('color')=='others' ? 'selected' : '' }}>Others</option>
+            </select>
 
-          <select name="source"
-            class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px] sm:min-w-[120px]"
-            onchange="this.form.submit()">
-            <option value="">All Sources</option>
-            <option value="surrendered" {{ request('source')=='surrendered' ? 'selected' : '' }}>Surrendered</option>
-            <option value="rescued" {{ request('source')=='rescued' ? 'selected' : '' }}>Rescued</option>
-          </select>
+            <select name="source"
+              class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[140px]"
+              onchange="this.form.submit()">
+              <option value="">All Sources</option>
+              <option value="surrendered" {{ request('source')=='surrendered' ? 'selected' : '' }}>Surrendered</option>
+              <option value="rescued" {{ request('source')=='rescued' ? 'selected' : '' }}>Rescued</option>
+            </select>
 
-          <select name="adoption_status"
-            class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px] sm:min-w-[120px]"
-            onchange="this.form.submit()">
-            <option value="">All Statuses</option>
-            <option value="available" {{ request('adoption_status')=='available' ? 'selected' : '' }}>Available</option>
-            <option value="in_process" {{ request('adoption_status')=='in_process' ? 'selected' : '' }}>In Process</option>
-          </select>
+            <select name="sort_by"
+              class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[160px]"
+              onchange="this.form.submit()">
+              <option value="">Sort By</option>
+              <option value="latest" {{ request('sort_by')=='latest' ? 'selected' : '' }}>Newest Arrivals</option>
+              <option value="oldest" {{ request('sort_by')=='oldest' ? 'selected' : '' }}>Oldest Arrivals</option>
+              <option value="youngest" {{ request('sort_by')=='youngest' ? 'selected' : '' }}>Youngest First</option>
+              <option value="oldest_age" {{ request('sort_by')=='oldest_age' ? 'selected' : '' }}>Oldest First</option>
+            </select>
 
-          <select name="sort_by"
-            class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px]"
-            onchange="this.form.submit()">
-            <option value="">Sort By</option>
-            <option value="latest" {{ request('sort_by')=='latest' ? 'selected' : '' }}>Newest Arrivals</option>
-            <option value="oldest" {{ request('sort_by')=='oldest' ? 'selected' : '' }}>Oldest Arrivals</option>
-            <option value="youngest" {{ request('sort_by')=='youngest' ? 'selected' : '' }}>Youngest First</option>
-            <option value="oldest_age" {{ request('sort_by')=='oldest_age' ? 'selected' : '' }}>Oldest First</option>
-          </select>
-
-          <a href="{{ request()->url() }}"
-            class="bg-gray-200 hover:bg-gray-300 text-center text-gray-800 px-4 py-2.5 border border-gray-400 rounded-lg text-sm min-w-[150px] sm:min-w-[120px]">
-            Reset Filters
-          </a>
+            @if(request()->hasAny(['search', 'species', 'sex', 'reproductive_status', 'color', 'source', 'adoption_status', 'sort_by']))
+            <a href="{{ request()->url() }}"
+              class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition flex items-center">
+              <i class="ph-fill ph-x mr-1"></i>Clear
+            </a>
+            @endif
+          </div>
         </form>
       </div>
     </div>
 
+    <!-- Pagination Top -->
+    <div class="mb-4">
+      {{ $pets->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
+    </div>
+
+    <!-- Pet Cards Grid -->
     @if($pets->isEmpty())
-    <div class="flex items-center justify-center p-6 text-gray-500">
-      <p class="text-lg">No pets found.</p>
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+      <i class="ph-fill ph-file-search text-6xl text-gray-300 mb-4"></i>
+      <p class="text-lg text-gray-500">No pets found.</p>
     </div>
     @else
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       @foreach($pets as $pet)
-      <div
-        class="relative bg-white w-full mx-auto rounded-xl shadow-sm overflow-hidden transition-all duration-200 border border-gray-200 pet-card cursor-pointer"
-        wire:poll.10s data-pet-id="{{ $pet->id }}">
+      <div class="relative bg-white w-full mx-auto rounded-xl shadow-sm overflow-hidden transition-all duration-200 border border-gray-200 pet-card cursor-pointer" data-pet-id="{{ $pet->id }}">
         <img src="{{ asset('storage/' . ($pet->image_path ?? 'pet-images/catdog.svg')) }}" alt="Pet Image"
           class="h-64 w-full object-cover transition-all duration-300" />
         <div class="absolute top-2 left-2">
@@ -196,8 +167,7 @@
           </span>
         </div>
 
-        <div
-          class="absolute bottom-0 left-0 w-full bg-white/70 backdrop-blur-md text-gray-900 p-4 translate-y-full transition-all duration-300 ease-in-out slide-panel">
+        <div class="absolute bottom-0 left-0 w-full bg-white/70 backdrop-blur-md text-gray-900 p-4 translate-y-full transition-all duration-300 ease-in-out slide-panel">
           <div class="flex justify-between items-start mb-3">
             <div>
               <h3 class="text-lg font-bold text-black">
@@ -209,13 +179,12 @@
             </div>
 
             <div class="relative">
-              <button
-                class="menu-toggle flex items-center justify-center p-1.5 rounded-full hover:bg-gray-100 transition-colors focus:outline-none"
+              <button class="menu-toggle flex items-center justify-center p-1.5 rounded-full hover:bg-gray-100 transition-colors focus:outline-none"
                 data-menu-id="menu-{{ $pet->id }}" onclick="event.stopPropagation();">
                 <i class="ph-fill ph-dots-three-outline-vertical text-lg text-gray-700"></i>
               </button>
               <div id="menu-{{ $pet->id }}"
-                class="hidden absolute right-0 top-8 w-44 bg-white rounded-md shadow-lg z-10 border border-gray-100">
+                class="hidden absolute right-0 top-8 w-44 bg-white rounded-md shadow-lg z-[100] border border-gray-100">
                 <div class="py-1">
                   <a href="/services/{{ $pet->slug }}/adoption-form" target="_blank"
                     class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
@@ -224,8 +193,8 @@
                   <button
                     class="w-full text-left flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 edit-btn"
                     data-id="{{ $pet->id }}" data-number="{{ $pet->pet_number }}" data-name="{{ $pet->pet_name }}"
-                    data-species="{{ $pet->species }}" data-breed="{{ $pet->breed ?? '' }}" data-age="{{ $pet->age }}" data-age-unit="{{ $pet->age_unit }}"
-                    data-sex="{{ $pet->sex }}" data-repro-status="{{ $pet->reproductive_status }}"
+                    data-species="{{ $pet->species }}" data-breed="{{ $pet->breed ?? '' }}" data-age="{{ $pet->age }}" 
+                    data-age-unit="{{ $pet->age_unit }}" data-sex="{{ $pet->sex }}" data-repro-status="{{ $pet->reproductive_status }}"
                     data-color="{{ $pet->color }}" data-source="{{ $pet->source }}"
                     data-image="{{ asset('storage/' . $pet->image_path) }}">
                     <i class="ph-fill ph-pencil-simple mr-2 text-blue-600"></i> Edit
@@ -245,42 +214,36 @@
               data-description="Age" onclick="changeText(this)">
               {{ $pet->formatted_age }} {{ $pet->age == 1 ? Str::singular($pet->age_unit) : Str::plural($pet->age_unit) }} old
             </span>
-            <span
-              class="{{ $pet->sex == 'male' ? 'bg-blue-100 text-blue-800 border-blue-200' : 'bg-pink-100 text-pink-800 border-pink-200' }} text-xs px-3 py-1 rounded-full border cursor-pointer"
+            <span class="{{ $pet->sex == 'male' ? 'bg-blue-100 text-blue-800 border-blue-200' : 'bg-pink-100 text-pink-800 border-pink-200' }} text-xs px-3 py-1 rounded-full border cursor-pointer"
               data-description="Sex" onclick="changeText(this)">
               {{ ucfirst($pet->sex) }}
             </span>
             @if($pet->breed)
-            <span
-              class="bg-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-full border border-indigo-200 cursor-pointer"
+            <span class="bg-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-full border border-indigo-200 cursor-pointer"
               data-description="Breed" onclick="changeText(this)">
               {{ ucfirst($pet->breed) }}
             </span>
             @endif
-            <span
-              class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full border border-green-200 cursor-pointer"
+            <span class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full border border-green-200 cursor-pointer"
               data-description="Color" onclick="changeText(this)">
               {{ ucfirst($pet->color) }}
             </span>
             @php
             $ageYears = 0;
             if (strtolower($pet->age_unit) === 'year' || strtolower($pet->age_unit) === 'years') {
-            $ageYears = (int) $pet->age;
+              $ageYears = (int) $pet->age;
             } elseif (strtolower($pet->age_unit) === 'month' || strtolower($pet->age_unit) === 'months') {
-            $ageYears = floor(((int) $pet->age) / 12);
+              $ageYears = floor(((int) $pet->age) / 12);
             }
             @endphp
             @if ($ageYears >= 6)
-            <span class="bg-purple-100 text-purple-800 text-xs px-3 py-1 rounded-full border border-purple-200">
-              Senior
-            </span>
+            <span class="bg-purple-100 text-purple-800 text-xs px-3 py-1 rounded-full border border-purple-200">Senior</span>
             @endif
             <span class="bg-gray-100 text-gray-800 text-xs px-3 py-1 rounded-full border border-gray-200 cursor-pointer"
               data-description="Source" onclick="changeText(this)">
               {{ ucfirst($pet->source) }}
             </span>
-            <span
-              class="{{ $pet->reproductive_status == 'neutered' ? 'bg-green-50 text-green-800 border-green-100' : 'bg-amber-50 text-amber-800 border-amber-100' }} text-xs px-3 py-1 rounded-full border cursor-pointer"
+            <span class="{{ $pet->reproductive_status == 'neutered' ? 'bg-green-50 text-green-800 border-green-100' : 'bg-amber-50 text-amber-800 border-amber-100' }} text-xs px-3 py-1 rounded-full border cursor-pointer"
               data-description="Reproductive Status" onclick="changeText(this)">
               {{ ucfirst($pet->reproductive_status) }}
             </span>
@@ -290,51 +253,67 @@
       @endforeach
     </div>
     @endif
+
+    <!-- Bottom Pagination -->
+    <div class="mt-6">
+      {{ $pets->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
+    </div>
   </div>
 
   <!-- Add Pet Modal -->
   <div id="modal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 {{ session('modal_open') === 'add' ? '' : 'hidden' }}">
-    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl max-h-[70vh] overflow-hidden relative flex flex-col">
-      <button id="closeModal" class="absolute top-3 right-3 text-gray-600 hover:text-black">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-5xl max-h-[70vh] overflow-hidden relative flex flex-col">
+      <button id="closeModal" class="absolute top-3 right-3 text-gray-600 hover:text-black z-10">
         <i class="ph-bold ph-x text-xl"></i>
       </button>
 
-      <div class="flex flex-col overflow-y-auto scrollbar-hidden p-2 space-y-4 flex-grow">
-        <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+      <div class="flex flex-col overflow-y-auto scrollbar-hidden p-2 flex-grow">
+        <h2 class="text-xl font-semibold text-gray-800 flex items-center mb-6">
           <i class="ph-fill ph-plus-circle mr-2 text-orange-500"></i>Add a New Pet
         </h2>
 
-        <div class="flex justify-center relative">
-          <p id="imagePlaceholder" class="absolute text-gray-500 text-sm">Image preview will appear here</p>
-          <img id="imagePreview" src="" class="w-full h-auto object-cover rounded-lg border border-gray-300 hidden" alt="Pet Image">
-        </div>
-
-        <form method="POST" id="addPetForm" action="/admin/pet-profiles" enctype="multipart/form-data" class="space-y-6">
+        <form method="POST" id="addPetForm" action="/admin/pet-profiles" enctype="multipart/form-data">
           @csrf
 
-          <div>
-            <label class="block text-sm font-medium text-gray-600 mb-1">Pet Image <span class="text-red-500">*</span></label>
-            <input type="file" name="image" id="imageInput"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" required>
-            <x-form-error name="image" />
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left: Image Upload Section -->
             <div class="space-y-4">
               <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">Pet Number <span class="text-red-500">*</span></label>
-                <input type="number" name="pet_number" placeholder="Pet Number"
-                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  value="{{ old('pet_number') }}" min="1" max="100" required>
-                <x-form-error name="pet_number" />
+                <label class="block text-sm font-medium text-gray-600 mb-1">Pet Image <span class="text-red-500">*</span></label>
+                <input type="file" name="image" id="imageInput"
+                  class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" 
+                  accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" required>
+                <p class="text-xs text-gray-500 mt-1">Max 5MB. Recommended: 800x800px. Formats: JPG, PNG, WebP</p>
+                <x-form-error name="image" />
               </div>
 
-              <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">Pet Name <span class="text-red-500">*</span></label>
-                <input type="text" name="pet_name" placeholder="(Optional)"
-                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  value="{{ old('pet_name') }}">
-                <x-form-error name="pet_name" />
+              <div class="relative bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center" style="min-height: 400px;">
+                <p id="imagePlaceholder" class="absolute text-gray-400 text-sm text-center px-4">
+                  <i class="ph-fill ph-image text-4xl mb-2 block"></i>
+                  Image preview will appear here
+                </p>
+                <img id="imagePreview" src="" class="w-full h-full object-contain rounded-lg hidden" alt="Pet Image">
+              </div>
+            </div>
+
+            <!-- Right: Form Fields Section -->
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-600 mb-1">Pet Number <span class="text-red-500">*</span></label>
+                  <input type="number" name="pet_number" placeholder="Pet Number"
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
+                    value="{{ old('pet_number') }}" min="1" max="100" required>
+                  <x-form-error name="pet_number" />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-600 mb-1">Pet Name</label>
+                  <input type="text" name="pet_name" placeholder="Optional - Leave blank for 'Unnamed'"
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
+                    value="{{ old('pet_name') }}">
+                  <x-form-error name="pet_name" />
+                </div>
               </div>
 
               <div>
@@ -354,9 +333,7 @@
                   value="{{ old('breed') }}">
                 <x-form-error name="breed" />
               </div>
-            </div>
 
-            <div class="space-y-4">
               <div class="grid grid-cols-2 gap-4">
                 <div>
                   <label class="block text-sm font-medium text-gray-600 mb-1">Age <span class="text-red-500">*</span></label>
@@ -420,9 +397,9 @@
             </div>
           </div>
 
-          <div class="flex justify-end pt-4">
+          <div class="flex justify-end pt-6 mt-6 border-t border-gray-200">
             <button type="submit"
-              class="w-full sm:w-fit px-5 bg-orange-500 text-white text-sm font-medium rounded-lg py-2.5 hover:bg-yellow-400 hover:text-black transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
+              class="w-full sm:w-fit px-6 bg-orange-500 text-white text-sm font-medium rounded-lg py-2.5 hover:bg-yellow-400 hover:text-black transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
               <i class="ph-fill ph-plus-circle mr-2"></i>Add Pet
             </button>
           </div>
@@ -433,57 +410,64 @@
 
   <!-- Edit Pet Modal -->
   <div id="editModal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 {{ session('modal_open') === 'edit' ? '' : 'hidden' }}">
-    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl max-h-[70vh] overflow-hidden relative flex flex-col">
-      <button id="closeEditModal" class="absolute top-3 right-3 text-gray-600 hover:text-black">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-5xl max-h-[70vh] overflow-hidden relative flex flex-col">
+      <button id="closeEditModal" class="absolute top-3 right-3 text-gray-600 hover:text-black z-10">
         <i class="ph-bold ph-x text-xl"></i>
       </button>
 
-      <div class="flex flex-col overflow-y-auto scrollbar-hidden p-2 space-y-4 flex-grow">
-        <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+      <div class="flex flex-col overflow-y-auto scrollbar-hidden p-2 flex-grow">
+        <h2 class="text-xl font-semibold text-gray-800 flex items-center mb-6">
           <i class="ph-fill ph-pencil-simple mr-2 text-orange-500"></i>Edit Pet Profile
         </h2>
 
-        @php
-        $editPetData = session('edit_pet_data');
-        @endphp
-
-        <div class="flex justify-center relative">
-          <p id="editImagePlaceholder" class="absolute text-gray-500 text-sm">Current pet image</p>
-          <img id="editImagePreview"
-            src="{{ $editPetData && $editPetData->image_path ? asset('storage/' . $editPetData->image_path) : '' }}"
-            class="w-full h-auto object-cover rounded-lg border border-gray-300 {{ $editPetData && $editPetData->image_path ? '' : 'hidden' }}" alt="Pet Image">
-        </div>
+        @php $editPetData = session('edit_pet_data'); @endphp
 
         <form method="POST" id="editPetForm"
-          action="{{ $editPetData ? '/admin/pet-profiles/' . $editPetData->id : '#' }}" enctype="multipart/form-data" class="space-y-6">
+          action="{{ $editPetData ? '/admin/pet-profiles/' . $editPetData->id : '#' }}" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
-
           <input type="hidden" name="id" id="editPetId" value="{{ $editPetData ? $editPetData->id : '' }}">
 
-          <div>
-            <label class="block text-sm font-medium text-gray-600 mb-1">Update Image</label>
-            <input type="file" name="image" id="editImageInput"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
-            <x-form-error name="image" />
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left: Image Upload Section -->
             <div class="space-y-4">
               <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">Pet Number <span class="text-red-500">*</span></label>
-                <input type="number" name="pet_number" id="editPetNumber"
-                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  value="{{ old('pet_number', $editPetData ? $editPetData->pet_number : '') }}" min="1" max="100" required>
-                <x-form-error name="pet_number" />
+                <label class="block text-sm font-medium text-gray-600 mb-1">Update Image</label>
+                <input type="file" name="image" id="editImageInput"
+                  class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100"
+                  accept="image/jpeg,image/png,image/jpg,image/gif,image/webp">
+                <p class="text-xs text-gray-500 mt-1">Leave blank to keep current image. Max 5MB.</p>
+                <x-form-error name="image" />
               </div>
 
-              <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">Pet Name <span class="text-red-500">*</span></label>
-                <input type="text" name="pet_name" id="editPetName"
-                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  placeholder="(Optional)" value="{{ old('pet_name', $editPetData ? $editPetData->pet_name : '') }}">
-                <x-form-error name="pet_name" />
+              <div class="relative bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center" style="min-height: 400px;">
+                <p id="editImagePlaceholder" class="absolute text-gray-400 text-sm text-center px-4 {{ $editPetData && $editPetData->image_path ? 'hidden' : '' }}">
+                  <i class="ph-fill ph-image text-4xl mb-2 block"></i>
+                  Current pet image
+                </p>
+                <img id="editImagePreview"
+                  src="{{ $editPetData && $editPetData->image_path ? asset('storage/' . $editPetData->image_path) : '' }}"
+                  class="w-full h-full object-contain rounded-lg {{ $editPetData && $editPetData->image_path ? '' : 'hidden' }}" alt="Pet Image">
+              </div>
+            </div>
+
+            <!-- Right: Form Fields Section -->
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-600 mb-1">Pet Number <span class="text-red-500">*</span></label>
+                  <input type="number" name="pet_number" id="editPetNumber"
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
+                    value="{{ old('pet_number', $editPetData ? $editPetData->pet_number : '') }}" min="1" max="100" required>
+                  <x-form-error name="pet_number" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-600 mb-1">Pet Name</label>
+                  <input type="text" name="pet_name" id="editPetName"
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
+                    placeholder="Optional" value="{{ old('pet_name', $editPetData ? $editPetData->pet_name : '') }}">
+                  <x-form-error name="pet_name" />
+                </div>
               </div>
 
               <div>
@@ -498,14 +482,12 @@
 
               <div>
                 <label class="block text-sm font-medium text-gray-600 mb-1">Breed</label>
-                <input type="text" name="breed" id="editBreed" placeholder="e.g., Labrador, Persian (Optional)"
+                <input type="text" name="breed" id="editBreed" placeholder="Optional"
                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
                   value="{{ old('breed', $editPetData ? $editPetData->breed : '') }}">
                 <x-form-error name="breed" />
               </div>
-            </div>
 
-            <div class="space-y-4">
               <div class="grid grid-cols-2 gap-4">
                 <div>
                   <label class="block text-sm font-medium text-gray-600 mb-1">Age <span class="text-red-500">*</span></label>
@@ -569,10 +551,10 @@
             </div>
           </div>
 
-          <div class="flex justify-end pt-4">
+          <div class="flex justify-end pt-6 mt-6 border-t border-gray-200">
             <button type="submit"
-              class="w-full sm:w-fit px-5 bg-orange-500 text-white text-sm font-medium rounded-lg py-2.5 hover:bg-yellow-400 hover:text-black transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
-              <i class="ph-fill ph-floppy-disk mr-2"></i>Save
+              class="w-full sm:w-fit px-6 bg-orange-500 text-white text-sm font-medium rounded-lg py-2.5 hover:bg-yellow-400 hover:text-black transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
+              <i class="ph-fill ph-floppy-disk mr-2"></i>Save Changes
             </button>
           </div>
         </form>
@@ -614,9 +596,8 @@
           <label class="block text-sm font-medium text-gray-600 mb-1">Reason for Archiving <span class="text-red-500">*</span></label>
           <select name="archive_reason" id="archiveReason"
             class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400" required>
-            <option value="">Select a reason</option>
+            <option value="" disabled>Select a reason</option>
             <option value="Pet has passed away" {{ old('archive_reason')=='Pet has passed away' ? 'selected' : '' }}>Pet has passed away</option>
-            <option value="Pet has health issues" {{ old('archive_reason')=='Pet has health issues' ? 'selected' : '' }}>Pet has health issues</option>
             <option value="Other" {{ old('archive_reason')=='Other' ? 'selected' : '' }}>Other (please specify)</option>
           </select>
           <x-form-error name="archive_reason" />
@@ -648,11 +629,18 @@
       const petCards = document.querySelectorAll('.pet-card');
       const menuToggles = document.querySelectorAll('.menu-toggle');
 
+      // Pet card image click handler
       petCards.forEach(card => {
         const image = card.querySelector('img');
         if (image) {
           image.addEventListener('click', function(e) {
             e.stopPropagation();
+            
+            // Close all menus first
+            document.querySelectorAll('[id^="menu-"]').forEach(menu => {
+              menu.classList.add('hidden');
+            });
+            
             const slidePanel = card.querySelector('.slide-panel');
             const isActive = slidePanel.classList.contains('translate-y-0');
 
@@ -678,6 +666,7 @@
         }
       });
 
+      // Prevent slide panel clicks from bubbling
       petCards.forEach(card => {
         const slidePanel = card.querySelector('.slide-panel');
         if (slidePanel) {
@@ -687,38 +676,48 @@
         }
       });
 
+      // Menu toggle handlers
       menuToggles.forEach(toggle => {
         toggle.addEventListener('click', function(e) {
           e.preventDefault();
           e.stopPropagation();
           e.stopImmediatePropagation();
-
+          
           const menuId = this.getAttribute('data-menu-id');
           const menu = document.getElementById(menuId);
-
+          
+          // Close all other menus
           document.querySelectorAll('[id^="menu-"]').forEach(otherMenu => {
             if (otherMenu !== menu) {
               otherMenu.classList.add('hidden');
             }
           });
-
+          
+          // Toggle current menu
           menu.classList.toggle('hidden');
+          
           return false;
         });
       });
 
+      // Close menus on outside click
       document.addEventListener('click', function(e) {
         if (!e.target.closest('.menu-toggle') && !e.target.closest('[id^="menu-"]')) {
-          menuToggles.forEach(toggle => {
-            const menuId = toggle.getAttribute('data-menu-id');
-            const menu = document.getElementById(menuId);
+          document.querySelectorAll('[id^="menu-"]').forEach(menu => {
             menu.classList.add('hidden');
           });
         }
       });
 
+      // Close all panels on outside click
       document.addEventListener('click', function(e) {
         if (!e.target.closest('.pet-card')) {
+          // Close all menus
+          document.querySelectorAll('[id^="menu-"]').forEach(menu => {
+            menu.classList.add('hidden');
+          });
+          
+          // Close all panels
           petCards.forEach(card => {
             const panel = card.querySelector('.slide-panel');
             panel.classList.remove('translate-y-0');
@@ -728,26 +727,24 @@
         }
       });
 
+      // Archive modal handlers
       document.querySelectorAll('.delete-btn').forEach(button => {
         button.addEventListener('click', function() {
           const petId = this.getAttribute('data-id');
           const petNumber = this.getAttribute('data-number');
-
           const form = document.getElementById('archivePetForm');
           form.action = `/admin/pet-profiles/${petId}/archive`;
-
           document.getElementById('archivePetId').value = petId;
           document.getElementById('archivePetIdText').textContent = petNumber;
-
           document.getElementById('archiveModal').classList.remove('hidden');
         });
       });
 
-      document.getElementById('closeArchiveModal').addEventListener('click', function() {
+      document.getElementById('closeArchiveModal').addEventListener('click', () => {
         document.getElementById('archiveModal').classList.add('hidden');
       });
 
-      document.getElementById('cancelArchive').addEventListener('click', function() {
+      document.getElementById('cancelArchive').addEventListener('click', () => {
         document.getElementById('archiveModal').classList.add('hidden');
       });
 
@@ -756,56 +753,50 @@
         notesContainer.style.display = this.value === 'Other' ? 'block' : 'none';
       });
 
+      // Add modal handlers
       const openModalBtn = document.getElementById('openModal');
       const modal = document.getElementById('modal');
       const closeModalBtn = document.getElementById('closeModal');
 
-      if (openModalBtn) {
-        openModalBtn.addEventListener('click', function() {
-          modal.classList.remove('hidden');
-        });
-      }
+      if (openModalBtn) openModalBtn.addEventListener('click', () => modal.classList.remove('hidden'));
+      if (closeModalBtn) closeModalBtn.addEventListener('click', () => modal.classList.add('hidden'));
 
-      if (closeModalBtn) {
-        closeModalBtn.addEventListener('click', function() {
-          modal.classList.add('hidden');
-        });
-      }
-
+      // Edit modal handlers
       const editModal = document.getElementById('editModal');
       const closeEditModalBtn = document.getElementById('closeEditModal');
 
       document.querySelectorAll('.edit-btn').forEach(button => {
         button.addEventListener('click', function() {
-          const petId = this.getAttribute('data-id');
-          const petNumber = this.getAttribute('data-number');
-          const petName = this.getAttribute('data-name');
-          const species = this.getAttribute('data-species');
-          const breed = this.getAttribute('data-breed');
-          const age = this.getAttribute('data-age');
-          const ageUnit = this.getAttribute('data-age-unit');
-          const sex = this.getAttribute('data-sex');
-          const reproStatus = this.getAttribute('data-repro-status');
-          const color = this.getAttribute('data-color');
-          const source = this.getAttribute('data-source');
-          const image = this.getAttribute('data-image');
+          const data = {
+            id: this.getAttribute('data-id'),
+            number: this.getAttribute('data-number'),
+            name: this.getAttribute('data-name'),
+            species: this.getAttribute('data-species'),
+            breed: this.getAttribute('data-breed'),
+            age: this.getAttribute('data-age'),
+            ageUnit: this.getAttribute('data-age-unit'),
+            sex: this.getAttribute('data-sex'),
+            reproStatus: this.getAttribute('data-repro-status'),
+            color: this.getAttribute('data-color'),
+            source: this.getAttribute('data-source'),
+            image: this.getAttribute('data-image')
+          };
 
-          document.getElementById('editPetId').value = petId;
-          document.getElementById('editPetNumber').value = petNumber;
-          document.getElementById('editPetName').value = petName;
-          document.getElementById('editSpecies').value = species;
-          document.getElementById('editBreed').value = breed || '';
-          document.getElementById('editAge').value = age;
-          document.getElementById('editAgeUnit').value = ageUnit;
-          document.getElementById('editSex').value = sex;
-          document.getElementById('editReproStatus').value = reproStatus;
-          document.getElementById('editColor').value = color;
-          document.getElementById('editSource').value = source;
+          document.getElementById('editPetId').value = data.id;
+          document.getElementById('editPetNumber').value = data.number;
+          document.getElementById('editPetName').value = data.name;
+          document.getElementById('editSpecies').value = data.species;
+          document.getElementById('editBreed').value = data.breed || '';
+          document.getElementById('editAge').value = data.age;
+          document.getElementById('editAgeUnit').value = data.ageUnit;
+          document.getElementById('editSex').value = data.sex;
+          document.getElementById('editReproStatus').value = data.reproStatus;
+          document.getElementById('editColor').value = data.color;
+          document.getElementById('editSource').value = data.source;
+          document.getElementById('editPetForm').action = `/admin/pet-profiles/${data.id}`;
 
-          document.getElementById('editPetForm').action = `/admin/pet-profiles/${petId}`;
-
-          if (image) {
-            document.getElementById('editImagePreview').src = image;
+          if (data.image) {
+            document.getElementById('editImagePreview').src = data.image;
             document.getElementById('editImagePreview').classList.remove('hidden');
           }
 
@@ -813,12 +804,9 @@
         });
       });
 
-      if (closeEditModalBtn) {
-        closeEditModalBtn.addEventListener('click', function() {
-          editModal.classList.add('hidden');
-        });
-      }
+      if (closeEditModalBtn) closeEditModalBtn.addEventListener('click', () => editModal.classList.add('hidden'));
 
+      // Image preview handlers
       const imageInput = document.getElementById('imageInput');
       const imagePreview = document.getElementById('imagePreview');
       const imagePlaceholder = document.getElementById('imagePlaceholder');
@@ -854,31 +842,15 @@
           }
         });
       }
-
-      function updateHeaderSpacer() {
-        const header = document.getElementById('main-header');
-        const mainContent = document.getElementById('mainContent');
-
-        if (header && mainContent) {
-          const headerHeight = header.offsetHeight;
-          mainContent.style.marginTop = `${headerHeight * .25}px`;
-        }
-      }
-
-      updateHeaderSpacer();
-      window.addEventListener('resize', updateHeaderSpacer);
     });
 
     function changeText(element) {
       const description = element.getAttribute('data-description');
       const originalText = element.textContent;
-
       element.textContent = description;
-
       setTimeout(() => {
         element.textContent = originalText;
       }, 1500);
     }
   </script>
-
 </x-admin-layout>

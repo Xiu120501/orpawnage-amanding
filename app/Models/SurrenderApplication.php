@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SurrenderApplication extends Model
 {
@@ -11,6 +12,8 @@ class SurrenderApplication extends Model
     //     'surrender_date' => 'date:Y-m-d',
     //     'birthdate' => 'date:Y-m-d',
     // ];
+
+    use SoftDeletes;
 
     public function user()
     {

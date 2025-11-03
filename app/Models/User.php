@@ -4,13 +4,14 @@ namespace App\Models;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -51,6 +52,20 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /**
+     * Override delete to archive username before soft deleting.
+     * This prevents username reuse while allowing email reuse.
+     */
+    public function delete()
+    {
+        // Archive the username by appending timestamp
+        // This makes it impossible to reuse the username
+        $this->username = $this->username . '_deleted_' . time();
+        $this->save();
+
+        return parent::delete();
+    }
+
     public function adoptionApplications()
     {
         return $this->hasMany(AdoptionApplication::class);
@@ -71,7 +86,8 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(MissingPetReport::class);
     }
 
-    public function bugReports(){
+    public function bugReports()
+    {
         return $this->hasMany(BugReport::class);
     }
 }

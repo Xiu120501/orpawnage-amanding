@@ -9,6 +9,12 @@ class ScheduleServiceProvider extends ServiceProvider
 {
   public function boot(Schedule $schedule): void
   {
+    // hide archived pets from listing
+    $schedule->command('pets:auto-hide-archived')
+      ->everyMinute()
+      //  ->onOneServer()
+      ->appendOutputTo(storage_path('logs/archived-pets.log'));
+
     // updating featured pet task
     $schedule->command('app:update-featured-pets')
       ->everyMinute()

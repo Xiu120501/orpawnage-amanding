@@ -1,91 +1,164 @@
 <x-admin-layout>
-  <h1 class="text-2xl font-bold text-gray-900">Manage Team Members</h1>
-
-  @if(session('success'))
-  <div id="alert-3" class="flex items-center p-4 mb-4 text-green-800 rounded-lg bg-green-50" role="alert">
-    <svg class="flex-shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
-      viewBox="0 0 20 20">
-      <path
-        d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
-    </svg>
-    <span class="sr-only">Info</span>
-    <div class="ms-3 text-sm font-medium">
-      {{ session('success') }}
+  <div class="max-w-[1600px] mx-auto">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Manage Team Members</h1>
+      <p class="text-sm text-gray-600 mt-1">Add, edit, and organize your team members. Drag and drop to reorder.</p>
     </div>
-    <button type="button"
-      class="ms-auto -mx-1.5 -my-1.5 bg-green-50 text-green-500 rounded-lg focus:ring-2 focus:ring-green-400 p-1.5 hover:bg-green-200 inline-flex items-center justify-center h-8 w-8"
-      data-dismiss-target="#alert-3" aria-label="Close">
-      <span class="sr-only">Close</span>
-      <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-          d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
+
+    <!-- Global Alerts -->
+    @if(session('success'))
+    <div id="global-alert-success"
+      class="flex items-center p-4 mb-4 text-green-800 rounded-lg bg-green-50 border-l-4 border-green-400" role="alert">
+      <svg class="shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
+        viewBox="0 0 20 20">
+        <path
+          d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
       </svg>
-    </button>
-  </div>
-  @endif
-
-  <!-- Add New Staff Button -->
-  <div class="flex flex-wrap justify-between items-center gap-4 my-4">
-    <!-- Search Bar -->
-    <div class="relative">
-      <!-- Replace the current search div with this form -->
-      <form method="GET" action="{{ route('team.management') }}" class="relative">
-        <input type="text" name="search" placeholder="Search by email or name" value="{{ request('search') }}"
-          class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg p-2.5 pl-10 pr-10">
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          <i class="ph-fill ph-magnifying-glass text-gray-500"></i>
-        </div>
-        @if(request('search'))
-        <a href="{{ route('team.management') }}" class="absolute inset-y-0 right-0 pr-3 flex items-center">
-          <i class="ph-fill ph-x text-gray-500 hover:text-gray-700"></i>
-        </a>
-        @endif
-      </form>
+      <span class="sr-only">Info</span>
+      <div class="ms-3 text-sm font-medium">{!! session('success') !!}</div>
+      <button type="button"
+        class="ms-auto -mx-1.5 -my-1.5 bg-green-50 text-green-500 rounded-lg focus:ring-2 focus:ring-green-400 p-1.5 hover:bg-green-200 inline-flex items-center justify-center h-8 w-8"
+        onclick="this.parentElement.remove()" aria-label="Close">
+        <span class="sr-only">Close</span>
+        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
+        </svg>
+      </button>
     </div>
+    @endif
 
-    <button id="openModal"
-      class="bg-yellow-400 text-black hover:bg-orange-500 hover:text-white font-semibold py-2 px-4 flex items-center rounded-md">
-      <i class="ph-fill ph-plus-circle"></i>
-      <span class="ml-2">Add a Member</span>
-    </button>
-  </div>
+    @if(session('error'))
+    <div id="global-alert-error"
+      class="flex items-center p-4 mb-4 text-red-800 rounded-lg bg-red-50 border-l-4 border-red-400" role="alert">
+      <svg class="shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
+        viewBox="0 0 20 20">
+        <path
+          d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
+      </svg>
+      <span class="sr-only">Info</span>
+      <div class="ms-3 text-sm font-medium">{{ session('error') }}</div>
+      <button type="button"
+        class="ms-auto -mx-1.5 -my-1.5 bg-red-50 text-red-500 rounded-lg focus:ring-2 focus:ring-red-400 p-1.5 hover:bg-red-200 inline-flex items-center justify-center h-8 w-8"
+        onclick="this.parentElement.remove()" aria-label="Close">
+        <span class="sr-only">Close</span>
+        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
+        </svg>
+      </button>
+    </div>
+    @endif
 
-  @if($staff->isEmpty())
-  <div class="flex items-center justify-center p-6 text-gray-500">
-    <p class="text-lg">No staff members found.</p>
-  </div>
-  @else
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" id="staffGrid">
-    @foreach($staff as $member)
-    <div
-      class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow duration-300 text-center draggable-item"
-      draggable="true" data-id="{{ $member->id }}" data-order="{{ $member->order }}">
-      <!-- Staff Image - Rounded Design -->
-      <div class="relative mb-4 rounded-full w-32 h-32 mx-auto group cursor-pointer"
-        onclick="openEditModal({{ $member->id }})">
-        <img src="{{ asset('storage/' . $member->image_path) }}" alt="{{ $member->name }}"
-          class="w-full h-full object-cover rounded-full duration-500" />
-        <div
-          class="absolute inset-0 bg-orange-700/30 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        </div>
+    <!-- Tabs and Search Section -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
+      <div class="border-b border-gray-200">
+        <nav class="flex overflow-x-auto" aria-label="Tabs">
+          <a href="{{ request()->fullUrlWithQuery(['tab' => 'all']) }}"
+            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+              {{ request('tab') === 'all' || !request('tab') ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+            <i class="ph-fill ph-users mr-2"></i>
+            All Members
+            <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('tab') === 'all' || !request('tab') ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
+              {{ \App\Models\OfficeStaff::count() }}
+            </span>
+          </a>
+          <a href="{{ request()->fullUrlWithQuery(['tab' => 'recent']) }}"
+            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+              {{ request('tab') === 'recent' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+            <i class="ph-fill ph-clock mr-2"></i>
+            Recently Added
+            <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('tab') === 'recent' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
+              {{ \App\Models\OfficeStaff::where('created_at', '>=', now()->subDays(30))->count() }}
+            </span>
+          </a>
+        </nav>
       </div>
 
-      <!-- Staff Info -->
-      <h3 class="font-bold text-lg">{{ $member->name }}</h3>
-      <p class="text-gray-600 text-sm">{{ $member->position }}</p>
-      @if($member->email)
-      <p class="text-xs text-gray-500 mt-1">{{ $member->email }}</p>
+      <!-- Search and Sort -->
+      <div class="p-4 bg-gray-50 border-b border-gray-200">
+        <form method="GET" action="{{ route('team.management') }}" class="flex flex-wrap gap-4 items-center">
+          <div class="flex-1 min-w-[250px]">
+            <div class="relative">
+              <input type="text" name="search" value="{{ request('search') }}"
+                placeholder="Search by name, email, or position"
+                class="w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 pl-10 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition" />
+              <div class="absolute left-3 inset-y-0 flex items-center h-full pointer-events-none">
+                <i class="ph-fill ph-magnifying-glass text-gray-500"></i>
+              </div>
+            </div>
+          </div>
+
+          <select name="sort"
+            class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px]"
+            onchange="this.form.submit()">
+            <option value="order" {{ request('sort', 'order')==='order' ? 'selected' : '' }}>Custom Order</option>
+            <option value="name_asc" {{ request('sort')==='name_asc' ? 'selected' : '' }}>Name (A-Z)</option>
+            <option value="name_desc" {{ request('sort')==='name_desc' ? 'selected' : '' }}>Name (Z-A)</option>
+            <option value="newest" {{ request('sort')==='newest' ? 'selected' : '' }}>Newest First</option>
+            <option value="oldest" {{ request('sort')==='oldest' ? 'selected' : '' }}>Oldest First</option>
+          </select>
+
+          <input type="hidden" name="tab" value="{{ request('tab') }}" />
+
+          @if(request('search'))
+          <a href="{{ request()->fullUrlWithQuery(['search' => null]) }}"
+            class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition">
+            <i class="ph-fill ph-x mr-1"></i>Clear
+          </a>
+          @endif
+
+          <button type="button" id="openModal"
+            class="px-4 py-2 bg-yellow-400 text-black hover:bg-orange-500 hover:text-white font-semibold rounded-lg text-sm transition-colors whitespace-nowrap">
+            <i class="ph-fill ph-plus-circle mr-2"></i>Add Member
+          </button>
+        </form>
+      </div>
+    </div>
+
+    @if($staff->isEmpty())
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+      <i class="ph-fill ph-users text-6xl text-gray-300 mb-4"></i>
+      <p class="text-lg text-gray-500">No team members found.</p>
+      @if(request('search'))
+      <a href="{{ route('team.management') }}" class="mt-4 inline-block text-blue-600 hover:text-blue-700">
+        Clear search and view all members
+      </a>
       @endif
     </div>
-    @endforeach
-  </div>
-  @endif
+    @else
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-8" id="staffGrid">
+      @foreach($staff as $member)
+      <div
+        class="bg-white rounded-xl shadow-md p-4 sm:p-6 hover:shadow-lg transition-shadow duration-300 text-center draggable-item"
+        draggable="true" data-id="{{ $member->id }}" data-order="{{ $member->order }}">
+        <!-- Staff Image - Rounded Design -->
+        <div class="relative mb-3 sm:mb-4 rounded-full w-20 h-20 sm:w-32 sm:h-32 mx-auto group cursor-pointer"
+          onclick="openEditModal({{ $member->id }})">
+          <img src="{{ asset('storage/' . $member->image_path) }}" alt="{{ $member->name }}"
+            class="w-full h-full object-cover rounded-full duration-500" />
+          <div
+            class="absolute inset-0 bg-orange-700/30 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          </div>
+        </div>
 
-  @if($staff->hasPages())
-  <div class="mt-8">
-    {{ $staff->appends(['search' => request('search')])->links() }}
+        <!-- Staff Info -->
+        <h3 class="font-bold text-sm sm:text-lg">{{ $member->name }}</h3>
+        <p class="text-gray-600 text-xs sm:text-sm">{{ $member->position }}</p>
+        @if($member->email)
+        <p class="text-xs text-gray-500 mt-1 break-all">{{ $member->email }}</p>
+        @endif
+      </div>
+      @endforeach
+    </div>
+    @endif
+
+    @if($staff->hasPages())
+    <div class="mt-8">
+      {{ $staff->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
+    </div>
+    @endif
   </div>
-  @endif
 
   <!-- Add Staff Modal -->
   <div id="addModal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
@@ -247,13 +320,13 @@
               <div class="flex flex-col sm:flex-row justify-between gap-3 pt-4 border-t border-gray-200">
                 <!-- Delete Button -->
                 <button id="deleteStaffBtn" type="button"
-                  class="w-full sm:w-fit px-5 py-2.5 bg-red-500 text-white text-sm font-medium rounded-lg hover:bg-red-600 transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
+                  class="w-full px-5 py-2.5 bg-red-500 text-white text-sm font-medium rounded-lg hover:bg-red-600 transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
                   <i class="ph-fill ph-trash mr-2"></i>Delete Staff Member
                 </button>
 
                 <!-- Save Button -->
                 <button type="submit"
-                  class="w-full sm:w-fit px-5 bg-orange-500 text-white text-sm font-medium rounded-lg py-2.5 hover:bg-yellow-400 hover:text-black transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
+                  class="w-full px-5 bg-orange-500 text-white text-sm font-medium rounded-lg py-2.5 hover:bg-yellow-400 hover:text-black transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
                   <i class="ph-fill ph-floppy-disk mr-2"></i>Save Changes
                 </button>
               </div>
@@ -334,20 +407,14 @@
     });
 
     function openEditModal(staffId) {
-        // Get the staff member data from a data attribute on the clicked element
         const staffElement = document.querySelector(`[data-id="${staffId}"]`);
         if (!staffElement) return;
 
-        // Get the image path from the img src (remove the asset path)
         const imgSrc = staffElement.querySelector('img').src;
-        const imagePath = imgSrc.replace("{{ asset('storage/') }}/", '');
-
-        // Get other data from data attributes or text content
         const name = staffElement.querySelector('h3').textContent;
         const position = staffElement.querySelector('p.text-gray-600').textContent;
         const email = staffElement.querySelector('p.text-xs.text-gray-500')?.textContent || '';
 
-        // Populate the edit modal
         document.getElementById('editImagePreview').src = imgSrc;
         document.getElementById('editName').value = name;
         document.getElementById('editPosition').value = position;
@@ -385,12 +452,112 @@
         document.getElementById('deleteModal').classList.add('hidden');
     });
 
+    // Form submission handlers to disable buttons
+    document.getElementById('addStaffForm')?.addEventListener('submit', function(e) {
+        const submitButton = this.querySelector('button[type="submit"]');
+        if (submitButton && !submitButton.disabled) {
+            submitButton.disabled = true;
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Adding...';
+            submitButton.setAttribute('data-original-text', originalText);
+            
+            // Re-enable after 10 seconds as fallback
+            setTimeout(() => {
+                if (submitButton.disabled) {
+                    submitButton.disabled = false;
+                    const original = submitButton.getAttribute('data-original-text');
+                    if (original) submitButton.innerHTML = original;
+                }
+            }, 10000);
+        }
+    });
+
+    document.getElementById('editStaffForm')?.addEventListener('submit', function(e) {
+        const submitButton = this.querySelector('button[type="submit"]');
+        if (submitButton && !submitButton.disabled) {
+            submitButton.disabled = true;
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Saving...';
+            submitButton.setAttribute('data-original-text', originalText);
+            
+            // Re-enable after 10 seconds as fallback
+            setTimeout(() => {
+                if (submitButton.disabled) {
+                    submitButton.disabled = false;
+                    const original = submitButton.getAttribute('data-original-text');
+                    if (original) submitButton.innerHTML = original;
+                }
+            }, 10000);
+        }
+    });
+
+    document.getElementById('deleteStaffForm')?.addEventListener('submit', function(e) {
+        const submitButton = this.querySelector('button[type="submit"]');
+        if (submitButton && !submitButton.disabled) {
+            submitButton.disabled = true;
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Deleting...';
+            submitButton.setAttribute('data-original-text', originalText);
+            
+            // Re-enable after 10 seconds as fallback
+            setTimeout(() => {
+                if (submitButton.disabled) {
+                    submitButton.disabled = false;
+                    const original = submitButton.getAttribute('data-original-text');
+                    if (original) submitButton.innerHTML = original;
+                }
+            }, 10000);
+        }
+    });
+
+    // Close modals on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            ['addModal', 'editModal', 'deleteModal'].forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (modal && !modal.classList.contains('hidden')) {
+                    modal.classList.add('hidden');
+                    
+                    // Reset form buttons when closing modals
+                    const forms = modal.querySelectorAll('form');
+                    forms.forEach(form => {
+                        const submitButton = form.querySelector('button[type="submit"]');
+                        if (submitButton && submitButton.disabled) {
+                            submitButton.disabled = false;
+                            const original = submitButton.getAttribute('data-original-text');
+                            if (original) submitButton.innerHTML = original;
+                        }
+                    });
+                }
+            });
+        }
+    });
+
+    // Close modals on background click
+    ['addModal', 'editModal', 'deleteModal'].forEach(modalId => {
+        document.getElementById(modalId)?.addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) {
+                e.currentTarget.classList.add('hidden');
+                
+                // Reset form buttons when closing modals
+                const forms = e.currentTarget.querySelectorAll('form');
+                forms.forEach(form => {
+                    const submitButton = form.querySelector('button[type="submit"]');
+                    if (submitButton && submitButton.disabled) {
+                        submitButton.disabled = false;
+                        const original = submitButton.getAttribute('data-original-text');
+                        if (original) submitButton.innerHTML = original;
+                    }
+                });
+            }
+        });
+    });
+
     // Drag and Drop Functionality
     document.addEventListener('DOMContentLoaded', function() {
         const grid = document.getElementById('staffGrid');
         let draggedItem = null;
 
-        // Add event listeners for drag and drop
         document.querySelectorAll('.draggable-item').forEach(item => {
             item.addEventListener('dragstart', function() {
                 draggedItem = this;
@@ -417,21 +584,16 @@
             });
         });
 
-        // Handle drop to update order
         grid.addEventListener('drop', function(e) {
             e.preventDefault();
             const items = Array.from(document.querySelectorAll('.draggable-item'));
 
-            // Update the order numbers based on new positions
             items.forEach((item, index) => {
                 const newOrder = index + 1;
                 const currentOrder = parseInt(item.dataset.order);
 
                 if (newOrder !== currentOrder) {
-                    // Update the order badge immediately
                     item.dataset.order = newOrder;
-
-                    // Send AJAX request to update order in database
                     updateStaffOrder(item.dataset.id, newOrder);
                 }
             });

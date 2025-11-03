@@ -25,7 +25,7 @@
 <meta property="og:locale" content="en_US">
 
 <x-layout>
-  <section id="mainContent" class="relative min-h-screen bg-gradient-to-b from-orange-50 to-white">
+  <section id="mainContent" class="relative min-h-screen bg-gradient-to-b from-orange-50 to-white pt-4 pb-8 sm:pt-4">
     <!-- Background decorations (same as browse page) -->
     <div class="hidden sm:block absolute inset-0 z-0">
       <div class="absolute inset-0 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-100 animate-[gradientShift_14s_ease-in-out_infinite]"></div>
@@ -378,38 +378,5 @@
       event.currentTarget.classList.remove('border-transparent');
       event.currentTarget.classList.add('border-orange-500');
     }
-
-    // Header spacer (same as browse page)
-    document.addEventListener('DOMContentLoaded', function () {
-      const header = document.getElementById('main-header');
-      const mainContent = document.getElementById('mainContent');
-      const adminIndicator = document.getElementById('adminIndicator');
-      const EXTRA_TOP_SPACING_PX = 8;
-
-      function computeHeights() {
-        const headerHeight = header ? header.offsetHeight : 0;
-        const adminHeight = adminIndicator ? adminIndicator.offsetHeight : 0;
-        return { headerHeight, adminHeight };
-      }
-
-      function updateHeaderSpacer() {
-        if (!mainContent) return;
-        const { headerHeight, adminHeight } = computeHeights();
-        const totalTop = (headerHeight || 0) + (adminHeight || 0);
-
-        mainContent.style.marginTop = '0px';
-        mainContent.style.paddingTop = `${(totalTop + EXTRA_TOP_SPACING_PX) * .8}px`;
-        mainContent.style.paddingBottom = `${(totalTop + EXTRA_TOP_SPACING_PX * .8)}px`;
-      }
-
-      updateHeaderSpacer();
-      window.addEventListener('resize', updateHeaderSpacer);
-
-      if (window.ResizeObserver) {
-        const ro = new ResizeObserver(updateHeaderSpacer);
-        if (header) ro.observe(header);
-        if (adminIndicator) ro.observe(adminIndicator);
-      }
-    });
   </script>
 </x-layout>

@@ -233,7 +233,7 @@
             <!-- Pet Image + Details (side by side on mobile, left column on desktop) -->
             <div class="flex gap-4 lg:flex-1">
               <!-- Pet Image -->
-              <a href="{{ asset('storage/' . json_decode($report->pet_photos)[0]) }}" target="_blank"
+              <a href="{{ $report->status === 'approved' ? '/missing-pets/' . $report->slug : asset('storage/' . json_decode($report->pet_photos)[0]) }}" target="_blank"
                 class="flex-shrink-0 w-24 h-24 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
                 <img src="{{ asset('storage/' . json_decode($report->pet_photos)[0]) }}" alt="{{ $report->pet_name }}"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">

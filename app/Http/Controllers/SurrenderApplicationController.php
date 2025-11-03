@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pet;
 use App\Models\SurrenderApplication;
 use App\Notifications\SurrenderStatusNotification;
+use App\Traits\Auditable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,8 @@ use Intervention\Image\Drivers\Gd\Driver;
 
 class SurrenderApplicationController extends Controller
 {
+  use Auditable;
+
   const MAX_IMAGE_SIZE = 1024;
   const IMAGE_QUALITY = 85;
   const MAX_IMAGE_WIDTH = 1200;
@@ -233,13 +236,14 @@ class SurrenderApplicationController extends Controller
     // Add confirmation note
     $adminNotes[] = [
       'note' => $request->note,
-      'admin_name' => Auth::user()->name ?? 'Admin',
+      'admin_name' => Auth::user()->email ?? 'Admin',
       'admin_id' => Auth::id(),
       'created_at' => now()->toDateTimeString(),
       'type' => 'confirmation'
     ];
 
     // Update application
+    $oldStatus = $application->status;
     $application->update([
       'status' => 'confirmed',
       'confirmed_at' => now(),
@@ -247,6 +251,21 @@ class SurrenderApplicationController extends Controller
     ]);
 
     $application->user->notify(new SurrenderStatusNotification($application->id));
+
+    // Record audit trail
+    $this->recordAuditTrail(
+      'confirm_surrender',
+      "Confirmed surrender application #{$application->transaction_number} with notes",
+      [
+        'application_id' => $application->id,
+        'transaction_number' => $application->transaction_number,
+        'applicant_name' => $application->full_name,
+        'old_status' => $oldStatus,
+        'new_status' => 'confirmed',
+        'note_preview' => substr($request->note, 0, 100) . (strlen($request->note) > 100 ? '...' : '')
+      ],
+      $request
+    );
 
     return redirect()->back()->with('success', 'Application confirmed with notes.');
   }
@@ -274,7 +293,7 @@ class SurrenderApplicationController extends Controller
     // Add new note
     $adminNotes[] = [
       'note' => $request->note,
-      'admin_name' => Auth::user()->name ?? 'Admin',
+      'admin_name' => Auth::user()->email ?? 'Admin',
       'admin_id' => Auth::id(),
       'created_at' => now()->toDateTimeString()
     ];
@@ -282,6 +301,20 @@ class SurrenderApplicationController extends Controller
     // Save notes
     $application->admin_notes = json_encode($adminNotes);
     $application->save();
+
+    // Record audit trail
+    $this->recordAuditTrail(
+      'add_surrender_note',
+      "Added note to surrender application #{$application->transaction_number}",
+      [
+        'application_id' => $application->id,
+        'transaction_number' => $application->transaction_number,
+        'applicant_name' => $application->full_name,
+        'note_preview' => substr($request->note, 0, 100) . (strlen($request->note) > 100 ? '...' : '')
+      ],
+      $request
+    );
+
 
     return redirect()->back()->with('success', 'Admin note added successfully.');
   }
@@ -294,8 +327,23 @@ class SurrenderApplicationController extends Controller
       return redirect()->back()->with('error', 'Invalid status change.');
     }
 
+    $oldStatus = $application->status;
     $application->update(['status' => 'completed']);
     $application->user->notify(new SurrenderStatusNotification($application->id));
+
+    // Record audit trail
+    $this->recordAuditTrail(
+      'complete_surrender',
+      "Marked surrender application #{$application->transaction_number} as completed",
+      [
+        'application_id' => $application->id,
+        'transaction_number' => $application->transaction_number,
+        'applicant_name' => $application->full_name,
+        'old_status' => $oldStatus,
+        'new_status' => 'completed'
+      ],
+      $request
+    );
 
     return redirect()->back()->with('success', 'Surrender marked as completed and notification sent.');
   }
@@ -309,12 +357,28 @@ class SurrenderApplicationController extends Controller
 
     $application = SurrenderApplication::with(['user'])->findOrFail($request->application_id);
 
+    $oldStatus = $application->status;
     $application->update([
       'status' => 'rejected',
       'reject_reason' => $request->reject_reason,
     ]);
 
     $application->user->notify(new SurrenderStatusNotification($application->id));
+
+    // Record audit trail
+    $this->recordAuditTrail(
+      'reject_surrender',
+      "Rejected surrender application #{$application->transaction_number}",
+      [
+        'application_id' => $application->id,
+        'transaction_number' => $application->transaction_number,
+        'applicant_name' => $application->full_name,
+        'old_status' => $oldStatus,
+        'new_status' => 'rejected',
+        'reject_reason' => $request->reject_reason
+      ],
+      $request
+    );
 
     return redirect()->back()->with('success', 'Surrender application rejected.');
   }
@@ -331,10 +395,25 @@ class SurrenderApplicationController extends Controller
       return redirect()->back()->with('error', 'Only completed or rejected surrenders can be archived.');
     }
 
+    $oldStatus = $application->status;
     $application->update([
       'previous_status' => $application->status,
       'status' => 'archived'
     ]);
+
+    // Record audit trail
+    $this->recordAuditTrail(
+      'archive_surrender',
+      "Archived surrender application #{$application->transaction_number}",
+      [
+        'application_id' => $application->id,
+        'transaction_number' => $application->transaction_number,
+        'old_status' => $oldStatus,
+        'new_status' => 'archived'
+      ],
+      $request
+    );
+
 
     return redirect()->back()->with('success', 'Surrender application archived.');
   }
@@ -355,10 +434,24 @@ class SurrenderApplicationController extends Controller
       return redirect()->back()->with('error', 'Cannot unarchive application: previous status not found.');
     }
 
+    $oldStatus = $application->status;
     $application->update([
       'status' => $application->previous_status,
       'previous_status' => null
     ]);
+
+    // Record audit trail
+    $this->recordAuditTrail(
+      'unarchive_surrender',
+      "Unarchived surrender application #{$application->transaction_number}",
+      [
+        'application_id' => $application->id,
+        'transaction_number' => $application->transaction_number,
+        'old_status' => $oldStatus,
+        'new_status' => $application->status
+      ],
+      $request
+    );
 
     return redirect()->back()->with('success', 'Surrender application unarchived successfully.');
   }

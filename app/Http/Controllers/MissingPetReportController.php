@@ -7,6 +7,7 @@ use App\Models\MissingPetReport;
 use App\Models\User;
 use App\Notifications\MissingPetAlert;
 use App\Notifications\MissingPetStatusNotification;
+use App\Traits\Auditable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
@@ -18,6 +19,8 @@ use Intervention\Image\Drivers\Gd\Driver;
 
 class MissingPetReportController extends Controller
 {
+    use Auditable;
+
     const MAX_IMAGE_SIZE = 1024;
     const IMAGE_QUALITY = 85;
     const MAX_IMAGE_WIDTH = 1200;
@@ -241,18 +244,39 @@ class MissingPetReportController extends Controller
         ]);
 
         $report = MissingPetReport::findOrFail($request->report_id);
+        $oldStatus = $report->status;
         $report->update([
             'status' => 'approved',
-            'previous_status' => null, // Clear previous_status when approving
+            'previous_status' => null,
             'last_reposted_at' => now()
         ]);
 
         try {
             $report->user->notify(new MissingPetStatusNotification($report->id));
 
+            // Get user count for bulk notification
+            $userCount = User::count();
+
             User::chunkById(500, function ($users) use ($report) {
                 Notification::send($users, new MissingPetAlert($report));
             });
+
+            // Record audit trail with bulk notification details
+            $this->recordAuditTrail(
+                'approve_missing_pet',
+                "Approved missing pet report #{$report->report_number} for {$report->pet_name} and sent alerts to {$userCount} users",
+                [
+                    'report_id' => $report->id,
+                    'report_number' => $report->report_number,
+                    'pet_name' => $report->pet_name,
+                    'owner_name' => $report->owner_name,
+                    'old_status' => $oldStatus,
+                    'new_status' => 'approved',
+                    'bulk_notification_count' => $userCount,
+                    'notification_type' => 'missing_pet_alert'
+                ],
+                $request
+            );
 
             return redirect()->back()
                 ->with('success', 'Report #' . $report->report_number . ' has been approved and posted. Missing pet alerts have been sent to all users.');
@@ -270,6 +294,7 @@ class MissingPetReportController extends Controller
         ]);
 
         $report = MissingPetReport::findOrFail($request->report_id);
+        $oldStatus = $report->status;
         $report->update([
             'status' => 'rejected',
             'previous_status' => null, // Clear previous_status when rejecting
@@ -278,6 +303,23 @@ class MissingPetReportController extends Controller
 
         try {
             $report->user->notify(new MissingPetStatusNotification($report->id));
+
+            // Record audit trail
+            $this->recordAuditTrail(
+                'reject_missing_pet',
+                "Rejected missing pet report #{$report->report_number} for {$report->pet_name}",
+                [
+                    'report_id' => $report->id,
+                    'report_number' => $report->report_number,
+                    'pet_name' => $report->pet_name,
+                    'owner_name' => $report->owner_name,
+                    'old_status' => $oldStatus,
+                    'new_status' => 'rejected',
+                    'reject_reason' => $request->reject_reason
+                ],
+                $request
+            );
+
             return redirect()->back()
                 ->with('success', 'Report has been rejected and user notified.');
         } catch (\Exception $e) {
@@ -380,10 +422,26 @@ class MissingPetReportController extends Controller
             return redirect()->back()->with('error', 'Only approved, rejected, or found reports can be archived.');
         }
 
+        $oldStatus = $report->status;
         $report->update([
             'previous_status' => $report->status,
             'status' => 'archived'
         ]);
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'archive_missing_pet',
+            "Archived missing pet report #{$report->report_number}",
+            [
+                'report_id' => $report->id,
+                'report_number' => $report->report_number,
+                'pet_name' => $report->pet_name,
+                'old_status' => $oldStatus,
+                'new_status' => 'archived'
+            ],
+            $request
+        );
+
 
         return redirect()->back()->with('success', 'Missing pet report archived successfully.');
     }
@@ -404,10 +462,26 @@ class MissingPetReportController extends Controller
             return redirect()->back()->with('error', 'Cannot unarchive report: previous status not found.');
         }
 
+        $oldStatus = $report->status;
         $report->update([
             'status' => $report->previous_status,
             'previous_status' => null
         ]);
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'unarchive_missing_pet',
+            "Unarchived missing pet report #{$report->report_number}",
+            [
+                'report_id' => $report->id,
+                'report_number' => $report->report_number,
+                'pet_name' => $report->pet_name,
+                'old_status' => $oldStatus,
+                'new_status' => $report->status
+            ],
+            $request
+        );
+
 
         return redirect()->back()->with('success', 'Missing pet report unarchived successfully.');
     }

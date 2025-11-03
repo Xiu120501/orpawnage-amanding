@@ -7,11 +7,12 @@ use App\Events\AdoptionApplicationCreated;
 use App\Events\AdoptionApplicationDeleted;
 use App\Events\AdoptionStatusUpdated;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AdoptionApplication extends Model
-{ 
-    use HasFactory;
-	
+{
+    use HasFactory, SoftDeletes;
+
     protected $casts = [
         'pickup_date' => 'date:Y-m-d', // Ensures it's treated as a Carbon instance
         'birthdate' => 'date:Y-m-d',

@@ -1,6 +1,6 @@
 <x-layout>
   <!-- ========== START OF DONATION SECTION ========== -->
-  <section class="relative w-full min-h-screen bg-cover bg-center flex justify-start sm:justify-center items-center bg-black/50 py-0 sm:py-8" id="mainContent">
+  <section class="relative w-full min-h-screen bg-cover bg-center flex justify-center items-center bg-black/50 py-8 sm:py-0" id="mainContent">
 
     <!-- Background Image -->
     <div class="absolute inset-0 overflow-hidden">

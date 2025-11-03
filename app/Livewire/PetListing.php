@@ -84,6 +84,7 @@ class PetListing extends Component
         $this->source = $this->normalizeFilterValue($this->source);
 
         $query = Pet::query()
+            ->where('is_hidden', false)
             ->whereDoesntHave('adoptionApplication', function ($query) {
                 $query->whereIn('status', ['to be scheduled', 'adoption on-going', 'picked up']);
             });

@@ -1,7 +1,7 @@
 <x-layout>
   <div id="mainContent">
     <!-- ========== WHO WE ARE SECTION ========== -->
-    <section class="relative bg-gray-20 py-6 sm:py-16">
+    <section class="relative bg-gray-20 py-8 sm:py-16">
 
       <!-- Desktop/Large screens: warm gradient + subtle pattern background -->
       <div class="hidden sm:block absolute inset-0 z-0">

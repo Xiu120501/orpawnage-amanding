@@ -79,7 +79,7 @@
         <div class="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 p-4 sm:p-6">
           <div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
             @if($type === 'pets')
-            <a href="{{ asset('storage/' . $item->image_path) }}" target="_blank"
+            <a href="/services/{{ $item->slug }}/adoption-form" target="_blank"
               class="flex-shrink-0 w-20 h-20 sm:w-32 sm:h-32 bg-gray-200 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow group mx-auto sm:mx-0">
               <img src="{{ asset('storage/' . $item->image_path) }}" alt="{{ $item->pet_name }}"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
@@ -87,159 +87,126 @@
             @endif
 
             <div class="flex-1 min-w-0 w-full">
-              <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-4">
+              <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                 <div class="min-w-0 flex-1">
                   @if($type === 'pets')
-                  <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2 break-words">
-                    {{ strtolower($item->pet_name) !== 'n/a' ? ucwords($item->pet_name) : 'Unnamed' }}
-                    <span class="text-base sm:text-lg text-gray-500">#{{ $item->pet_number }}</span>
-                  </h2>
-                  <div class="flex flex-wrap gap-2 mb-3">
-                    <span class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700">
-                      <i class="ph-fill ph-{{ $item->species === 'feline' ? 'cat' : 'dog' }} mr-1"></i>
-                      {{ $item->species === 'feline' ? 'Cat' : 'Dog' }}
-                    </span>
-                    <span class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700">
-                      {{ ucfirst($item->sex) }}
-                    </span>
-                    <span class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700">
-                      {{ $item->formatted_age }} {{ $item->formatted_age == 1 ? Str::singular($item->age_unit) : Str::plural($item->age_unit) }}
-                    </span>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Pet Number</label>
+                      <p class="mt-1 text-sm text-gray-900 font-medium cursor-pointer hover:text-blue-600" 
+                        onclick="copyToClipboard('{{ $item->pet_number }}', this)"
+                        title="Click to copy">
+                        #{{ $item->pet_number }}
+                        <i class="ph-fill ph-copy text-xs ml-1"></i>
+                      </p>
+                    </div>
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Archive Reason</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ $item->archive_reason === 'Other' ? $item->archive_notes : $item->archive_reason }}</p>
+                    </div>
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Color</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ ucfirst($item->color) }}</p>
+                    </div>
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Reproductive Status</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ ucfirst($item->reproductive_status) }}</p>
+                    </div>
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Source</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ ucfirst($item->source) }}</p>
+                    </div>
                   </div>
                   @elseif($type === 'adoption')
-                  <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2 break-words">
-                    {{ $item->transaction_number }}
-                  </h2>
-                  <div class="flex flex-wrap gap-2 mb-3">
-                    <span class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700">
-                      <i class="ph-fill ph-user mr-1"></i>{{ $item->full_name }}
-                    </span>
-                    <span class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700">
-                      <i class="ph-fill ph-paw-print mr-1"></i>{{ $item->pet->pet_name }} #{{ $item->pet->pet_number }}
-                    </span>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Transaction Number</label>
+                      <p class="mt-1 text-sm text-gray-900 font-medium cursor-pointer hover:text-blue-600 break-all" 
+                        onclick="copyToClipboard('{{ $item->transaction_number }}', this)"
+                        title="Click to copy">
+                        {{ $item->transaction_number }}
+                        <i class="ph-fill ph-copy text-xs ml-1"></i>
+                      </p>
+                    </div>
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Email</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ $item->email }}</p>
+                    </div>
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Contact Number</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ $item->contact_number }}</p>
+                    </div>
+                    <div class="md:col-span-2">
+                      <label class="text-sm font-medium text-gray-600">Reason for Adoption</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ $item->reason_for_adoption }}</p>
+                    </div>
                   </div>
                   @elseif($type === 'surrender')
-                  <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2 break-words">
-                    {{ $item->transaction_number }}
-                  </h2>
-                  <div class="flex flex-wrap gap-2 mb-3">
-                    <span class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700">
-                      <i class="ph-fill ph-user mr-1"></i>{{ $item->full_name }}
-                    </span>
-                    <span class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700">
-                      <i class="ph-fill ph-paw-print mr-1"></i>{{ $item->pet_name }}
-                    </span>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Transaction Number</label>
+                      <p class="mt-1 text-sm text-gray-900 font-medium cursor-pointer hover:text-blue-600 break-all" 
+                        onclick="copyToClipboard('{{ $item->transaction_number }}', this)"
+                        title="Click to copy">
+                        {{ $item->transaction_number }}
+                        <i class="ph-fill ph-copy text-xs ml-1"></i>
+                      </p>
+                    </div>
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Email</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ $item->email }}</p>
+                    </div>
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Contact Number</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ $item->contact_number }}</p>
+                    </div>
+                    <div class="md:col-span-2">
+                      <label class="text-sm font-medium text-gray-600">Reason for Surrender</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ $item->reason }}</p>
+                    </div>
                   </div>
                   @else
-                  <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2 break-words">
-                    {{ $item->report_number }}
-                  </h2>
-                  <div class="flex flex-wrap gap-2 mb-3">
-                    <span class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700">
-                      <i class="ph-fill ph-user mr-1"></i>{{ $item->full_name ?? 'Anonymous' }}
-                    </span>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Report Number</label>
+                      <p class="mt-1 text-sm text-gray-900 font-medium cursor-pointer hover:text-blue-600 break-all" 
+                        onclick="copyToClipboard('{{ $item->report_number }}', this)"
+                        title="Click to copy">
+                        {{ $item->report_number }}
+                        <i class="ph-fill ph-copy text-xs ml-1"></i>
+                      </p>
+                    </div>
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">{{ $type === 'missing' ? 'Last Seen Date' : 'Incident Date' }}</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ $type === 'missing' ? \Carbon\Carbon::parse($item->last_seen_date)->format('M d, Y') : \Carbon\Carbon::parse($item->incident_date)->format('M d, Y') }}</p>
+                    </div>
+                    <div>
+                      <label class="text-sm font-medium text-gray-600">Location</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ $type === 'missing' ? $item->last_seen_location : $item->incident_location }}</p>
+                    </div>
+                    <div class="md:col-span-2">
+                      <label class="text-sm font-medium text-gray-600">Description</label>
+                      <p class="mt-1 text-sm text-gray-900">{{ $type === 'missing' ? $item->pet_description : $item->additional_notes }}</p>
+                    </div>
                   </div>
                   @endif
-
-                  <div class="text-xs sm:text-sm text-gray-600">
+                  <div class="mt-4 text-xs sm:text-sm text-gray-600">
                     <span><i class="ph-fill ph-calendar mr-1"></i>Archived: {{ \Carbon\Carbon::parse($item->updated_at)->format('M d, Y') }}</span>
                   </div>
                 </div>
 
                 <div class="flex gap-2">
                   <button onclick="openRestoreModal('{{ $type }}', '{{ $item->id }}')"
-                    class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors text-sm font-medium">
-                    <i class="ph-fill ph-arrow-counter-clockwise mr-1"></i>Restore
+                    class="px-4 py-2 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors text-sm font-medium">
+                    <i class="ph-fill ph-arrow-counter-clockwise mr-1"></i>Unarchive
                   </button>
-                  @if($type !== 'adoption')
                   <button onclick="openDeleteModal('{{ $type }}', '{{ $item->id }}')"
                     class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm font-medium">
                     <i class="ph-fill ph-trash mr-1"></i>Delete
                   </button>
-                  @endif
                 </div>
               </div>
-
-              <!-- Toggle Details Button -->
-              <button onclick="toggleDetails('{{ $item->id }}')"
-                class="w-full bg-white hover:bg-gray-50 border border-gray-300 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-left transition-colors flex items-center justify-between group">
-                <span class="font-medium text-sm sm:text-base text-gray-700 group-hover:text-gray-900 flex items-center gap-2 min-w-0 flex-1">
-                  <i id="icon-{{ $item->id }}" class="ph-fill ph-caret-right text-gray-400 group-hover:text-blue-600 transition-transform duration-200 flex-shrink-0"></i>
-                  <span class="truncate">View Details</span>
-                </span>
-              </button>
             </div>
-          </div>
-        </div>
-
-        <!-- Details Section (Hidden by default) -->
-        <div id="details-{{ $item->id }}" class="hidden border-t border-gray-200">
-          <div class="p-6 bg-gray-50">
-            @if($type === 'pets')
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="text-sm font-medium text-gray-600">Archive Reason</label>
-                <p class="mt-1 text-sm text-gray-900">{{ $item->archive_reason === 'Other' ? $item->archive_notes : $item->archive_reason }}</p>
-              </div>
-              <div>
-                <label class="text-sm font-medium text-gray-600">Color</label>
-                <p class="mt-1 text-sm text-gray-900">{{ ucfirst($item->color) }}</p>
-              </div>
-              <div>
-                <label class="text-sm font-medium text-gray-600">Reproductive Status</label>
-                <p class="mt-1 text-sm text-gray-900">{{ ucfirst($item->reproductive_status) }}</p>
-              </div>
-              <div>
-                <label class="text-sm font-medium text-gray-600">Source</label>
-                <p class="mt-1 text-sm text-gray-900">{{ ucfirst($item->source) }}</p>
-              </div>
-            </div>
-            @elseif($type === 'adoption')
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="text-sm font-medium text-gray-600">Email</label>
-                <p class="mt-1 text-sm text-gray-900">{{ $item->email }}</p>
-              </div>
-              <div>
-                <label class="text-sm font-medium text-gray-600">Contact Number</label>
-                <p class="mt-1 text-sm text-gray-900">{{ $item->contact_number }}</p>
-              </div>
-              <div class="md:col-span-2">
-                <label class="text-sm font-medium text-gray-600">Reason for Adoption</label>
-                <p class="mt-1 text-sm text-gray-900">{{ $item->reason_for_adoption }}</p>
-              </div>
-            </div>
-            @elseif($type === 'surrender')
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="text-sm font-medium text-gray-600">Email</label>
-                <p class="mt-1 text-sm text-gray-900">{{ $item->email }}</p>
-              </div>
-              <div>
-                <label class="text-sm font-medium text-gray-600">Contact Number</label>
-                <p class="mt-1 text-sm text-gray-900">{{ $item->contact_number }}</p>
-              </div>
-              <div class="md:col-span-2">
-                <label class="text-sm font-medium text-gray-600">Reason for Surrender</label>
-                <p class="mt-1 text-sm text-gray-900">{{ $item->reason }}</p>
-              </div>
-            </div>
-            @else
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="text-sm font-medium text-gray-600">{{ $type === 'missing' ? 'Last Seen Date' : 'Incident Date' }}</label>
-                <p class="mt-1 text-sm text-gray-900">{{ $type === 'missing' ? \Carbon\Carbon::parse($item->last_seen_date)->format('M d, Y') : \Carbon\Carbon::parse($item->incident_date)->format('M d, Y') }}</p>
-              </div>
-              <div>
-                <label class="text-sm font-medium text-gray-600">Location</label>
-                <p class="mt-1 text-sm text-gray-900">{{ $type === 'missing' ? $item->last_seen_location : $item->incident_location }}</p>
-              </div>
-              <div class="md:col-span-2">
-                <label class="text-sm font-medium text-gray-600">Description</label>
-                <p class="mt-1 text-sm text-gray-900">{{ $type === 'missing' ? $item->pet_description : $item->additional_notes }}</p>
-              </div>
-            </div>
-            @endif
           </div>
         </div>
       </div>
@@ -259,10 +226,10 @@
       <div class="p-6">
         <div class="flex items-start justify-between mb-4">
           <div>
-            <h3 class="text-xl font-semibold text-gray-900">Restore Item</h3>
-            <p class="text-sm text-gray-600 mt-2">Are you sure you want to restore this item?</p>
+            <h3 class="text-xl font-semibold text-gray-900">Unarchive Item</h3>
+            <p class="text-sm text-gray-600 mt-2">Are you sure you want to unarchive this item?</p>
           </div>
-          <button onclick="closeRestoreModal()" class="text-gray-400 hover:text-gray-600">
+          <button onclick="closeRestoreModal()" class="text-gray-400 hover:text-gray-600" id="closeRestoreBtn">
             <i class="ph-fill ph-x text-2xl"></i>
           </button>
         </div>
@@ -274,17 +241,20 @@
           </p>
         </div>
 
-        <form id="restoreForm" method="POST" action="">
+        <form id="restoreForm" method="POST" action="" onsubmit="disableRestoreButton(event)">
           @csrf
           @method('PATCH')
           <div class="flex gap-3">
-            <button type="button" onclick="closeRestoreModal()"
+            <button type="button" onclick="closeRestoreModal()" id="cancelRestoreBtn"
               class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
               Cancel
             </button>
-            <button type="submit"
-              class="flex-1 bg-yellow-500 px-4 py-2 text-white hover:bg-yellow-600 rounded-lg transition-colors">
-              Restore Item
+            <button type="submit" id="restoreSubmitBtn"
+              class="flex-1 bg-yellow-500 px-4 py-2 text-black hover:bg-yellow-600 rounded-lg transition-colors font-medium">
+              <span id="restoreButtonText">Unarchive Item</span>
+              <span id="restoreButtonLoading" class="hidden">
+                <i class="ph ph-circle-notch animate-spin mr-1"></i>Unarchiving...
+              </span>
             </button>
           </div>
         </form>
@@ -298,8 +268,8 @@
       <div class="p-6">
         <div class="flex items-start justify-between mb-4">
           <div>
-            <h3 class="text-xl font-semibold text-gray-900">Delete Permanently</h3>
-            <p class="text-sm text-gray-600 mt-2">Are you sure you want to permanently delete this item?</p>
+            <h3 class="text-xl font-semibold text-gray-900">Delete This Item</h3>
+            <p class="text-sm text-gray-600 mt-2">Are you sure you want to delete this item?</p>
           </div>
           <button onclick="closeDeleteModal()" class="text-gray-400 hover:text-gray-600">
             <i class="ph-fill ph-x text-2xl"></i>
@@ -309,7 +279,7 @@
         <div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
           <p class="text-sm text-red-800">
             <i class="ph-fill ph-warning mr-1"></i>
-            This action cannot be undone. All data will be permanently removed.
+            This action cannot be undone. Contact your Database Administrator in case of accidental deletion.
           </p>
         </div>
 
@@ -323,7 +293,7 @@
             </button>
             <button type="submit"
               class="flex-1 bg-red-600 px-4 py-2 text-white hover:bg-red-700 rounded-lg transition-colors">
-              Delete Permanently
+              Delete
             </button>
           </div>
         </form>
@@ -331,68 +301,142 @@
     </div>
   </div>
 
+  <!-- Toast Notification -->
+  <div id="copyToast" class="fixed bottom-4 right-4 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg transform translate-x-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+    <i class="ph-fill ph-check-circle text-green-400"></i>
+    <span class="whitespace-nowrap" id="copyToastMessage">Copied to clipboard!</span>
+  </div>
+
   <script>
-    function toggleDetails(id) {
-      const details = document.getElementById('details-' + id);
-      const icon = document.getElementById('icon-' + id);
-
-      if (details.classList.contains('hidden')) {
-        details.classList.remove('hidden');
-        icon.classList.add('rotate-90');
-      } else {
-        details.classList.add('hidden');
-        icon.classList.remove('rotate-90');
-      }
-    }
-
-    function openRestoreModal(type, id) {
-      const modal = document.getElementById('restoreModal');
-      const form = document.getElementById('restoreForm');
-      form.action = `/admin/archives/${type}/${id}/restore`;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeRestoreModal() {
-      const modal = document.getElementById('restoreModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.body.style.overflow = 'auto';
-    }
-
-    function openDeleteModal(type, id) {
-      const modal = document.getElementById('deleteModal');
-      const form = document.getElementById('deleteForm');
-      form.action = `/admin/archives/${type}/${id}`;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeDeleteModal() {
-      const modal = document.getElementById('deleteModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.body.style.overflow = 'auto';
-    }
-
-    // Close modals when clicking outside
-    document.querySelectorAll('[id$="Modal"]').forEach(modal => {
-      modal.addEventListener('click', function(e) {
-        if (e.target === this) {
-          if (this.id === 'restoreModal') closeRestoreModal();
-          if (this.id === 'deleteModal') closeDeleteModal();
-        }
+    function copyToClipboard(text, element) {
+      navigator.clipboard.writeText(text).then(function() {
+          const toast = document.getElementById('copyToast');
+          const toastMessage = document.getElementById('copyToastMessage');
+          
+          // Set appropriate message based on what was copied
+          if (text.startsWith('PET') || text.match(/^#?\d+$/)) {
+            toastMessage.textContent = text.startsWith('#') ? 'Pet number copied!' : 'Number copied!';
+          } else if (text.includes('-')) {
+            toastMessage.textContent = 'Transaction/Report number copied!';
+          } else {
+            toastMessage.textContent = 'Copied to clipboard!';
+          }
+          
+          toast.classList.remove('translate-x-20', 'opacity-0');
+          toast.classList.add('translate-x-0', 'opacity-100');
+          
+          const originalText = element.innerHTML;
+          const displayText = text.startsWith('#') ? text : (element.textContent.trim());
+          element.innerHTML = displayText + ' <i class="ph-fill ph-check text-xs ml-1 text-green-600"></i>';
+          element.classList.add('text-green-600');
+          
+          setTimeout(function() {
+              toast.classList.remove('translate-x-0', 'opacity-100');
+              toast.classList.add('translate-x-20', 'opacity-0');
+          }, 3000);
+          
+          setTimeout(function() {
+              element.innerHTML = originalText;
+              element.classList.remove('text-green-600');
+          }, 2000);
+      }).catch(function(err) {
+          console.error('Failed to copy: ' + err);
       });
-    });
+    }
 
-    // Close modals with Escape key
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') {
-        closeRestoreModal();
-        closeDeleteModal();
+   function disableRestoreButton(event) {
+    const submitBtn = document.getElementById('restoreSubmitBtn');
+    const buttonText = document.getElementById('restoreButtonText');
+    const buttonLoading = document.getElementById('restoreButtonLoading');
+    const cancelBtn = document.getElementById('cancelRestoreBtn');
+    const closeBtn = document.getElementById('closeRestoreBtn');
+    
+    // Disable the submit button
+    submitBtn.disabled = true;
+    submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    submitBtn.classList.remove('hover:bg-yellow-600');
+    
+    // Disable cancel and close buttons
+    cancelBtn.disabled = true;
+    cancelBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    closeBtn.disabled = true;
+    closeBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    
+    // Show loading state
+    buttonText.classList.add('hidden');
+    buttonLoading.classList.remove('hidden');
+  }
+
+  function openRestoreModal(type, id) {
+    const modal = document.getElementById('restoreModal');
+    const form = document.getElementById('restoreForm');
+    const submitBtn = document.getElementById('restoreSubmitBtn');
+    const buttonText = document.getElementById('restoreButtonText');
+    const buttonLoading = document.getElementById('restoreButtonLoading');
+    const cancelBtn = document.getElementById('cancelRestoreBtn');
+    const closeBtn = document.getElementById('closeRestoreBtn');
+    
+    // Reset button states
+    submitBtn.disabled = false;
+    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    submitBtn.classList.add('hover:bg-yellow-600');
+    cancelBtn.disabled = false;
+    cancelBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    closeBtn.disabled = false;
+    closeBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    buttonText.classList.remove('hidden');
+    buttonLoading.classList.add('hidden');
+    
+    form.action = `/admin/archives/${type}/${id}/restore`;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeRestoreModal() {
+    const modal = document.getElementById('restoreModal');
+    const submitBtn = document.getElementById('restoreSubmitBtn');
+    
+    // Only allow closing if button is not disabled
+    if (!submitBtn.disabled) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = 'auto';
+    }
+  }
+
+  function openDeleteModal(type, id) {
+    const modal = document.getElementById('deleteModal');
+    const form = document.getElementById('deleteForm');
+    form.action = `/admin/archives/${type}/${id}`;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDeleteModal() {
+    const modal = document.getElementById('deleteModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = 'auto';
+  }
+
+  // Close modals when clicking outside
+  document.querySelectorAll('[id$="Modal"]').forEach(modal => {
+    modal.addEventListener('click', function(e) {
+      if (e.target === this) {
+        if (this.id === 'restoreModal') closeRestoreModal();
+        if (this.id === 'deleteModal') closeDeleteModal();
       }
     });
+  });
+
+  // Close modals with Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeRestoreModal();
+      closeDeleteModal();
+    }
+  });
   </script>
 </x-admin-layout>

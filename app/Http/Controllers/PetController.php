@@ -6,23 +6,42 @@ use App\Http\Controllers\Controller;
 use App\Models\Pet;
 use App\Models\User;
 use App\Notifications\NewPetAdded;
-use App\Notifications\PetArchivedNotification;
+use App\Traits\Auditable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 class PetController extends Controller
 {
+    use Auditable;
+
+    const MAX_IMAGE_SIZE = 200; // KB
+    const MAX_IMAGE_WIDTH = 800;
+    const MAX_IMAGE_HEIGHT = 800;
+
     public function create()
     {
-        $query = Pet::whereNull('archived_at') // Only non-archived pets
+        $query = Pet::whereNull('archived_at')
             ->whereNotIn('id', function ($subQuery) {
                 $subQuery->select('pet_id')
                     ->from('adoption_applications')
-                    ->whereIn('status', ['to be scheduled', 'adoption on-going', 'picked up']); // Exclude pets with these statuses
+                    ->whereIn('status', ['to be scheduled', 'adoption on-going', 'picked up']);
             });
+
+        // Search functionality
+        if (request()->filled('search')) {
+            $search = request('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('pet_number', 'LIKE', "%{$search}%")
+                    ->orWhere('pet_name', 'LIKE', "%{$search}%")
+                    ->orWhere('breed', 'LIKE', "%{$search}%");
+            });
+        }
 
         // Apply filters
         if (request()->filled('species')) {
@@ -73,33 +92,32 @@ class PetController extends Controller
                     break;
                 case 'youngest':
                     $query->orderByRaw("
-                CASE
-                    WHEN age_unit = 'years' THEN age * 12 * 4
-                    WHEN age_unit = 'months' THEN age * 4
-                    WHEN age_unit = 'weeks' THEN age
-                    ELSE 0
-                END ASC
-            ");
+                        CASE
+                            WHEN age_unit = 'years' THEN age * 12 * 4
+                            WHEN age_unit = 'months' THEN age * 4
+                            WHEN age_unit = 'weeks' THEN age
+                            ELSE 0
+                        END ASC
+                    ");
                     break;
                 case 'oldest_age':
                     $query->orderByRaw("
-                CASE
-                    WHEN age_unit = 'years' THEN age * 12 * 4
-                    WHEN age_unit = 'months' THEN age * 4
-                    WHEN age_unit = 'weeks' THEN age
-                    ELSE 0
-                END DESC
-            ");
+                        CASE
+                            WHEN age_unit = 'years' THEN age * 12 * 4
+                            WHEN age_unit = 'months' THEN age * 4
+                            WHEN age_unit = 'weeks' THEN age
+                            ELSE 0
+                        END DESC
+                    ");
                     break;
                 default:
                     $query->orderBy('created_at', 'desc');
             }
         } else {
-            // Default sorting: newest arrivals
             $query->orderBy('created_at', 'desc');
         }
 
-        $perPage = request()->get('per_page', 8); // Use 8 as default if not provided
+        $perPage = request()->get('per_page', 8);
         $pets = $query->paginate($perPage)->appends(request()->query());
 
         return view('admin.pets', compact('pets'));
@@ -107,7 +125,6 @@ class PetController extends Controller
 
     public function store(Request $request)
     {
-        // Validate the request manually
         $validator = Validator::make($request->all(), [
             'pet_number' => ['required', 'integer', 'min:1', 'max:100'],
             'pet_name' => ['nullable', 'string'],
@@ -131,12 +148,13 @@ class PetController extends Controller
                 'others'
             ])],
             'source' => ['required', Rule::in(['surrendered', 'rescued', 'other'])],
-            'image' => ['required', 'file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:10240'],
+            'image' => ['required', 'file', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
         ], [
             'age.regex' => 'Age must be a valid number with up to 2 decimal places.',
             'age.numeric' => 'Age must be a valid number.',
             'age.min' => 'Age must be at least 0.1.',
             'age.max' => 'Age cannot be more than 100.',
+            'image.max' => 'Image must be smaller than 5MB.',
         ]);
 
         if ($validator->fails()) {
@@ -148,12 +166,12 @@ class PetController extends Controller
 
         $validated = $validator->validated();
 
-        // Set default pet name if empty or null
+        // Set default pet name if empty
         $validated['pet_name'] = trim($validated['pet_name'] ?? '') !== ''
             ? $validated['pet_name']
             : 'N/A';
 
-        // Normalize common variations like "n/a", "na"
+        // Normalize common variations
         if (in_array(strtolower($validated['pet_name']), ['n/a', 'na'])) {
             $validated['pet_name'] = 'N/A';
         }
@@ -163,19 +181,51 @@ class PetController extends Controller
             ? trim($validated['breed'])
             : null;
 
-        // Upload image
+        // Optimize and upload image
         if ($request->hasFile('image')) {
-            $timestamp = now()->format('YmdHis');
-            $extension = $request->image->getClientOriginalExtension();
-            $imageFileName = "pet{$validated['pet_number']}_{$timestamp}.{$extension}";
-            $imagePath = $request->file('image')->storeAs('pet-images', $imageFileName, 'public');
+            try {
+                $timestamp = now()->format('YmdHis');
+                $filename = "pet{$validated['pet_number']}_{$timestamp}.webp";
+                $storagePath = 'pet-images/' . $filename;
 
-            $validated['image_path'] = $imagePath;
+                // Optimize and store image
+                $this->optimizeAndStoreImage($request->file('image'), $storagePath);
+
+                // Check file size
+                $fileSize = Storage::disk('public')->size($storagePath);
+                if ($fileSize > (self::MAX_IMAGE_SIZE * 1024)) {
+                    Storage::disk('public')->delete($storagePath);
+                    return redirect()->back()
+                        ->withErrors(['image' => 'Image is still too large after optimization. Please use a smaller image.'])
+                        ->withInput()
+                        ->with('modal_open', 'add');
+                }
+
+                $validated['image_path'] = $storagePath;
+            } catch (\Exception $e) {
+                return redirect()->back()
+                    ->withErrors(['image' => 'Failed to process image: ' . $e->getMessage()])
+                    ->withInput()
+                    ->with('modal_open', 'add');
+            }
         }
 
-        unset($validated['image']); // Remove image field before saving
+        unset($validated['image']);
 
         $pet = Pet::create($validated);
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'create_pet',
+            "Added new pet #{$pet->pet_number} ({$pet->pet_name})",
+            [
+                'pet_id' => $pet->id,
+                'pet_number' => $pet->pet_number,
+                'pet_name' => $pet->pet_name,
+                'species' => $pet->species
+            ],
+            $request
+        );
 
         // Notify users (non-admins)
         User::whereNotNull('email_verified_at')
@@ -192,7 +242,8 @@ class PetController extends Controller
 
     public function update(Request $request, Pet $pet)
     {
-        // Validate the request manually
+        $oldData = $pet->toArray();
+
         $validator = Validator::make($request->all(), [
             'pet_number' => ['required', 'integer', 'min:1', 'max:100'],
             'pet_name' => ['nullable', 'string'],
@@ -216,12 +267,13 @@ class PetController extends Controller
                 'others'
             ])],
             'source' => ['required', Rule::in(['surrendered', 'rescued', 'other'])],
-            'image' => ['nullable', 'file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:10240'],
+            'image' => ['nullable', 'file', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
         ], [
             'age.regex' => 'Age must be a valid number with up to 2 decimal places.',
             'age.numeric' => 'Age must be a valid number.',
             'age.min' => 'Age must be at least 0.1.',
             'age.max' => 'Age cannot be more than 100.',
+            'image.max' => 'Image must be smaller than 5MB.',
         ]);
 
         if ($validator->fails()) {
@@ -236,7 +288,7 @@ class PetController extends Controller
 
         $validated = $validator->validated();
 
-        // Set default pet name if empty or null
+        // Set default pet name if empty
         $validated['pet_name'] = trim($validated['pet_name'] ?? '') !== ''
             ? $validated['pet_name']
             : 'N/A';
@@ -251,23 +303,65 @@ class PetController extends Controller
             ? trim($validated['breed'])
             : null;
 
-        // Handle image upload and deletion
+        // Handle image upload with optimization
         if ($request->hasFile('image')) {
-            if ($pet->image_path && Storage::disk('public')->exists($pet->image_path)) {
-                Storage::disk('public')->delete($pet->image_path);
+            try {
+                // Delete old image
+                if ($pet->image_path && Storage::disk('public')->exists($pet->image_path)) {
+                    Storage::disk('public')->delete($pet->image_path);
+                }
+
+                $timestamp = now()->format('YmdHis');
+                $filename = "pet{$validated['pet_number']}_{$timestamp}.webp";
+                $storagePath = 'pet-images/' . $filename;
+
+                // Optimize and store image
+                $this->optimizeAndStoreImage($request->file('image'), $storagePath);
+
+                // Check file size
+                $fileSize = Storage::disk('public')->size($storagePath);
+                if ($fileSize > (self::MAX_IMAGE_SIZE * 1024)) {
+                    Storage::disk('public')->delete($storagePath);
+                    return redirect()->back()
+                        ->withErrors(['image' => 'Image is still too large after optimization. Please use a smaller image.'], 'edit_pet')
+                        ->withInput()
+                        ->with([
+                            'modal_open' => 'edit',
+                            'edit_pet_id' => $pet->id,
+                            'edit_pet_data' => $pet
+                        ]);
+                }
+
+                $validated['image_path'] = $storagePath;
+            } catch (\Exception $e) {
+                return redirect()->back()
+                    ->withErrors(['image' => 'Failed to process image: ' . $e->getMessage()], 'edit_pet')
+                    ->withInput()
+                    ->with([
+                        'modal_open' => 'edit',
+                        'edit_pet_id' => $pet->id,
+                        'edit_pet_data' => $pet
+                    ]);
             }
-
-            $timestamp = now()->format('YmdHis');
-            $extension = $request->image->getClientOriginalExtension();
-            $imageFileName = "pet{$validated['pet_number']}_{$timestamp}.{$extension}";
-            $imagePath = $request->file('image')->storeAs('pet-images', $imageFileName, 'public');
-
-            $validated['image_path'] = $imagePath;
         }
 
-        unset($validated['image']); // Remove the file object before updating
+        unset($validated['image']);
 
         $pet->update($validated);
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'update_pet',
+            "Updated pet #{$pet->pet_number} ({$pet->pet_name})",
+            [
+                'pet_id' => $pet->id,
+                'pet_number' => $pet->pet_number,
+                'pet_name' => $pet->pet_name,
+                'old_data' => $oldData,
+                'new_data' => $pet->toArray()
+            ],
+            $request
+        );
 
         return redirect()->to(url()->previous())
             ->with([
@@ -298,6 +392,7 @@ class PetController extends Controller
 
         // Archive the pet
         $pet->update([
+            'is_hidden' => 0,
             'archive_reason' => $request->archive_reason,
             'archive_notes' => $request->archive_notes,
             'archived_at' => now(),
@@ -308,6 +403,7 @@ class PetController extends Controller
             ->whereIn('status', ['to be confirmed', 'confirmed', 'to be scheduled', 'adoption on-going'])
             ->get();
 
+        $rejectedApplications = [];
         $rejectedCount = 0;
 
         foreach ($pendingApplications as $application) {
@@ -324,13 +420,59 @@ class PetController extends Controller
             // Send rejection notification to applicant
             $application->user->notify(new \App\Notifications\AdoptionStatusNotification($application->id));
 
+            $rejectedApplications[] = $application->transaction_number;
             $rejectedCount++;
         }
+
+        // Record audit trail with bulk rejection details
+        $this->recordAuditTrail(
+            'archive_pet',
+            "Archived pet #{$pet->pet_number} ({$pet->pet_name}) - Reason: {$request->archive_reason} and rejected {$rejectedCount} pending applications",
+            [
+                'pet_id' => $pet->id,
+                'pet_number' => $pet->pet_number,
+                'pet_name' => $pet->pet_name,
+                'archive_reason' => $request->archive_reason,
+                'rejected_applications_count' => $rejectedCount,
+                'rejected_transaction_numbers' => $rejectedApplications,
+                'archive_notes' => $request->archive_notes,
+                'bulk_rejection_reason' => $request->archive_reason === 'Pet has passed away'
+                    ? 'The pet has passed away and is no longer available for adoption.'
+                    : 'The pet is no longer available for adoption as it has been archived.'
+            ],
+            $request
+        );
 
         $successMessage = $rejectedCount > 0
             ? "Pet archived successfully. {$rejectedCount} pending application(s) have been rejected and notifications sent."
             : "Pet archived successfully.";
 
         return back()->with('success', $successMessage);
+    }
+
+    /**
+     * Optimize and store uploaded image with reduced file size
+     */
+    private function optimizeAndStoreImage($imageFile, $storagePath)
+    {
+        $manager = new ImageManager(new Driver());
+        $image = $manager->read($imageFile->getPathname());
+
+        // Optimize image dimensions
+        $currentWidth = $image->width();
+        $currentHeight = $image->height();
+
+        if ($currentWidth > self::MAX_IMAGE_WIDTH || $currentHeight > self::MAX_IMAGE_HEIGHT) {
+            $image->scale(
+                width: self::MAX_IMAGE_WIDTH,
+                height: self::MAX_IMAGE_HEIGHT
+            );
+        }
+
+        // Encode as WebP with quality setting for best compression
+        $optimizedImage = $image->toWebp(75);
+
+        // Store the optimized image
+        Storage::disk('public')->put($storagePath, $optimizedImage);
     }
 }

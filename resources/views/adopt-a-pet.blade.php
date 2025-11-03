@@ -26,7 +26,7 @@
             class="px-8 py-3 bg-orange-500 hover:bg-yellow-400 text-white hover:text-black font-medium rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center">
             <i class="ph-fill ph-arrow-circle-down mr-2"></i>Learn About Adoption
           </a>
-          <a href="/featured-adoptions"
+          <a href="/gallery?category=adopted&direction=desc"
             class="px-8 py-3 bg-white/10 hover:bg-white/20 text-white font-medium rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center border border-white/20">
             <i class="ph-fill ph-heart mr-2"></i>View Featured Adoptions
           </a>
@@ -124,9 +124,9 @@
           <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
             <div class="flex items-center gap-4 mb-4">
               <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">4</div>
-              <h4 class="font-semibold text-lg leading-tight">Schedule (48h)</h4>
+              <h4 class="font-semibold text-lg leading-tight">Schedule Pickup (48h)</h4>
             </div>
-            <p class="text-sm text-gray-700">Schedule your visitation within <strong>48 hours</strong> or application auto-cancels.</p>
+            <p class="text-sm text-gray-700">Schedule pickup date within <strong>48 hours</strong> or application auto-cancels.</p>
           </div>
         </div>
 

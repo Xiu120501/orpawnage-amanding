@@ -1,5 +1,5 @@
 <x-layout>
-  <!-- ========== START OF HERO SECTION ========== -->
+ <!-- ========== START OF HERO SECTION ========== -->
   <section class="relative min-h-[70vh] flex items-center justify-center bg-gray-900 overflow-hidden" id="mainContent">
     <!-- Background image with darker overlay -->
     <div class="absolute inset-0 w-full h-full">
@@ -11,12 +11,12 @@
     <!-- Content container -->
     <div class="container mx-auto px-6 sm:px-8 relative z-10 text-center">
       <div class="max-w-3xl mx-auto">
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white leading-tight mb-6">
+        <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4 sm:mb-6">
           <span class="block">Witness Animal Abuse or Found a Stray?</span>
           <span class="text-yellow-400 block">Help Us Take Action</span>
         </h1>
 
-        <p class="text-lg sm:text-xl text-white/90 mb-10 max-w-2xl mx-auto leading-relaxed">
+        <p class="text-base sm:text-lg md:text-xl text-white/90 mb-8 sm:mb-10 max-w-2xl mx-auto leading-relaxed">
           Report incidents of animal abuse, illegal activities, or stray animals in need of rescue. Your report helps us protect vulnerable animals and bring them to safety.
         </p>
 
@@ -25,7 +25,7 @@
             class="px-8 py-3 bg-orange-500 hover:bg-yellow-500 text-white font-medium rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center">
             <i class="ph-fill ph-warning-circle mr-2"></i>Report an Abuse or Request a Rescue
           </a>
-          <a href="/featured-adoptions"
+          <a href="/gallery?category=rescued&direction=desc"
             class="px-8 py-3 bg-white/10 hover:bg-yellow-500/20 text-white font-medium rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center border border-white/20">
             <i class="ph-fill ph-heart mr-2"></i>See Featured Rescued Animals
           </a>
@@ -35,8 +35,79 @@
   </section>
   <!-- ========== END OF HERO SECTION ========== -->
 
+  <!-- ========== START OF INFO SECTION ========== -->
+  <section class="bg-gray-100 pt-12 pb-6 px-6 sm:px-8">
+    <div class="max-w-5xl mx-auto text-center mb-10">
+      <h2 class="text-3xl sm:text-4xl font-bold text-gray-800">How It Works</h2>
+      <p class="mt-4 text-gray-600">Help us protect animals in need. <i class="ph-fill ph-paw-print mr-1 text-orange-500"></i></p>
+    </div>
+
+    <!-- Process Steps Grid -->
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <!-- Step 1 -->
+        <div class="group">
+          <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">1</div>
+              <h4 class="font-semibold text-lg leading-tight">Submit Report</h4>
+            </div>
+            <p class="text-sm text-gray-700">Fill out the report form with all details about the incident and upload supporting photos.</p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="group">
+          <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">2</div>
+              <h4 class="font-semibold text-lg leading-tight">Team Review</h4>
+            </div>
+            <p class="text-sm text-gray-700">Our team reviews your submission and may contact you for further details or investigation.</p>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="group">
+          <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">3</div>
+              <h4 class="font-semibold text-lg leading-tight">Emergency Cases</h4>
+            </div>
+            <p class="text-sm text-gray-700">For urgent emergencies requiring immediate attention, you may visit the City Veterinary Office directly.</p>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="group">
+          <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">4</div>
+              <h4 class="font-semibold text-lg leading-tight">Case Resolution</h4>
+            </div>
+            <p class="text-sm text-gray-700">Once resolved, your report will be marked as completed. You can check status in your transactions.</p>
+          </div>
+        </div>
+
+        <!-- Info Banner -->
+        <div class="md:col-span-2 lg:col-span-4">
+          <div class="h-full bg-orange-500/10 border border-orange-400 rounded-lg p-6 text-orange-700 shadow-md">
+            <div class="flex items-center gap-4">
+              <i class="ph-fill ph-info text-2xl mt-1 flex-shrink-0"></i>
+              <div>
+                <h4 class="font-semibold text-lg mb-2">Important Reminders</h4>
+                <p class="text-sm text-orange-700">While we review all reports, please understand that we may not be able to immediately investigate or resolve every case due to resource limitations. For life-threatening emergencies, contact local authorities or visit the City Veterinary Office directly. Check your transactions regularly for updates on your report.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ========== END OF INFO SECTION ========== -->
+
   <!-- ========== START OF REPORT FORM SECTION ========== -->
-  <section class="pt-6 pb-10 px-4 sm:px-6 relative overflow-hidden bg-gray-100" id="reportForm">
+  <section class="pt-12 pb-12 px-4 sm:px-6 relative overflow-hidden bg-gray-50" id="reportForm">
     <div class="max-w-4xl mx-auto">
       <div class="rounded-xl bg-white border border-gray-200 p-6 sm:p-8 shadow-md">
         <!-- Form Header -->
@@ -44,7 +115,7 @@
           <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 flex items-center">
             <i class="ph-fill ph-warning-circle mr-2 text-orange-500"></i>Report an Incident
           </h2>
-          <p class="text-gray-600">Fill out the form below to report animal abuse, illegal activities, or request rescue assistance for stray animals</p>
+          <p class="text-gray-600">Fill out the form below to report animal abuse, illegal activities, or request rescue assistance for stray animals. All fields marked with <span class="text-red-500">*</span> are required.</p>
         </div>
 
         <!-- Success Alert -->
@@ -99,34 +170,18 @@
         </div>
         @endif
 
-        <!-- Form Stepper -->
-        <div class="mb-4">
-          <div class="flex items-center justify-between">
-            <div class="flex-1 h-2 bg-gray-200 rounded-full mr-3">
-              <div id="abuseProgress" class="h-2 bg-orange-500 rounded-full" style="width: 25%"></div>
-            </div>
-            <span id="abuseStepLabel" class="text-xs text-gray-600">Step 1 of 4</span>
-          </div>
-          <div class="mt-2 grid grid-cols-4 gap-2 text-[11px] text-gray-600">
-            <div class="text-center">Reporter Info</div>
-            <div class="text-center">Incident Details</div>
-            <div class="text-center">Documentation</div>
-            <div class="text-center">Declaration</div>
-          </div>
-        </div>
-
         <!-- Form Start -->
-        <form id="reportForm" action="{{ route('report.animal.abuse') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+        <form id="reportForm" action="{{ route('report.animal.abuse') }}" method="POST" enctype="multipart/form-data" class="space-y-8">
           @csrf
 
           @guest
           <x-login-required-banner />
           @endguest
 
-          <!-- Step 1: Reporter's Information -->
-          <div class="abuse-step" data-step="1">
+          <!-- Section 1: Reporter's Information -->
+          <div>
             <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200 flex items-center">
-              <i class="ph-fill ph-user-circle mr-2"></i>Reporter's Information
+              <i class="ph-fill ph-user-circle mr-2 text-orange-500"></i>Reporter's Information
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -140,36 +195,17 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">Contact Number <span class="text-red-500">*</span></label>
                 <input type="text" name="contact_no"
                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  placeholder="Your contact number (e.g., 09123456789)" value="{{ old('contact_no') }}" required />
+                  placeholder="Your contact number (e.g., 09123456789)" value="{{ old('contact_no', auth()->user()->contact_number ?? '') }}" pattern="^09\d{9}$" maxlength="11" required />
                 <x-form-error name="contact_no" />
               </div>
             </div>
           </div>
 
-          <!-- Step 2: Incident Information -->
-          <div class="abuse-step hidden" data-step="2">
+          <!-- Section 2: Incident Information -->
+          <div>
             <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200 flex items-center">
-              <i class="ph-fill ph-map-pin mr-2"></i>Incident Information
+              <i class="ph-fill ph-map-pin mr-2 text-orange-500"></i>Incident Information
             </h3>
-
-            <!-- Notice -->
-            <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-400 rounded-lg">
-              <div class="flex items-start">
-                <div class="flex-shrink-0">
-                  <svg class="h-5 w-5 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd"
-                      d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                      clip-rule="evenodd" />
-                  </svg>
-                </div>
-                <div class="ml-3">
-                  <p class="text-sm text-red-700">
-                    <strong>Important Notice:</strong> While we review all reports, please understand that we may not be
-                    able to immediately investigate or resolve every case due to resource limitations. Once submitted, our team will assess your report and may contact you for additional information. For urgent cases requiring immediate attention, please contact local authorities directly.
-                  </p>
-                </div>
-              </div>
-            </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -215,17 +251,18 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">Additional Notes <span class="text-red-500">*</span></label>
                 <textarea name="additional_notes"
                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  rows="4" placeholder="Provide additional details about the incident"
+                  rows="5" placeholder="Provide additional details about the incident"
                   required>{{ old('additional_notes') }}</textarea>
+                <p class="text-xs text-gray-500 mt-1">Include any relevant details that can help us understand and respond to the situation effectively.</p>
                 <x-form-error name="additional_notes" />
               </div>
             </div>
           </div>
 
-          <!-- Step 3: Documentation -->
-          <div class="abuse-step hidden" data-step="3">
+          <!-- Section 3: Documentation -->
+          <div>
             <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200 flex items-center">
-              <i class="ph-fill ph-camera mr-2"></i>Valid ID and Photos of Incident
+              <i class="ph-fill ph-file mr-2 text-orange-500"></i>Documentation
             </h3>
 
             <!-- Privacy Notice for Valid ID -->
@@ -249,7 +286,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <div class="flex justify-between items-center mb-1">
-                  <label class="block text-sm font-medium text-gray-700">Upload Image of Valid ID (must be 5MB or below)
+                  <label class="block text-sm font-medium text-gray-700">Upload Image of Valid ID (max 5MB)
                     <span class="text-red-500">*</span></label>
                   <button type="button" onclick="openValidIdModal()"
                     class="text-sm text-orange-600 hover:text-orange-700 font-medium cursor-pointer">View Accepted Valid
@@ -262,7 +299,7 @@
 
               <div class="md:col-span-2">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Upload Photos of Incident and Its Location
-                  (Max 5 and file size must be 5MB or below for each image) <span class="text-red-500">*</span></label>
+                  (Max 5, 5MB each) <span class="text-red-500">*</span></label>
                 <input type="file" name="incident_photos[]" id="incident_photos_input" multiple accept="image/*"
                   class="hidden" required />
                 <div id="imagePreviews" class="my-2 grid grid-cols-3 gap-2"></div>
@@ -276,69 +313,63 @@
                 @endif
                 <button type="button" id="addMoreBtn"
                   class="px-4 py-2 bg-orange-100 text-orange-700 text-sm font-medium rounded-md border border-orange-300 hover:bg-orange-200 transition w-fit flex items-center gap-2">
-                  <i class="ph-fill ph-plus-circle"></i> Add More Photos
+                  <i class="ph-fill ph-plus-circle"></i> Add Photos
                 </button>
+                <p class="text-xs text-gray-500 mt-1">Clear photos help us assess the situation and take appropriate action.</p>
               </div>
             </div>
           </div>
 
-          <!-- Step 4: Declaration -->
-          <div class="abuse-step hidden" data-step="4">
-            <div class="p-4 bg-orange-50 rounded-lg border border-orange-100 mb-4">
-              <h4 class="text-sm font-medium text-orange-800 mb-2 flex items-center">
-                <i class="ph-fill ph-hand-palm mr-2"></i>Declaration
-              </h4>
-              <div class="text-sm text-gray-700 leading-relaxed">
-                <p class="mb-3">I certify that the information provided is true and accurate. I understand that false reporting may result in legal consequences. Once submitted, our team will review this report and may contact me for additional information or to inform me of any actions taken.</p>
+          <!-- Section 4: Agreements -->
+          <div>
+            <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200 flex items-center">
+              <i class="ph-fill ph-hand-palm mr-2 text-orange-500"></i>Declaration & Agreement
+            </h3>
+
+            <div class="space-y-4">
+              <div class="p-4 bg-orange-50 rounded-lg border border-orange-100">
+                <h4 class="text-sm font-medium text-orange-800 mb-2 flex items-center">
+                  <i class="ph-fill ph-hand-palm mr-2"></i>Declaration
+                </h4>
+                <div class="text-sm text-gray-700 leading-relaxed">
+                  <p class="mb-3">I certify that the information provided is true and accurate. I understand that false reporting may result in legal consequences. Once submitted, our team will review this report and may contact me for additional information or to inform me of any actions taken.</p>
+                </div>
               </div>
-            </div>
 
-            <!-- Terms and Conditions Agreement -->
-            <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 mb-4">
-              <div class="flex items-start gap-3">
-                <input type="checkbox" name="terms_agreement" id="terms_agreement"
-                  class="mt-1 w-4 h-4 text-orange-500 bg-gray-100 border-gray-300 rounded focus:ring-orange-500 focus:ring-2"
-                  required />
-                <label for="terms_agreement" class="text-sm text-gray-700 leading-relaxed">
-                  I have read and agree to the <a href="/terms-and-conditions" target="_blank"
-                    class="text-orange-600 hover:text-orange-700 font-medium underline">Terms and Conditions</a> and
-                  <a href="/privacy-policy" target="_blank"
-                    class="text-orange-600 hover:text-orange-700 font-medium underline">Privacy Policy</a> of
-                  OrPAWnage. I understand that the information I provide will be used solely for processing my
-                  report and verifying my identity. <span class="text-red-500">*</span>
-                </label>
+              <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <div class="flex items-start gap-3">
+                  <input type="checkbox" name="terms_agreement" id="terms_agreement"
+                    class="mt-1 w-4 h-4 text-orange-500 bg-gray-100 border-gray-300 rounded focus:ring-orange-500 focus:ring-2"
+                    required />
+                  <label for="terms_agreement" class="text-sm text-gray-700 leading-relaxed">
+                    I have read and agree to the <a href="/terms-and-conditions" target="_blank"
+                      class="text-orange-600 hover:text-orange-700 font-medium underline">Terms and Conditions</a> and
+                    <a href="/privacy-policy" target="_blank"
+                      class="text-orange-600 hover:text-orange-700 font-medium underline">Privacy Policy</a> of
+                    OrPAWnage. I understand that the information I provide will be used solely for processing my
+                    report and verifying my identity. <span class="text-red-500">*</span>
+                  </label>
+                </div>
+                <x-form-error name="terms_agreement" />
               </div>
-              <x-form-error name="terms_agreement" />
-            </div>
-
-            <div class="flex justify-end">
-              @auth
-              <button type="submit" id="submitReport"
-                class="px-8 py-3 bg-orange-500 text-white text-sm font-medium rounded-lg hover:bg-yellow-400 hover:text-black transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
-                <i class="ph-fill ph-paper-plane-tilt mr-2"></i>Submit Report
-              </button>
-              @endauth
-
-              @guest
-              <button type="button" disabled
-                class="px-8 py-3 bg-gray-500 text-white text-sm font-medium rounded-lg cursor-not-allowed opacity-50 flex items-center justify-center shadow-md">
-                <i class="ph-fill ph-paper-plane-tilt mr-2"></i>Login to Submit
-              </button>
-              @endguest
             </div>
           </div>
 
-          <!-- Wizard Controls -->
-          <div class="mt-4 flex items-center justify-between">
-            <button type="button" id="abusePrev"
-              class="px-4 py-2 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 disabled:opacity-40"
-              disabled>
-              Back
+          <!-- Submit Button -->
+          <div class="flex justify-end pt-4">
+            @auth
+            <button type="submit" id="submitReport"
+              class="px-8 py-3 bg-orange-500 text-white text-sm font-medium rounded-lg hover:bg-yellow-400 hover:text-black transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="ph-fill ph-paper-plane-tilt mr-2"></i>Submit Report
             </button>
-            <button type="button" id="abuseNext"
-              class="px-5 bg-orange-500 text-white text-sm font-medium rounded-lg py-2 hover:bg-yellow-400 hover:text-black transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
-              Next
+            @endauth
+
+            @guest
+            <button type="button" disabled
+              class="px-8 py-3 bg-gray-500 text-white text-sm font-medium rounded-lg cursor-not-allowed opacity-50 flex items-center justify-center shadow-md">
+              <i class="ph-fill ph-lock mr-2"></i>Login to Submit
             </button>
+            @endguest
           </div>
         </form>
       </div>
@@ -347,7 +378,7 @@
   <!-- ========== END OF REPORT FORM SECTION ========== -->
 
   <!-- Valid ID Modal -->
-  <div id="validIdModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center px-1">
+  <div id="validIdModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center px-4">
     <div class="bg-white p-6 rounded-lg shadow-lg max-w-md w-full space-y-4 relative max-h-[90vh] overflow-y-auto">
       <button onclick="closeValidIdModal()" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
         <i class="ph-fill ph-x text-xl"></i>
@@ -424,7 +455,7 @@
           img.className = 'h-24 w-full object-cover rounded-lg border border-gray-300';
 
           const removeBtn = document.createElement('i');
-          removeBtn.className = 'absolute top-[-3px] right-[-1px] text-white rounded-full p-1 text-sm ph-fill ph-x-circle hover:text-red-400 cursor-pointer';
+          removeBtn.className = 'absolute top-[-3px] right-[-1px] text-white rounded-full p-1 text-sm ph-fill ph-x-circle hover:text-red-400 cursor-pointer bg-black bg-opacity-50';
           removeBtn.onclick = function () {
             previewDiv.remove();
 
@@ -455,77 +486,20 @@
       input.files = dataTransfer.files;
     });
 
-    // Wizard logic for Abuse Report form
-    (function() {
-      const steps = Array.from(document.querySelectorAll('.abuse-step'));
-      const nextBtn = document.getElementById('abuseNext');
-      const prevBtn = document.getElementById('abusePrev');
-      const submitBtn = document.getElementById('submitReport');
-      const progress = document.getElementById('abuseProgress');
-      const label = document.getElementById('abuseStepLabel');
+    // Enable/disable submit button based on terms checkbox
+    document.addEventListener('DOMContentLoaded', function() {
       const termsCheckbox = document.getElementById('terms_agreement');
-      const total = steps.length || 4;
-      let current = 1;
-
-      function showStep(step) {
-        steps.forEach(s => s.classList.add('hidden'));
-        const active = steps.find(s => s.getAttribute('data-step') === String(step));
-        if (active) active.classList.remove('hidden');
-
-        const pct = Math.max(25, Math.min(100, (step / total) * 100));
-        progress.style.width = pct + '%';
-        label.textContent = `Step ${step} of ${total}`;
-
-        prevBtn.disabled = step === 1;
-        nextBtn.classList.toggle('hidden', step === total);
-
-        if (step === total && submitBtn && termsCheckbox) {
-          submitBtn.disabled = !termsCheckbox.checked;
-        }
-      }
-
-      function validateStep(step) {
-        const container = steps.find(s => s.getAttribute('data-step') === String(step));
-        if (!container) return true;
-        const requiredInputs = container.querySelectorAll('[required]');
-        for (const input of requiredInputs) {
-          if (input.type === 'file') {
-            if (!input.files || input.files.length === 0) {
-              input.reportValidity();
-              return false;
-            }
-          } else if (input.type === 'checkbox') {
-            if (!input.checked) {
-              input.reportValidity();
-              return false;
-            }
-          } else if (!input.value) {
-            input.reportValidity();
-            return false;
-          }
-        }
-        return true;
-      }
-
-      nextBtn?.addEventListener('click', () => {
-        if (!validateStep(current)) return;
-        current = Math.min(total, current + 1);
-        showStep(current);
-      });
-
-      prevBtn?.addEventListener('click', () => {
-        current = Math.max(1, current - 1);
-        showStep(current);
-      });
+      const submitBtn = document.getElementById('submitReport');
 
       if (termsCheckbox && submitBtn) {
-        termsCheckbox.addEventListener('change', () => {
+        const updateSubmitButton = () => {
           submitBtn.disabled = !termsCheckbox.checked;
-        });
-      }
+        };
 
-      showStep(current);
-    })();
+        updateSubmitButton();
+        termsCheckbox.addEventListener('change', updateSubmitButton);
+      }
+    });
 
     // Smooth scroll to form when clicking button
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -542,22 +516,19 @@
     document.addEventListener('DOMContentLoaded', function () {
       const header = document.getElementById('main-header');
       const mainContent = document.getElementById('mainContent');
-      const adminIndicator = document.getElementById('adminIndicator');
 
       const EXTRA_TOP_SPACING_PX = 8;
 
       function computeHeights() {
         const headerHeight = header ? header.offsetHeight : 0;
-        const adminHeight = adminIndicator ? adminIndicator.offsetHeight : 0;
-        return { headerHeight, adminHeight };
+        return { headerHeight };
       }
 
       function updateHeaderSpacer() {
         if (!mainContent) return;
-        const { headerHeight, adminHeight } = computeHeights();
-        const totalTop = headerHeight + adminHeight;
+        const { headerHeight } = computeHeights();
+        const totalTop = headerHeight;
 
-        mainContent.style.marginTop = `${(totalTop + EXTRA_TOP_SPACING_PX) * .5}px`;
         mainContent.style.paddingTop = `${totalTop + EXTRA_TOP_SPACING_PX}px`;
         mainContent.style.paddingBottom = `${totalTop + EXTRA_TOP_SPACING_PX}px`;
       }
@@ -568,7 +539,6 @@
       if (window.ResizeObserver) {
         const ro = new ResizeObserver(updateHeaderSpacer);
         if (header) ro.observe(header);
-        if (adminIndicator) ro.observe(adminIndicator);
       }
     });
   </script>

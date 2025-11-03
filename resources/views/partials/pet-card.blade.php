@@ -1,12 +1,16 @@
 <div
   class="relative bg-white w-full mx-auto rounded-xl shadow-sm overflow-hidden group hover:shadow-md transition-all duration-200 border border-gray-200"
-  wire:poll.10s>
+  wire:poll.20s>
 
   <!-- Mobile: Link to view page -->
   <a href="/services/{{ $pet->slug }}/adoption-form" class="block relative md:hidden">
     <img src="{{ asset('storage/' . ($pet->image_path ?? 'pet-images/catdog.svg')) }}" alt="Pet Image"
       class="h-48 w-full object-cover {{ $pet->archived_at ? 'grayscale opacity-60' : '' }}" />
-    @if($pet->archived_at && $pet->archive_reason === 'Pet has passed away')
+    @if($pet->is_hidden)
+    <div class="absolute top-2 left-2">
+        <span class="bg-gray-600 text-white text-[10px] font-bold px-2 py-1 rounded">Hidden</span>
+    </div>
+    @elseif($pet->archived_at && $pet->archive_reason === 'Pet has passed away')
     <div class="absolute top-2 left-2">
       <span class="bg-gray-600 text-white text-[10px] font-bold px-2 py-1 rounded">Deceased</span>
     </div>

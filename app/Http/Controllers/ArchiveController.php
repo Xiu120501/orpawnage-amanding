@@ -7,10 +7,12 @@ use App\Models\AdoptionApplication;
 use App\Models\SurrenderApplication;
 use App\Models\MissingPetReport;
 use App\Models\AnimalAbuseReport;
-use Illuminate\Support\Facades\Storage;
+use App\Traits\Auditable;
 
 class ArchiveController extends Controller
 {
+    use Auditable;
+
     public function index()
     {
         $type = request('type', 'pets');
@@ -56,17 +58,30 @@ class ArchiveController extends Controller
             return back()->with('error', 'Invalid archive type');
         }
 
+        $itemName = $this->getItemName($type, $item);
+
         if ($type === 'pets') {
-            $item->update(
-                [
-                    'archived_at' => null,
-                    'archive_reason' => null,
-                    'archive_notes' => null
-                ]
-            );
+            $item->update([
+                'is_hidden' => 0,
+                'archived_at' => null,
+                'archive_reason' => null,
+                'archive_notes' => null
+            ]);
         } else {
             $item->update(['status' => $item->previous_status ?? $this->getDefaultStatus($type)]);
         }
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'restore_archive',
+            "Restored {$type} item: {$itemName}",
+            [
+                'item_type' => $type,
+                'item_id' => $item->id,
+                'item_name' => $itemName
+            ]
+        );
+
 
         return back()->with('success', 'Item has been unarchived successfully.');
     }
@@ -76,7 +91,7 @@ class ArchiveController extends Controller
         $item = match ($type) {
             'pets' => Pet::findOrFail($id),
             'adoption' => AdoptionApplication::findOrFail($id),
-	    'surrender' => SurrenderApplication::findOrFail($id),
+            'surrender' => SurrenderApplication::findOrFail($id),
             'missing' => MissingPetReport::findOrFail($id),
             'abused' => AnimalAbuseReport::findOrFail($id),
             default => null,
@@ -86,74 +101,23 @@ class ArchiveController extends Controller
             return back()->with('error', 'Invalid archive type');
         }
 
-        // Handle deletion based on type
-        switch ($type) {
-            case 'pets':
-                // Delete pet image if exists
-                if ($item->image_path && Storage::disk('public')->exists($item->image_path)) {
-                    Storage::disk('public')->delete($item->image_path);
-                }
-                $item->delete();
-                break;
+        $itemName = $this->getItemName($type, $item);
 
-            case 'adoption':
-                // Delete valid ID file if exists
-                if ($item->valid_id && Storage::disk('public')->exists($item->valid_id)) {
-                    Storage::disk('public')->delete($item->valid_id);
-                }
-                $item->delete();
-                break;
+        // Soft delete the item
+        $item->delete();
 
-	    case 'surrender':
-		if ($item->valid_id_path) {
-      		  Storage::disk('public')->delete($item->valid_id_path);
-    		}
-    		if ($item->animal_photo_path) {
-      		  Storage::disk('public')->delete($item->animal_photo_path);
-    		}
+        // Record audit trail
+        $this->recordAuditTrail(
+            'delete_archive',
+            "Permanently deleted {$type} item: {$itemName}",
+            [
+                'item_type' => $type,
+                'item_id' => $item->id,
+                'item_name' => $itemName
+            ]
+        );
 
-    		$item->delete();
-
-
-            case 'missing':
-                // Delete files associated with missing pet report
-                if ($item->valid_id_path && Storage::disk('public')->exists($item->valid_id_path)) {
-                    Storage::disk('public')->delete($item->valid_id_path);
-                }
-                if ($item->pet_photos) {
-                    foreach (json_decode($item->pet_photos) as $photo) {
-                        if (Storage::disk('public')->exists($photo)) {
-                            Storage::disk('public')->delete($photo);
-                        }
-                    }
-                }
-                if ($item->location_photos) {
-                    foreach (json_decode($item->location_photos) as $photo) {
-                        if (Storage::disk('public')->exists($photo)) {
-                            Storage::disk('public')->delete($photo);
-                        }
-                    }
-                }
-                $item->delete();
-                break;
-
-            case 'abused':
-                // Delete files associated with abuse report
-                if ($item->valid_id_path && Storage::disk('public')->exists($item->valid_id_path)) {
-                    Storage::disk('public')->delete($item->valid_id_path);
-                }
-                if ($item->incident_photos) {
-                    foreach (json_decode($item->incident_photos) as $photo) {
-                        if (Storage::disk('public')->exists($photo)) {
-                            Storage::disk('public')->delete($photo);
-                        }
-                    }
-                }
-                $item->delete();
-                break;
-        }
-
-        return back()->with('success', 'Item has been permanently deleted.');
+        return back()->with('success', 'Item has been deleted.');
     }
 
     protected function getDefaultStatus($type)
@@ -162,6 +126,18 @@ class ArchiveController extends Controller
             'adoption', 'surrender' => 'rejected',
             'missing', 'abused' => 'acknowledged',
             default => null,
+        };
+    }
+
+    protected function getItemName($type, $item)
+    {
+        return match ($type) {
+            'pets' => "Pet #{$item->pet_number} ({$item->pet_name})",
+            'adoption' => "Adoption #{$item->transaction_number}",
+            'surrender' => "Surrender #{$item->transaction_number}",
+            'missing' => "Missing Pet #{$item->report_number}",
+            'abused' => "Abuse Report #{$item->report_number}",
+            default => "Item #{$item->id}",
         };
     }
 }

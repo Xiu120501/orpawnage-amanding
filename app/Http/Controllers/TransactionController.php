@@ -157,23 +157,15 @@ class TransactionController extends Controller
 
         $query = AnimalAbuseReport::where('user_id', $userId);
 
-        // Separate queries for each status
-        switch ($status) {
-            case 'pending':
-                $query->where('status', 'pending');
-                break;
-
-            case 'action taken':
-                $query->where('status', 'action taken');
-                break;
-
-            case 'rejected':
-                $query->where('status', 'rejected');
-                break;
-
-            default:
-                // No additional filtering for 'all' or empty status
-                break;
+        // Status filter
+        if ($status && in_array($status, ['pending', 'action taken', 'rejected'])) {
+            $query->where('status', $status);
+        } else if (!$status || $status === 'pending') {
+            // Default to pending if no status or explicitly pending
+            $query->where('status', 'pending');
+            $status = 'pending';
+        } else if ($status === 'all') {
+            // Show all reports (no additional filter)
         }
 
         if ($search) {
@@ -184,7 +176,7 @@ class TransactionController extends Controller
             });
         }
 
-        // Always sort by newest first (default)
+        // Sorting
         $direction = $request->get('direction', 'desc');
         $query->orderBy('created_at', $direction === 'asc' ? 'asc' : 'desc');
 

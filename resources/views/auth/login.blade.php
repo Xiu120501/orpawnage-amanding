@@ -160,9 +160,11 @@
             </form>
 
             <!-- Sign Up Link -->
-            <div class="text-sm text-gray-500">
-              Don't have an account? <a href="/register" class="font-medium text-blue-600 hover:text-blue-500">Sign
-                up</a>
+            <div class="text-sm text-gray-500 flex justify-between items-center">
+              <p>Haven't joined? <a href="/register" class="font-medium text-blue-600 hover:text-blue-500">Sign
+                up</a></p>
+
+              <p><a href="/" class="font-medium text-orange-600 hover:text-orange-500">Back to site</a></p>
             </div>
           </div>
         </div>

@@ -31,97 +31,90 @@
         <i class="ph-fill ph-paw-print absolute text-yellow-400 opacity-25 text-6xl bottom-6 right-4"></i>
       </div>
     </div>
+
     <div class="relative z-10 max-w-screen-xl mx-auto px-4 md:px-8">
       <!-- Hero / Purpose Banner -->
-      <div class="mt-2 mb-8">
-        <div class="rounded-2xl overflow-hidden">
-          <div class="relative p-6 sm:p-8 border border-amber-200/60">
-            <!-- Animated gradient background layer -->
-            <div
-              class="absolute inset-0 bg-gradient-to-r from-amber-100 via-rose-100 to-orange-100 animate-[gradientShift_14s_ease-in-out_infinite]">
-            </div>
-            <!-- Subtle dotted pattern overlay -->
-            <div class="absolute inset-0 opacity-[.28]"
-              style="background-image: radial-gradient(rgba(251, 191, 36, 0.25) 1px, transparent 1px); background-size: 22px 22px;">
-            </div>
-            <!-- Floating paw accents -->
-            <div
-              class="pointer-events-none absolute -top-6 -left-6 text-yellow-400 opacity-50 animate-[floatSlow_10s_ease-in-out_infinite]">
-              <i class="ph-fill ph-paw-print text-7xl"></i>
-            </div>
-            <div
-              class="pointer-events-none absolute -bottom-8 right-10 text-orange-400 opacity-40 animate-[floatSlow_12s_ease-in-out_infinite_reverse]">
-              <i class="ph-fill ph-paw-print text-8xl"></i>
-            </div>
-            <div
-              class="pointer-events-none absolute top-6 right-1/3 text-rose-400 opacity-30 animate-[floatSlow_11s_ease-in-out_infinite]">
-              <i class="ph-fill ph-paw-print text-6xl"></i>
-            </div>
-            <div class="relative">
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight flex items-center">
-                    <i class="ph-fill ph-heart text-amber-500 mr-3"></i>
-                    Featured Pets
-                  </h2>
-                  <p class="mt-2 text-gray-700 max-w-2xl">
-                    These pets have a lower likelihood of being adopted quickly. Your attention can make all the
-                    difference—please consider meeting them first.
-                  </p>
-                  <ul class="mt-3 text-sm text-gray-600 flex flex-wrap gap-x-4 gap-y-1">
-                    <li class="inline-flex items-center"><i class="ph-fill ph-clock mr-1 text-amber-500"></i>Aging in
-                      care</li>
-                    <li class="inline-flex items-center"><i
-                        class="ph-fill ph-heart-break mr-1 text-rose-500"></i>Under‑noticed personalities</li>
-                    <li class="inline-flex items-center"><i
-                        class="ph-fill ph-stethoscope mr-1 text-orange-500"></i>Mild/special needs</li>
-                  </ul>
-                </div>
-                <div class="flex sm:flex-col gap-2">
-                  <a href="#pets"
-                    class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-amber-500 text-white font-semibold hover:bg-amber-600 transition">
-                    <i class="ph-fill ph-paw-print mr-2"></i>See Featured Pets
-                  </a>
-                  <a href="/services/adopt-a-pet"
-                    class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white text-gray-800 font-semibold border hover:bg-gray-50 transition">
-                    Explore All Pets
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
+      <div class="text-center py-8">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-sm font-medium">
+          <i class="ph-fill ph-paw-print"></i>
+          City Veterinary Office
+        </span>
+        <h1 class="mt-4 text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl">Featured Pets</h1>
+        <p class="max-w-2xl mx-auto mt-3 text-lg text-gray-600">
+          These pets have a lower likelihood of being adopted quickly. Your attention can make all the difference—please consider meeting them first.
+        </p>
+        <ul class="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-600">
+          <li class="inline-flex items-center"><i class="ph-fill ph-clock mr-1.5 text-amber-500"></i>Aging in care</li>
+          <li class="inline-flex items-center"><i class="ph-fill ph-heart-break mr-1.5 text-rose-500"></i>Under-noticed personalities</li>
+          <li class="inline-flex items-center"><i class="ph-fill ph-stethoscope mr-1.5 text-orange-500"></i>Mild/special needs</li>
+        </ul>
+        <div class="mt-6 flex flex-col sm:flex-row justify-center gap-3">
+          <a href="#pets"
+            class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-orange-500 text-white font-semibold hover:bg-orange-600 transition shadow-sm">
+            <i class="ph-fill ph-paw-print mr-2"></i>See Featured Pets
+          </a>
+          <a href="/services/adopt-a-pet"
+            class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-white text-gray-800 font-semibold border border-gray-200 hover:bg-gray-50 transition shadow-sm">
+            Explore All Pets
+          </a>
         </div>
       </div>
 
-
       @if ($featuredPets->count() > 0)
-      <div class="container mx-auto px-4">
+      <div class="container mx-auto px-4 pb-8">
 
-        <div class="mb-5 p-4 bg-white border border-amber-200 rounded-xl shadow-sm" id="pets">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="h-10 w-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                <i class="ph-fill ph-megaphone"></i>
-              </div>
-              <p class="text-sm text-gray-700">
-                We highlight pets who need an extra boost—often older, shy-at-first, or simply overlooked. Share a
-                little extra love by checking them out first.
-              </p>
+        <!-- Info Banner -->
+        <div class="mb-8 p-4 bg-white border border-orange-200 rounded-xl shadow-sm" id="pets">
+          <div class="flex items-start gap-3">
+            <div class="flex-shrink-0 h-10 w-10 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
+              <i class="ph-fill ph-megaphone"></i>
             </div>
+            <p class="text-sm text-gray-700 flex-1">
+              We highlight pets who need an extra boost—often older, shy-at-first, or simply overlooked. Share a little extra love by checking them out first.
+            </p>
           </div>
         </div>
 
+        <!-- Results Meta -->
+        <div class="mb-6 text-center">
+          <div class="text-sm text-gray-600">
+            <span>{{ $featuredPets->total() }} featured pet{{ $featuredPets->total() === 1 ? '' : 's' }} · Showing page {{ $featuredPets->currentPage() }} of {{ $featuredPets->lastPage() }}</span>
+          </div>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="mb-6">
+          {{ $featuredPets->links('vendor.pagination.simple-pagination') }}
+        </div>
+
         <!-- Pet Cards Grid -->
-        <div
-          class="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-10 justify-center">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           @foreach ($featuredPets as $featured)
+
           <!-- ENHANCED CARD DESIGN WITH CLICK-TO-SLIDE -->
           <div
             class="relative bg-white w-full mx-auto rounded-xl shadow-sm overflow-hidden group hover:shadow-md transition-all duration-200 border border-gray-200"
             wire:poll.10s>
 
-            <!-- Image with click handler (NO LONGER AN <a> TAG) -->
-            <div class="block relative cursor-pointer" onclick="toggleSlideUp(this.closest('.group'))">
+            <!-- Mobile: Link to adoption form -->
+            <a href="/services/{{ $featured->pet->slug }}/adoption-form" class="block relative md:hidden">
+              <img src="{{ asset('storage/' . ($featured->pet->image_path ?? 'pet-images/catdog.svg')) }}"
+                alt="Pet Image"
+                class="h-40 sm:h-48 w-full object-cover" />
+              <div class="absolute top-1 left-1 sm:top-2 sm:left-2">
+                <span class="bg-rose-600 text-white text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded">Pick me!</span>
+              </div>
+              <div class="absolute top-1 right-1 sm:top-2 sm:right-2">
+                <span class="bg-black/60 text-white text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 sm:py-1 rounded flex items-center">
+                  <i class="ph-fill ph-clock mr-0.5 sm:mr-1 text-[9px] sm:text-[10px]"></i>
+                  <span class="hidden sm:inline">{{ \Carbon\Carbon::parse($featured->pet->created_at)->diffForHumans() }}</span>
+                  <span class="sm:hidden">{{ \Carbon\Carbon::parse($featured->pet->created_at)->diffForHumans(null, true, true) }}</span>
+                </span>
+              </div>
+            </a>
+
+            <!-- Desktop: Image with click handler (NO LONGER AN <a> TAG) -->
+            <div class="hidden md:block relative cursor-pointer" onclick="toggleSlideUp(this.closest('.group'))">
               <img src="{{ asset('storage/' . ($featured->pet->image_path ?? 'pet-images/catdog.svg')) }}"
                 alt="Pet Image"
                 class="h-64 w-full object-cover group-hover:brightness-95 transition-all duration-300" />
@@ -136,9 +129,9 @@
               </div>
             </div>
 
-            <!-- Slide-Up Panel with Blur (CLICK-TO-SLIDE VERSION) -->
+            <!-- Slide-Up Panel with Blur (CLICK-TO-SLIDE VERSION - Desktop only) -->
             <div
-              class="slide-up-panel absolute bottom-0 left-0 w-full bg-white/70 backdrop-blur-md text-gray-900 p-4 translate-y-full transition-all duration-300 ease-in-out">
+              class="slide-up-panel hidden md:block absolute bottom-0 left-0 w-full bg-white/70 backdrop-blur-md text-gray-900 p-4 translate-y-full transition-all duration-300 ease-in-out">
 
               <!-- Close button -->
               <button onclick="event.stopPropagation(); closeSlideUp(this)"
@@ -194,24 +187,20 @@
           </div>
           @endforeach
         </div>
-
-        <!-- Pagination Controls -->
-        <div class="mt-6">
-          {{ $featuredPets->links() }}
-        </div>
       </div>
 
       @else
-      <!-- No Pets Found Message -->
-      <div class="text-center text-black mt-10">
-        <div class="max-w-md mx-auto bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-          <i class="ph-fill ph-paw-print text-3xl text-gray-500"></i>
-          <p class="mt-3 text-lg font-semibold">No featured pets right now</p>
-          <p class="text-sm text-gray-600">Great news—everyone is getting attention. Please explore all adoptable pets
-            instead.</p>
+      <!-- Empty State -->
+      <div class="text-center py-16" id="pets">
+        <div class="max-w-md mx-auto bg-white border border-gray-200 rounded-xl p-8 shadow-sm">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-orange-100 text-orange-600 mb-4">
+            <i class="ph-fill ph-paw-print text-3xl"></i>
+          </div>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">No featured pets right now</h3>
+          <p class="text-sm text-gray-600 mb-6">Great news—everyone is getting attention. Please explore all adoptable pets instead.</p>
           <a href="/services/adopt-a-pet"
-            class="mt-4 inline-flex items-center px-4 py-2 rounded-lg bg-amber-500 text-white font-semibold hover:bg-amber-600 transition">
-            Explore All Pets
+            class="inline-flex items-center px-6 py-3 rounded-full bg-orange-500 text-white font-semibold hover:bg-orange-600 transition shadow-sm">
+            <i class="ph-fill ph-paw-print mr-2"></i>Explore All Pets
           </a>
         </div>
       </div>

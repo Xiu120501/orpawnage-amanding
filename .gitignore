@@ -1,59 +1,99 @@
-<<<<<<< HEAD
-/vendor/
-node_modules/
-npm-debug.log
-yarn-error.log
-
-# Laravel 4 specific
-bootstrap/compiled.php
-app/storage/
-
-# Laravel 5 & Lumen specific
-public/hot
-
-# Laravel 5 & Lumen specific with changed public path
-public_html/storage
-public_html/hot
-
-storage/*.key
-.env
-Homestead.yaml
-Homestead.json
-/.vagrant
-.phpunit.result.cache
-
-/public/build
-/storage/pail
-.env.backup
-.env.production
-.phpactor.json
-auth.json
-=======
-/.phpunit.cache
+# Laravel default ignores
 /node_modules
-/public/build
 /public/hot
-
+/public/storage
+/public/build
 /storage/*.key
-/storage/pail
 /vendor
 .env
 .env.backup
-.env.production
-.phpactor.json
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
-/auth.json
+
+# Editor and IDE files
 /.fleet
 /.idea
 /.nova
 /.vscode
 /.zed
->>>>>>> a71a53f (First commit)
-/scripts/ml/config.py
+.phpactor.json
+.phpunit.cache
 
-# Ignore the public storage symlink
-/storage/app/public/
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Laravel 4 specific (legacy)
+bootstrap/compiled.php
+app/storage/
+
+# Laravel with changed public path
+public_html/storage
+public_html/hot
+
+# Package manager files
+/auth.json
+/composer.lock
+/package-lock.json
+/yarn.lock
+
+# ==========================================
+# HEROKU & ML SPECIFIC IGNORES
+# ==========================================
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Python virtual environment
+env/
+venv/
+.venv/
+
+# Python package installation
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Python logs and coverage
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+
+# ML generated charts - IGNORE CHARTS BUT KEEP CONFIG
+/scripts/ml/charts/*.png
+/scripts/ml/charts/*.jpg
+/scripts/ml/charts/*.jpeg
+
+# Docker and Heroku (optional - you might want to keep these)
+!.docker/
+# Dockerfile
+# heroku.yml
+# Procfile
+
+# ==========================================
+# IMPORTANT: FILES WE NEED TO KEEP IN GIT
+# ==========================================
+!/scripts/ml/prediction_script.py
+!/scripts/ml/requirements.txt
+!.env.production

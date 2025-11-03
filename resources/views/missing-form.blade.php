@@ -195,9 +195,9 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">
                   Contact Number <span class="text-red-500">*</span>
                 </label>
-                <input type="text" name="contact_no" value="{{ auth()->user()->contact_number }}" required
+                <input type="text" name="contact_no" value="{{ old('contact_number', auth()->user()->contact_number ?? '') }}" required
                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  placeholder="09123456789" />
+                  placeholder="09123456789" pattern="^09\d{9}$" maxlength="11" />
                 <x-form-error name="contact_no" />
               </div>
             </div>

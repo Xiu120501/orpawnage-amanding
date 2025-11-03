@@ -165,20 +165,18 @@
       // Header spacer
       const header = document.getElementById('main-header');
       const mainContent = document.getElementById('mainContent');
-      const adminIndicator = document.getElementById('adminIndicator');
 
       const EXTRA_TOP_SPACING_PX = 8;
 
       function computeHeights() {
         const headerHeight = header ? header.offsetHeight : 0;
-        const adminHeight = adminIndicator ? adminIndicator.offsetHeight : 0;
-        return { headerHeight, adminHeight };
+        return { headerHeight };
       }
 
       function updateHeaderSpacer() {
         if (!mainContent) return;
-        const { headerHeight, adminHeight } = computeHeights();
-        const totalTop = (headerHeight || 0) + (adminHeight || 0);
+        const { headerHeight } = computeHeights();
+        const totalTop = (headerHeight || 0);
 
         mainContent.style.marginTop = '0px';
         mainContent.style.paddingTop = `${(totalTop + EXTRA_TOP_SPACING_PX) * .8}px`;
@@ -191,7 +189,6 @@
       if (window.ResizeObserver) {
         const ro = new ResizeObserver(updateHeaderSpacer);
         if (header) ro.observe(header);
-        if (adminIndicator) ro.observe(adminIndicator);
       }
 
       // Search/Filter functionality

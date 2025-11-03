@@ -5,6 +5,60 @@
       <p class="text-sm text-gray-600 mt-1">Track and manage your animal abuse and stray reports</p>
     </div>
 
+    <!-- Process Steps - Card Layout -->
+    <div class="mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Step 1 -->
+        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
+            <h4 class="font-semibold text-gray-800 text-sm">Submit Report</h4>
+          </div>
+          <p class="text-xs text-gray-700">Fill out the report form with all details about the incident and upload supporting photos.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
+            <h4 class="font-semibold text-gray-800 text-sm">Team Review</h4>
+          </div>
+          <p class="text-xs text-gray-700">Our team reviews your submission and may contact you for further details or investigation.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
+            <h4 class="font-semibold text-gray-800 text-sm">Emergency Cases</h4>
+          </div>
+          <p class="text-xs text-gray-700">For urgent emergencies requiring immediate attention, you may visit the City Veterinary Office directly.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
+            <h4 class="font-semibold text-gray-800 text-sm">Case Resolution</h4>
+          </div>
+          <p class="text-xs text-gray-700">Once resolved, your report will be marked as completed. You can check status in your transactions.</p>
+        </div>
+
+        <!-- Info Banner -->
+        <div class="md:col-span-2 lg:col-span-4">
+          <div class="bg-orange-500/10 border border-orange-400 rounded-lg p-4">
+            <div class="flex items-center gap-3">
+              <i class="ph-fill ph-info text-orange-700 text-xl flex-shrink-0"></i>
+              <div>
+                <h4 class="font-semibold text-orange-700 text-sm mb-1">Important Reminders</h4>
+                <p class="text-xs text-orange-700">While we review all reports, please understand that we may not be able to immediately investigate or resolve every case due to resource limitations. For life-threatening emergencies, contact local authorities or visit the City Veterinary Office directly.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Global Alerts -->
     @if (session('success'))
     <div id="global-alert-success"
@@ -54,29 +108,41 @@
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
       <div class="border-b border-gray-200">
         <nav class="flex overflow-x-auto scrollbar-hidden" aria-label="Tabs">
-          <a href="{{ request()->fullUrlWithQuery(['status' => '']) }}"
-            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ !request('status') ? 'border-red-500 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-            <i class="ph-fill ph-files mr-2"></i>
-            All Reports
-          </a>
           <a href="{{ request()->fullUrlWithQuery(['status' => 'pending']) }}"
             class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-              {{ request('status') === 'pending' ? 'border-yellow-500 text-yellow-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+              {{ (request('status') === 'pending' || !request('status')) ? 'border-yellow-500 text-yellow-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
             <i class="ph-fill ph-clock mr-2"></i>
             Pending
+            <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ (request('status') === 'pending' || !request('status')) ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600' }}">
+              {{ \App\Models\AnimalAbuseReport::where('user_id', Auth::id())->where('status', 'pending')->count() }}
+            </span>
           </a>
           <a href="{{ request()->fullUrlWithQuery(['status' => 'action taken']) }}"
             class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
               {{ request('status') === 'action taken' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
             <i class="ph-fill ph-check-circle mr-2"></i>
             Action Taken
+            <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'action taken' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
+              {{ \App\Models\AnimalAbuseReport::where('user_id', Auth::id())->where('status', 'action taken')->count() }}
+            </span>
           </a>
           <a href="{{ request()->fullUrlWithQuery(['status' => 'rejected']) }}"
             class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
               {{ request('status') === 'rejected' ? 'border-red-500 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
             <i class="ph-fill ph-x-circle mr-2"></i>
             Rejected
+            <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600' }}">
+              {{ \App\Models\AnimalAbuseReport::where('user_id', Auth::id())->where('status', 'rejected')->count() }}
+            </span>
+          </a>
+          <a href="{{ request()->fullUrlWithQuery(['status' => 'all']) }}"
+            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+              {{ (request('status') === 'all') ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+            <i class="ph-fill ph-files mr-2"></i>
+            All Reports
+            <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'all' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
+              {{ \App\Models\AnimalAbuseReport::where('user_id', Auth::id())->count() }}
+            </span>
           </a>
         </nav>
       </div>
@@ -98,7 +164,7 @@
           <select name="direction"
             class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 min-w-[150px]"
             onchange="this.form.submit()">
-            <option value="desc" {{ request('direction', 'desc' )==='desc' ? 'selected' : '' }}>Newest First</option>
+            <option value="desc" {{ request('direction', 'desc')==='desc' ? 'selected' : '' }}>Newest First</option>
             <option value="asc" {{ request('direction')==='asc' ? 'selected' : '' }}>Oldest First</option>
           </select>
 
@@ -114,6 +180,11 @@
       </div>
     </div>
 
+    <!-- Pagination -->
+    <div class="mt-6 mb-3">
+      {{ $abusedReports->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
+    </div>
+
     @if($abusedReports->isEmpty())
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
       <i class="ph-fill ph-file-search text-6xl text-gray-300 mb-4"></i>
@@ -121,204 +192,186 @@
     </div>
     @else
     <!-- Reports Grid -->
-    <div class="space-y-6">
+    <div class="space-y-4">
       @foreach($abusedReports as $report)
-      @php
-      $displayStatus = $report->previous_status ?? $report->status;
-      @endphp
-      <div
-        class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
-        <!-- Report Header -->
-        <div class="bg-gradient-to-r from-red-50 to-orange-50 border-b border-gray-200 p-4 sm:p-6">
-          <div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
-            <!-- Incident Image -->
-            <a href="{{ asset('storage/' . json_decode($report->incident_photos)[0]) }}" target="_blank"
-              class="flex-shrink-0 w-20 h-20 sm:w-32 sm:h-32 bg-gray-200 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow group mx-auto sm:mx-0">
-              @if($report->incident_photos)
-              <img src="{{ asset('storage/' . json_decode($report->incident_photos)[0]) }}" alt="Incident photo"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
-              @else
-              <div class="w-full h-full flex items-center justify-center bg-gray-100">
-                <i class="ph-fill ph-warning-circle text-2xl sm:text-4xl text-gray-400"></i>
-              </div>
-              @endif
-            </a>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow" id="report-{{ $report->id }}">
+        <div class="p-4">
+          <div class="flex flex-col lg:flex-row gap-4">
+            <!-- Incident Image + Details -->
+            <div class="flex gap-4 lg:flex-1">
+              <!-- Incident Image -->
+              <a href="{{ asset('storage/' . json_decode($report->incident_photos)[0]) }}" target="_blank"
+                class="flex-shrink-0 w-24 h-24 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
+                <img src="{{ asset('storage/' . json_decode($report->incident_photos)[0]) }}" alt="Incident photo"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+              </a>
 
-            <div class="flex-1 min-w-0 w-full">
-              <div class="flex flex-col gap-3 mb-4">
-                <div class="min-w-0">
-                  <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2 break-words">
+              <!-- Report Details -->
+              <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <h2 class="text-lg font-bold text-gray-900 truncate cursor-pointer hover:text-blue-600 transition-colors group relative" 
+                      onclick="copyToClipboard('{{ $report->report_number }}', this)"
+                      title="Click to copy">
                     {{ $report->report_number }}
+                    <i class="ph-fill ph-copy text-sm ml-1 opacity-0 group-hover:opacity-100 transition-opacity"></i>
                   </h2>
+                  <span class="px-2.5 py-1 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0
+                    {{ $report->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : '' }}
+                    {{ $report->status === 'action taken' ? 'bg-green-100 text-green-700' : '' }}
+                    {{ $report->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}">
+                    @switch($report->status)
+                      @case('pending') <i class="ph-fill ph-clock"></i> Pending @break
+                      @case('action taken') <i class="ph-fill ph-check-circle"></i> Action Taken @break
+                      @case('rejected') <i class="ph-fill ph-x-circle"></i> Rejected @break
+                    @endswitch
+                  </span>
+                </div>
 
-                  <div class="flex flex-wrap gap-2 mb-3">
-                    <span
-                      class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700 inline-flex items-center">
-                      <i class="ph-fill ph-paw-print mr-1 flex-shrink-0"></i>
-                      <span class="truncate max-w-[120px] sm:max-w-none">{{ ucwords(strtolower($report->species))
-                        }}</span>
-                    </span>
-                    <span
-                      class="px-2 sm:px-3 py-1 bg-white border border-gray-300 rounded-full text-xs sm:text-sm text-gray-700 whitespace-nowrap">
-                      <i class="ph-fill ph-calendar mr-1"></i>
-                      {{ $report->incident_date->format('M d, Y') }}
-                    </span>
-                    <span class="px-2 sm:px-3 py-1
-                {{ $displayStatus === 'pending' ? 'bg-yellow-100 text-yellow-700' : '' }}
-                {{ $displayStatus === 'action taken' ? 'bg-green-100 text-green-700' : '' }}
-                {{ $displayStatus === 'rejected' ? 'bg-red-100 text-red-700' : '' }}
-                rounded-full text-xs sm:text-sm font-medium whitespace-nowrap">
-                      @switch($displayStatus)
-                      @case('pending')
-                      <i class="ph-fill ph-clock mr-1"></i>Pending Review
-                      @break
-                      @case('action taken')
-                      <i class="ph-fill ph-check-circle mr-1"></i>Action Taken
-                      @break
-                      @case('rejected')
-                      <i class="ph-fill ph-x-circle mr-1"></i>Rejected
-                      @break
-                      @endswitch
-                    </span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+                  <div>
+                    <span class="text-gray-500">Species:</span>
+                    <span class="text-gray-900 font-medium ml-1">{{ ucwords(strtolower($report->species)) }}</span>
                   </div>
-
-                  <div
-                    class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
-                    <span class="flex items-center min-w-0">
-                      <i class="ph-fill ph-user mr-1 flex-shrink-0"></i>
-                      <span class="truncate">{{ ucwords(strtolower($report->full_name ?: 'Anonymous')) }}</span>
-                    </span>
-                    <span class="flex items-center whitespace-nowrap">
-                      <i class="ph-fill ph-phone mr-1 flex-shrink-0"></i>
-                      {{ $report->contact_no }}
-                    </span>
-                    <span class="flex items-center min-w-0">
-                      <i class="ph-fill ph-map-pin mr-1 flex-shrink-0"></i>
-                      <span class="truncate">{{ $report->incident_location }}</span>
-                    </span>
-                    <span class="flex items-center whitespace-nowrap">
-                      <i class="ph-fill ph-first-aid mr-1 flex-shrink-0"></i>
-                      {{ ucwords($report->animal_condition) }}
-                    </span>
+                  <div>
+                    <span class="text-gray-500">Reporter:</span>
+                    <span class="text-gray-900 ml-1">{{ ucwords(strtolower($report->full_name ?: 'Anonymous')) }}</span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Contact:</span>
+                    <span class="text-gray-900 ml-1">{{ $report->contact_no }}</span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Incident Date:</span>
+                    <span class="text-gray-900 ml-1">{{ $report->incident_date->format('M d, Y') }}</span>
+                  </div>
+                  <div class="col-span-1 sm:col-span-2">
+                    <span class="text-gray-500">Location:</span>
+                    <span class="text-gray-900 ml-1">{{ $report->incident_location }}</span>
+                  </div>
+                  <div class="col-span-1 sm:col-span-2">
+                    <span class="text-gray-500">Condition:</span>
+                    <span class="text-gray-900 ml-1">{{ ucwords($report->animal_condition) }}</span>
+                  </div>
+                  <div class="col-span-1 sm:col-span-2">
+                    <span class="text-gray-500">Reported:</span>
+                    <span class="text-gray-900 ml-1">{{ $report->created_at->format('M d, Y') }} <span class="text-gray-500 text-xs">({{ $report->created_at->diffForHumans() }})</span></span>
                   </div>
                 </div>
-              </div>
 
-              <!-- Toggle Button -->
-              <button onclick="toggleReportDetails('{{ $report->id }}')"
-                class="w-full bg-white hover:bg-gray-50 border border-gray-300 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-left transition-colors flex items-center justify-between group">
-                <span
-                  class="font-medium text-sm sm:text-base text-gray-700 group-hover:text-gray-900 flex items-center gap-2 min-w-0 flex-1">
-                  <i id="report-icon-{{ $report->id }}"
-                    class="ph-fill ph-caret-right text-gray-400 group-hover:text-blue-600 transition-transform duration-200 flex-shrink-0"></i>
-                  <span class="truncate">View Full Report Details</span>
-                </span>
-                <span class="text-xs sm:text-sm text-gray-500 ml-2 flex-shrink-0 whitespace-nowrap">
-                  {{ $report->created_at->diffForHumans() }}
-                </span>
+                @if($report->status === 'rejected' && $report->reject_reason)
+                <div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs">
+                  <div>
+                    <span class="text-red-800 font-medium">Reason:</span>
+                    <p class="text-red-700 mt-1">{{ $report->reject_reason }}</p>
+                  </div>
+                </div>
+                @endif
+              </div>
+            </div>
+
+            <!-- Additional Details -->
+            <div class="w-full lg:w-auto lg:flex-1 space-y-2 pt-4 border-t lg:border-t-0 lg:border-l lg:pl-4 border-gray-200">
+              <button onclick="toggleReportDetails('{{ $report->id }}')" 
+                class="w-full text-left lg:cursor-default">
+                <h3 class="text-sm font-semibold text-gray-700 mb-2 flex items-center justify-between lg:justify-start">
+                  <span><i class="ph-fill ph-info mr-1"></i>Report Details</span>
+                  <i id="details-icon-{{ $report->id }}" class="ph-fill ph-caret-right text-sm lg:hidden"></i>
+                </h3>
               </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Report Details (Hidden by default) -->
-        <div id="report-details-{{ $report->id }}" class="hidden divide-y divide-gray-200">
-          <div class="p-4 sm:p-6 bg-gray-50">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
-              <div>
-                <label class="text-xs sm:text-sm font-medium text-gray-600">Additional Notes</label>
-                <p class="mt-2 text-sm text-gray-900 whitespace-pre-line break-words">{{ $report->additional_notes }}
-                </p>
-              </div>
-              <div>
-                <label class="text-xs sm:text-sm font-medium text-gray-600">Valid ID</label>
-                <div class="mt-2">
-                  <a href="{{ asset('storage/' . $report->valid_id_path) }}" target="_blank"
-                    class="inline-flex items-center px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm text-blue-600 hover:bg-blue-50 transition">
-                    <i class="ph-fill ph-image mr-2 flex-shrink-0"></i>
-                    View Valid ID
-                  </a>
+              
+              <div id="report-details-{{ $report->id }}" class="hidden lg:block">
+                <div class="space-y-2 text-sm">
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-24 flex-shrink-0">Notes:</span>
+                    <span class="text-gray-900 whitespace-pre-line">{{ $report->additional_notes }}</span>
+                  </div>
+                  
+                  @if($report->incident_photos)
+                  <div class="flex items-start">
+                    <span class="text-gray-500 w-24 flex-shrink-0">Incident Photos:</span>
+                    <div class="flex flex-wrap gap-2">
+                      @foreach(json_decode($report->incident_photos) as $index => $photo)
+                      <a href="{{ asset('storage/' . $photo) }}" target="_blank"
+                        class="w-16 h-16 rounded-lg overflow-hidden border border-gray-300 hover:border-blue-500 transition shadow-sm">
+                        <img src="{{ asset('storage/' . $photo) }}" alt="Incident photo {{ $index + 1 }}"
+                          class="w-full h-full object-cover hover:scale-105 transition-transform duration-200">
+                      </a>
+                      @endforeach
+                    </div>
+                  </div>
+                  @endif
                 </div>
               </div>
             </div>
-
-            @if($report->incident_photos)
-            <div class="mb-4 sm:mb-6">
-              <label class="text-xs sm:text-sm font-medium text-gray-600 block mb-2">Incident Photos</label>
-              <div class="flex flex-wrap gap-2">
-                @foreach(json_decode($report->incident_photos) as $index => $photo)
-                <a href="{{ asset('storage/' . $photo) }}" target="_blank"
-                  class="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden border border-gray-300 hover:border-blue-500 transition">
-                  <img src="{{ asset('storage/' . $photo) }}" alt="Incident photo {{ $index + 1 }}"
-                    class="w-full h-full object-cover">
-                </a>
-                @endforeach
-              </div>
-            </div>
-            @endif
-
-            @if($displayStatus === 'rejected' && $report->reject_reason)
-            <div class="p-3 sm:p-4 bg-red-50 border border-red-200 rounded-lg">
-              <div class="flex items-start gap-2">
-                <i class="ph-fill ph-warning text-red-600 mt-0.5 flex-shrink-0"></i>
-                <div class="min-w-0">
-                  <label class="text-xs sm:text-sm font-medium text-red-800 block mb-1">Rejection Reason</label>
-                  <p class="text-xs sm:text-sm text-red-700 break-words">{{ $report->reject_reason }}</p>
-                </div>
-              </div>
-            </div>
-            @endif
           </div>
 
           <!-- Action Buttons -->
-          <div class="bg-gray-50 px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap justify-end gap-2 sm:gap-3">
-            <button type="button" onclick="showDeleteModal('{{ $report->id }}', '{{ $report->report_number }}')"
-              class="flex-1 sm:flex-none px-3 sm:px-4 py-2 border border-red-300 text-red-600 text-xs sm:text-sm rounded-lg hover:bg-red-50 transition whitespace-nowrap flex items-center justify-center gap-1">
-              <i class="ph-fill ph-trash flex-shrink-0"></i>
-              Delete
-            </button>
+          <div class="mt-3 pt-3 border-t border-gray-200 flex flex-wrap gap-2">
+            <a href="{{ asset('storage/' . $report->valid_id_path) }}" target="_blank"
+              class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-center">
+              <i class="ph-fill ph-image mr-1"></i>View ID
+            </a>
           </div>
+
+          @if($report->status === 'action taken')
+          <div class="mt-3 pt-3 border-t border-gray-200">
+            <div class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded text-xs font-medium">
+              <i class="ph-fill ph-check-circle mr-1"></i>Action taken on {{ $report->updated_at->format('M d, Y \a\t h:i A') }}
+            </div>
+          </div>
+          @endif
+
+          @if($report->status === 'rejected')
+          <div class="mt-3 pt-3 border-t border-gray-200">
+            <div class="inline-flex items-center px-3 py-1.5 bg-red-100 text-red-700 rounded text-xs font-medium">
+              <i class="ph-fill ph-x-circle mr-1"></i>Rejected on {{ $report->updated_at->format('M d, Y \a\t h:i A') }}
+            </div>
+          </div>
+          @endif
         </div>
       </div>
       @endforeach
     </div>
-
-    <!-- Pagination -->
-    <div class="mt-6">
-      {{ $abusedReports->appends(request()->except('page'))->links() }}
-    </div>
     @endif
   </div>
 
-  <!-- Delete Confirmation Modal -->
-  <div id="deleteModal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
-    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
-      <button id="closeDeleteModal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
-        <i class="ph-fill ph-x text-xl"></i>
-      </button>
-      <h2 class="text-lg font-semibold text-gray-800 mb-4">Delete Report</h2>
-      <p id="deleteMessage" class="text-gray-700 mb-6">Are you sure you want to delete report <span
-          id="reportNumberToDelete" class="font-semibold"></span>? This action will remove your report from our records.
-      </p>
-      <div class="flex justify-end gap-3">
-        <button id="cancelDelete" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
-        <form id="deleteForm" method="POST" action="" class="inline-block">
-          @csrf
-          @method('DELETE')
-          <input type="hidden" name="report_id" id="deleteReportId">
-          <button type="submit" class="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600">
-            Delete
-          </button>
-        </form>
-      </div>
-    </div>
+  <!-- Toast Notification -->
+  <div id="copyToast" class="fixed bottom-4 left-4 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+    <i class="ph-fill ph-check-circle text-green-400"></i>
+    <span class="whitespace-nowrap">Report number copied!</span>
   </div>
 
   <script>
-    function toggleReportDetails(id) {
-      const details = document.getElementById('report-details-' + id);
-      const icon = document.getElementById('report-icon-' + id);
+    function copyToClipboard(text, element) {
+      navigator.clipboard.writeText(text).then(function() {
+        const toast = document.getElementById('copyToast');
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        
+        const originalText = element.innerHTML;
+        element.innerHTML = text + ' <i class="ph-fill ph-check text-sm ml-1 text-green-600"></i>';
+        element.classList.add('text-green-600');
+        
+        setTimeout(function() {
+          toast.classList.remove('translate-y-0', 'opacity-100');
+          toast.classList.add('translate-y-20', 'opacity-0');
+        }, 3000);
+        
+        setTimeout(function() {
+          element.innerHTML = originalText;
+          element.classList.remove('text-green-600');
+        }, 2000);
+      }).catch(function(err) {
+        alert('Failed to copy: ' + err);
+      });
+    }
 
+    function toggleReportDetails(id) {
+      if (window.innerWidth >= 1024) return;
+      
+      const details = document.getElementById('report-details-' + id);
+      const icon = document.getElementById('details-icon-' + id);
+      
       if (details.classList.contains('hidden')) {
         details.classList.remove('hidden');
         icon.classList.remove('ph-caret-right');
@@ -329,34 +382,5 @@
         icon.classList.add('ph-caret-right');
       }
     }
-
-    function showDeleteModal(reportId, reportNumber) {
-      document.getElementById('deleteReportId').value = reportId;
-      document.getElementById('reportNumberToDelete').textContent = reportNumber;
-      document.getElementById('deleteForm').action = `/transactions/abused-status/${reportId}`;
-      document.getElementById('deleteModal').classList.remove('hidden');
-    }
-
-    document.getElementById('closeDeleteModal').addEventListener('click', () => {
-      document.getElementById('deleteModal').classList.add('hidden');
-    });
-
-    document.getElementById('cancelDelete').addEventListener('click', () => {
-      document.getElementById('deleteModal').classList.add('hidden');
-    });
-
-    // Close modals with Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        document.getElementById('deleteModal').classList.add('hidden');
-      }
-    });
-
-    // Close when clicking outside
-    document.getElementById('deleteModal').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) {
-        e.currentTarget.classList.add('hidden');
-      }
-    });
   </script>
 </x-transactions-layout>

@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\BugReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -16,9 +14,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use App\Models\User;
+use App\Traits\Auditable;
 
 class SettingsController extends Controller
 {
+    use Auditable;
+
     // FOR USER SETTINGS
     public function show()
     {
@@ -29,12 +31,34 @@ class SettingsController extends Controller
     {
         $request->validate([
             'settings_email_current_password' => ['required', 'current_password'],
-            'settings_email' => ['required', 'email', 'unique:users,email,' . Auth::id()]
+            'settings_email' => ['required', 'email']
         ]);
+
+        $newEmail = strtolower($request->settings_email);
+        $currentUserId = Auth::id();
+
+        // Block emails with plus addressing (+) completely
+        if (strpos($newEmail, '+') !== false) {
+            return back()->withErrors([
+                'settings_email' => 'Email addresses with plus signs (+) are not allowed.',
+            ])->withFragment('settingsModal?tab=account-tab');
+        }
+
+        // Check if email already exists among active users (excluding current user)
+        // Soft-deleted users are not checked - emails can be reused after deletion
+        $existingUser = User::where('id', '!=', $currentUserId)
+            ->where('email', $newEmail)
+            ->exists();
+
+        if ($existingUser) {
+            return back()->withErrors([
+                'settings_email' => 'An account with this email address already exists.',
+            ])->withFragment('settingsModal?tab=account-tab');
+        }
 
         $user = $request->user();
         $oldEmail = $user->email;
-        $user->email = $request->settings_email;
+        $user->email = $newEmail;
         $user->email_verified_at = null;
         $user->save();
 
@@ -105,8 +129,9 @@ class SettingsController extends Controller
         $user = $request->user();
         $userEmail = $user->email;
         $userId = $user->id;
+        $originalUsername = $user->username;
 
-        Log::info("Starting account deletion for user ID: {$userId} and email: {$userEmail}");
+        Log::info("Starting account deletion for user ID: {$userId}, email: {$userEmail}, username: {$originalUsername}");
 
         try {
             /**
@@ -150,166 +175,68 @@ class SettingsController extends Controller
                 ]);
             }
 
+            Log::info("Archived {$pickedUpApps->count()} picked-up adoption applications");
+
             /**
              * ==============================
-             * DELETE ADOPTION APPLICATIONS (WITH VALID ID FILES)
+             * SOFT DELETE ADOPTION APPLICATIONS
              * ==============================
+             * Note: Files are kept on disk for audit purposes
+             * They are only soft-deleted in the database
              */
-            Log::info("Deleting adoption applications and their valid IDs...");
-            $adoptionApps = \App\Models\AdoptionApplication::where('user_id', $userId)->get();
-
-            foreach ($adoptionApps as $adoption) {
-                if (!empty($adoption->valid_id)) {
-                    if (Storage::disk('public')->exists($adoption->valid_id)) {
-                        Storage::disk('public')->delete($adoption->valid_id);
-                        Log::info("Deleted adoption valid ID file: {$adoption->valid_id}");
-                    } else {
-                        Log::warning("Adoption valid ID file not found: {$adoption->valid_id}");
-                    }
-                }
-            }
-
+            Log::info("Soft deleting adoption applications...");
             \App\Models\AdoptionApplication::where('user_id', $userId)->delete();
-            Log::info("Deleted {$adoptionApps->count()} adoption applications and associated valid ID files");
+            Log::info("Soft deleted {$adoptionCount} adoption applications");
 
             /**
              * ==============================
-             * DELETE SURRENDER APPLICATIONS
+             * SOFT DELETE SURRENDER APPLICATIONS
              * ==============================
              */
-            Log::info("Deleting surrender applications...");
-            $surrenderApps = \App\Models\SurrenderApplication::where('user_id', $userId)->get();
-
-            foreach ($surrenderApps as $surrender) {
-                // Delete valid ID
-                if (!empty($surrender->valid_id_path) && Storage::disk('public')->exists($surrender->valid_id_path)) {
-                    Storage::disk('public')->delete($surrender->valid_id_path);
-                    Log::info("Deleted surrender valid ID file: {$surrender->valid_id_path}");
-                }
-
-                // Delete animal photos
-                if (!empty($surrender->animal_photos)) {
-                    $photos = json_decode($surrender->animal_photos, true);
-                    if (is_array($photos)) {
-                        foreach ($photos as $photo) {
-                            if (Storage::disk('public')->exists($photo)) {
-                                Storage::disk('public')->delete($photo);
-                                Log::info("Deleted surrender animal photo: {$photo}");
-                            }
-                        }
-                    }
-                }
-            }
-
+            Log::info("Soft deleting surrender applications...");
             \App\Models\SurrenderApplication::where('user_id', $userId)->delete();
-            Log::info("Deleted {$surrenderApps->count()} surrender applications");
+            Log::info("Soft deleted {$surrenderCount} surrender applications");
 
             /**
              * ==============================
-             * DELETE ANIMAL ABUSE REPORTS
+             * SOFT DELETE ANIMAL ABUSE REPORTS
              * ==============================
              */
-            Log::info("Deleting animal abuse reports...");
-            $abuseReports = \App\Models\AnimalAbuseReport::where('user_id', $userId)->get();
-
-            foreach ($abuseReports as $report) {
-                if (!empty($report->valid_id_path) && Storage::disk('public')->exists($report->valid_id_path)) {
-                    Storage::disk('public')->delete($report->valid_id_path);
-                    Log::info("Deleted abuse report valid ID file: {$report->valid_id_path}");
-                }
-
-                if (!empty($report->incident_photos)) {
-                    $photos = json_decode($report->incident_photos, true);
-                    if (is_array($photos)) {
-                        foreach ($photos as $photo) {
-                            if (Storage::disk('public')->exists($photo)) {
-                                Storage::disk('public')->delete($photo);
-                                Log::info("Deleted abuse incident photo: {$photo}");
-                            }
-                        }
-                    }
-                }
-            }
-
+            Log::info("Soft deleting animal abuse reports...");
             \App\Models\AnimalAbuseReport::where('user_id', $userId)->delete();
-            Log::info("Deleted {$abuseReports->count()} animal abuse reports");
+            Log::info("Soft deleted {$abuseCount} animal abuse reports");
 
             /**
              * ==============================
-             * DELETE MISSING PET REPORTS
+             * SOFT DELETE MISSING PET REPORTS
              * ==============================
              */
-            Log::info("Deleting missing pet reports...");
-            $missingReports = \App\Models\MissingPetReport::where('user_id', $userId)->get();
-
-            foreach ($missingReports as $report) {
-                if (!empty($report->valid_id_path) && Storage::disk('public')->exists($report->valid_id_path)) {
-                    Storage::disk('public')->delete($report->valid_id_path);
-                    Log::info("Deleted missing report valid ID file: {$report->valid_id_path}");
-                }
-
-                if (!empty($report->pet_photos)) {
-                    $photos = json_decode($report->pet_photos, true);
-                    if (is_array($photos)) {
-                        foreach ($photos as $photo) {
-                            if (Storage::disk('public')->exists($photo)) {
-                                Storage::disk('public')->delete($photo);
-                                Log::info("Deleted missing pet photo: {$photo}");
-                            }
-                        }
-                    }
-                }
-
-                if (!empty($report->location_photos)) {
-                    $photos = json_decode($report->location_photos, true);
-                    if (is_array($photos)) {
-                        foreach ($photos as $photo) {
-                            if (Storage::disk('public')->exists($photo)) {
-                                Storage::disk('public')->delete($photo);
-                                Log::info("Deleted missing location photo: {$photo}");
-                            }
-                        }
-                    }
-                }
-            }
-
+            Log::info("Soft deleting missing pet reports...");
             \App\Models\MissingPetReport::where('user_id', $userId)->delete();
-            Log::info("Deleted {$missingReports->count()} missing pet reports");
+            Log::info("Soft deleted {$missingCount} missing pet reports");
 
             /**
              * ==============================
-             * DELETE BUG REPORTS
+             * SOFT DELETE BUG REPORTS
              * ==============================
              */
-            Log::info("Deleting bug reports...");
-            $bugReports = \App\Models\BugReport::where('user_id', $userId)->get();
-
-            foreach ($bugReports as $bugReport) {
-                if (!empty($bugReport->screenshot_path) && Storage::disk('public')->exists($bugReport->screenshot_path)) {
-                    Storage::disk('public')->delete($bugReport->screenshot_path);
-                    Log::info("Deleted bug report screenshot: {$bugReport->screenshot_path}");
-                }
-            }
-
+            Log::info("Soft deleting bug reports...");
             \App\Models\BugReport::where('user_id', $userId)->delete();
-            Log::info("Deleted {$bugReports->count()} bug reports");
+            Log::info("Soft deleted {$bugReportCount} bug reports");
 
             /**
              * ==============================
-             * DELETE USER ACCOUNT
+             * SOFT DELETE USER ACCOUNT
              * ==============================
+             * The User model's delete() method will automatically:
+             * 1. Append '_deleted_timestamp' to username
+             * 2. Soft delete the record
+             * This prevents username reuse while allowing email reuse
              */
-            Log::info("Attempting to delete user account...");
-            $deleted = \App\Models\User::find($userId)->forceDelete();
-            if (!$deleted) {
-                throw new \Exception("User forceDelete() returned false");
-            }
-            Log::info("User account deleted successfully");
+            $user->delete();
 
-            // Verify deletion
-            if (\App\Models\User::find($userId)) {
-                Log::error("User still exists after deletion attempt");
-            }
+            Log::info("User account soft deleted successfully");
+            Log::info("Username '{$originalUsername}' archived and permanently blocked from reuse");
 
             /**
              * ==============================
@@ -332,14 +259,10 @@ class SettingsController extends Controller
             $request->session()->regenerateToken();
             $request->session()->flush();
 
-            if (Auth::check()) {
-                Log::error("User still logged in after deletion!");
-                $request->session()->forget('login_web_' . sha1(get_class($user)));
-            }
-
-            return redirect('/login')->with('success', 'Your account has been permanently deleted.');
+            return redirect('/login')->with('success', 'Your account has been permanently deleted. You may register again with the same email, but your username is no longer available.');
         } catch (\Exception $e) {
             Log::error('Account deletion failed: ' . $e->getMessage());
+            Log::error('Stack trace: ' . $e->getTraceAsString());
             return redirect()->back()->with('error', 'Failed to delete account: ' . $e->getMessage());
         }
     }
@@ -360,25 +283,78 @@ class SettingsController extends Controller
             'has_set_password' => true,
         ]);
 
+        // Record audit trail ONLY if the user is admin/superadmin
+        if ($user->isAdmin || $user->isSuperAdmin) {
+            $this->recordAuditTrail(
+                'admin_setup_password',
+                "Admin set up their password for the first time",
+                [
+                    'admin_id' => $user->id,
+                    'admin_username' => $user->username,
+                    'admin_role' => $user->isSuperAdmin ? 'SuperAdmin' : 'Admin',
+                    'admin_email' => $user->email
+                ],
+                $request
+            );
+        }
+
         $user->notify(new PasswordChanged());
 
         return redirect()->back()
-            ->with('settings-success', 'Password set successfully! You can now delete your account if needed.')
+            ->with('settings-success', 'Password set successfully!')
             ->withFragment('settingsModal?tab=password-tab');
     }
+
+    // ADMIN SPECIFIC SETTINGS METHODS
 
     public function adminUpdateEmail(Request $request)
     {
         $request->validate([
             'email_current_password' => ['required', 'current_password'],
-            'email' => ['required', 'email', 'unique:users,email,' . Auth::id()],
+            'email' => ['required', 'email'],
         ]);
+
+        $newEmail = strtolower($request->email);
+        $currentUserId = Auth::id();
+
+        // Block emails with plus addressing (+) completely
+        if (strpos($newEmail, '+') !== false) {
+            return back()->withErrors([
+                'email' => 'Email addresses with plus signs (+) are not allowed.',
+            ])->withFragment('settingsModal?tab=account-tab');
+        }
+
+        // Check if email already exists among active users (excluding current user)
+        // Soft-deleted users are not checked - emails can be reused after deletion
+        $existingUser = User::where('id', '!=', $currentUserId)
+            ->where('email', $newEmail)
+            ->exists();
+
+        if ($existingUser) {
+            return back()->withErrors([
+                'email' => 'An account with this email address already exists.',
+            ])->withFragment('settingsModal?tab=account-tab');
+        }
 
         $user = $request->user();
         $oldEmail = $user->email;
-        $user->email = $request->email;
+        $user->email = $newEmail;
         $user->email_verified_at = null;
         $user->save();
+
+        // Record audit trail for admin email change
+        $this->recordAuditTrail(
+            'admin_update_email',
+            "Admin updated their email from {$oldEmail} to {$newEmail}",
+            [
+                'admin_id' => $user->id,
+                'admin_username' => $user->username,
+                'admin_role' => $user->isSuperAdmin ? 'SuperAdmin' : 'Admin',
+                'old_email' => $oldEmail,
+                'new_email' => $newEmail
+            ],
+            $request
+        );
 
         $user->sendEmailVerificationNotification();
 
@@ -406,9 +382,58 @@ class SettingsController extends Controller
             'password' => Hash::make($request->password)
         ]);
 
+        // Record audit trail for admin password change
+        $this->recordAuditTrail(
+            'admin_update_password',
+            "Admin updated their password",
+            [
+                'admin_id' => $user->id,
+                'admin_username' => $user->username,
+                'admin_role' => $user->isSuperAdmin ? 'SuperAdmin' : 'Admin',
+                'admin_email' => $user->email
+            ],
+            $request
+        );
+
         $user->notify(new PasswordChanged());
 
         return back()->with('settings-success', 'Password updated successfully!')
+            ->withFragment('settingsModal?tab=password-tab');
+    }
+
+    public function adminSetupPassword(Request $request)
+    {
+        $request->validate([
+            'settings_password' => [
+                'required',
+                'confirmed',
+                Password::min(6)->letters()->mixedCase()->numbers()->symbols(),
+            ],
+        ]);
+
+        $user = $request->user();
+        $user->update([
+            'password' => Hash::make($request->settings_password),
+            'has_set_password' => true,
+        ]);
+
+        // Record audit trail for admin password setup
+        $this->recordAuditTrail(
+            'admin_setup_password',
+            "Admin set up their password for the first time",
+            [
+                'admin_id' => $user->id,
+                'admin_username' => $user->username,
+                'admin_role' => $user->isSuperAdmin ? 'SuperAdmin' : 'Admin',
+                'admin_email' => $user->email
+            ],
+            $request
+        );
+
+        $user->notify(new PasswordChanged());
+
+        return redirect()->back()
+            ->with('settings-success', 'Password set successfully!')
             ->withFragment('settingsModal?tab=password-tab');
     }
 
@@ -425,9 +450,39 @@ class SettingsController extends Controller
             'contact_number' => $request->contact_number
         ]);
 
+        // Record audit trail for admin contact update
+        $this->recordAuditTrail(
+            'admin_update_contact',
+            "Admin updated contact number from {$oldContact} to {$request->contact_number}",
+            [
+                'admin_id' => $user->id,
+                'admin_username' => $user->username,
+                'admin_role' => $user->isSuperAdmin ? 'SuperAdmin' : 'Admin',
+                'old_contact' => $oldContact,
+                'new_contact' => $request->contact_number
+            ],
+            $request
+        );
+
         $user->notify(new ContactNumberChanged($oldContact));
 
         return back()->with('settings-success', 'Contact number updated successfully!')
             ->withFragment('settingsModal?tab=password-tab');
+    }
+
+    /**
+     * Extract base email by removing plus addressing
+     * Example: user+tag@domain.com -> user@domain.com
+     */
+    private function extractBaseEmail(string $email): string
+    {
+        // Split email into local part and domain
+        list($localPart, $domain) = explode('@', $email, 2);
+
+        // Remove everything after '+' in the local part
+        $baseLocalPart = explode('+', $localPart)[0];
+
+        // Reconstruct the base email
+        return $baseLocalPart . '@' . $domain;
     }
 }

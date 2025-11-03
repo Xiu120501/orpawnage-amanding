@@ -7,6 +7,7 @@ use App\Models\AdoptionApplication;
 use App\Models\Pet;
 use App\Notifications\AdoptionStatusNotification;
 use App\Notifications\PetAdoptionAnnouncement;
+use App\Traits\Auditable;
 use Carbon\Carbon;
 use DateTime;
 use Illuminate\Http\Request;
@@ -21,6 +22,8 @@ use Intervention\Image\Drivers\Gd\Driver;
 
 class AdoptionApplicationController extends Controller
 {
+    use Auditable;
+
     const APPLICATION_LIMIT = 20;
     const MAX_IMAGE_SIZE = 1024;
     const IMAGE_QUALITY = 85;
@@ -271,6 +274,7 @@ class AdoptionApplicationController extends Controller
         ]);
 
         $application = AdoptionApplication::with(['user', 'pet'])->findOrFail($request->application_id);
+        $oldStatus = $application->status;
         $application->update(['status' => 'to be scheduled']);
 
         $otherApplications = AdoptionApplication::where('pet_id', $application->pet_id)
@@ -278,6 +282,7 @@ class AdoptionApplicationController extends Controller
             ->whereIn('status', ['confirmed', 'to be confirmed'])
             ->get();
 
+        $rejectedApplications = [];
         $rejectedCount = 0;
         foreach ($otherApplications as $otherApp) {
             $otherApp->update([
@@ -286,14 +291,34 @@ class AdoptionApplicationController extends Controller
             ]);
 
             $otherApp->user->notify(new AdoptionStatusNotification($otherApp->id));
+            $rejectedApplications[] = $otherApp->transaction_number;
             $rejectedCount++;
         }
 
         $application->user->notify(new AdoptionStatusNotification($application->id));
 
+        // Record audit trail with bulk rejection details
+        $this->recordAuditTrail(
+            'move_to_schedule',
+            "Moved adoption application #{$application->transaction_number} to scheduling and rejected {$rejectedCount} other applications",
+            [
+                'application_id' => $application->id,
+                'transaction_number' => $application->transaction_number,
+                'pet_id' => $application->pet_id,
+                'pet_name' => $application->pet->pet_name,
+                'applicant_name' => $application->full_name,
+                'old_status' => $oldStatus,
+                'new_status' => 'to be scheduled',
+                'rejected_other_applications' => $rejectedCount,
+                'rejected_transaction_numbers' => $rejectedApplications,
+                'bulk_rejection_reason' => 'Another applicant has been selected to move forward with the adoption process.'
+            ],
+            $request
+        );
+
         $message = $rejectedCount > 0
-            ? "Application moved to scheduling for visitation. Emails have been sent to the selected applicant and {$rejectedCount} other applicant(s)."
-            : "Application moved to scheduling visitation. Email has been sent to the selected applicant.";
+            ? "Application moved to scheduling for pickup. Emails have been sent to the selected applicant and {$rejectedCount} other applicant(s)."
+            : "Application moved to scheduling pickup. Email has been sent to the selected applicant.";
 
         return redirect()->back()->with('success', $message);
     }
@@ -306,13 +331,36 @@ class AdoptionApplicationController extends Controller
             return redirect()->back()->with('error', 'Invalid status change.');
         }
 
+        $oldStatus = $application->status;
         $application->update(['status' => 'picked up', 'pickup_date' => now()]);
         $application->user->notify(new AdoptionStatusNotification($application->id));
+
+        // Get user count for bulk notification
+        $userCount = \App\Models\User::where('id', '!=', $application->user_id)->count();
 
         \App\Models\User::where('id', '!=', $application->user_id)
             ->chunkById(500, function ($users) use ($application) {
                 Notification::send($users, new PetAdoptionAnnouncement($application->pet));
             });
+
+        // Record audit trail with bulk notification details
+        $this->recordAuditTrail(
+            'mark_picked_up',
+            "Marked adoption application #{$application->transaction_number} as picked up and sent adoption announcement to {$userCount} users",
+            [
+                'application_id' => $application->id,
+                'transaction_number' => $application->transaction_number,
+                'pet_id' => $application->pet_id,
+                'pet_name' => $application->pet->pet_name,
+                'applicant_name' => $application->full_name,
+                'old_status' => $oldStatus,
+                'new_status' => 'picked up',
+                'pickup_date' => now()->format('Y-m-d H:i:s'),
+                'bulk_notification_count' => $userCount,
+                'notification_type' => 'pet_adoption_announcement'
+            ],
+            $request
+        );
 
         return redirect()->back()->with('success', 'Adoption marked as completed and notifications sent.');
     }
@@ -326,10 +374,28 @@ class AdoptionApplicationController extends Controller
 
         $application = AdoptionApplication::with(['user', 'pet'])->findOrFail($request->application_id);
 
+        $oldStatus = $application->status;
         $application->update([
             'status' => 'rejected',
             'reject_reason' => $request->reject_reason,
         ]);
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'reject_adoption',
+            "Rejected adoption application #{$application->transaction_number}",
+            [
+                'application_id' => $application->id,
+                'transaction_number' => $application->transaction_number,
+                'pet_id' => $application->pet_id,
+                'pet_name' => $application->pet->pet_name,
+                'applicant_name' => $application->full_name,
+                'old_status' => $oldStatus,
+                'new_status' => 'rejected',
+                'reject_reason' => $request->reject_reason
+            ],
+            $request
+        );
 
         $application->user->notify(new AdoptionStatusNotification($application->id));
 
@@ -345,6 +411,7 @@ class AdoptionApplicationController extends Controller
         $previousStatus = $application->status;
         $cancelReason = $request->cancel_reason ?? 'User requested cancellation';
 
+        $oldStatus = $application->status;
         $application->update([
             'previous_status' => $previousStatus,
             'status' => 'cancelled',
@@ -352,6 +419,19 @@ class AdoptionApplicationController extends Controller
         ]);
 
         $application->user->notify(new AdoptionStatusNotification($application->id));
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'archive_adoption',
+            "Archived adoption application #{$application->transaction_number}",
+            [
+                'application_id' => $application->id,
+                'transaction_number' => $application->transaction_number,
+                'old_status' => $oldStatus,
+                'new_status' => 'archived'
+            ],
+            $request
+        );
 
         return redirect()->back()->with('success', 'Adoption application cancelled successfully.');
     }
@@ -368,10 +448,24 @@ class AdoptionApplicationController extends Controller
             return redirect()->back()->with('error', 'Only completed, rejected, or cancelled adoptions can be archived.');
         }
 
+        $oldStatus = $application->status;
         $application->update([
             'previous_status' => $application->status,
             'status' => 'archived'
         ]);
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'unarchive_adoption',
+            "Unarchived adoption application #{$application->transaction_number}",
+            [
+                'application_id' => $application->id,
+                'transaction_number' => $application->transaction_number,
+                'old_status' => $oldStatus,
+                'new_status' => $application->status
+            ],
+            $request
+        );
 
         return redirect()->back()->with('success', 'Adoption application archived.');
     }
@@ -392,10 +486,25 @@ class AdoptionApplicationController extends Controller
             return redirect()->back()->with('error', 'Cannot unarchive application: previous status not found.');
         }
 
+        $oldStatus = $application->status;
         $application->update([
             'status' => $application->previous_status,
             'previous_status' => null
         ]);
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'unarchive_adoption',
+            "Unarchived adoption application #{$application->transaction_number}",
+            [
+                'application_id' => $application->id,
+                'transaction_number' => $application->transaction_number,
+                'old_status' => $oldStatus,
+                'new_status' => $application->status
+            ],
+            $request
+        );
+
 
         return redirect()->back()->with('success', 'Adoption application unarchived successfully.');
     }
@@ -458,13 +567,31 @@ class AdoptionApplicationController extends Controller
             ]);
         }
 
+        $oldStatus = $application->status;
         $application->pickup_date = $pickupDate;
         $application->status = 'adoption on-going';
         $application->save();
 
         $application->user->notify(new AdoptionStatusNotification($application->id));
 
-        return redirect()->back()->with('success', 'Visitation scheduled successfully!');
+        // Record audit trail
+        $this->recordAuditTrail(
+            'schedule_visit',
+            "Scheduled pickup for adoption application #{$application->transaction_number} on {$pickupDate->format('M d, Y')}",
+            [
+                'application_id' => $application->id,
+                'transaction_number' => $application->transaction_number,
+                'pet_id' => $application->pet_id,
+                'pet_name' => $application->pet->pet_name,
+                'applicant_name' => $application->full_name,
+                'old_status' => $oldStatus,
+                'new_status' => 'adoption on-going',
+                'pickup_date' => $pickupDate->format('Y-m-d H:i:s')
+            ],
+            $request
+        );
+
+        return redirect()->back()->with('success', 'Pickup date scheduled successfully!');
     }
 
     /**
@@ -490,7 +617,7 @@ class AdoptionApplicationController extends Controller
         // Add new note
         $adminNotes[] = [
             'note' => $request->note,
-            'admin_name' => Auth::user()->name ?? 'Admin',
+            'admin_name' => Auth::user()->email ?? 'Admin',
             'admin_id' => Auth::id(),
             'created_at' => now()->toDateTimeString()
         ];
@@ -498,6 +625,19 @@ class AdoptionApplicationController extends Controller
         // Save notes
         $application->admin_notes = json_encode($adminNotes);
         $application->save();
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'add_adoption_note',
+            "Added note to adoption application #{$application->transaction_number}",
+            [
+                'application_id' => $application->id,
+                'transaction_number' => $application->transaction_number,
+                'note_preview' => substr($request->note, 0, 100) . (strlen($request->note) > 100 ? '...' : '')
+            ],
+            $request
+        );
+
 
         return redirect()->back()->with('success', 'Admin note added successfully.');
     }

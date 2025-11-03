@@ -4,17 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\AnimalAbuseReport;
-use App\Notifications\AbuseReportAcknowledged;
-use App\Notifications\AbuseReportReceived;
-use App\Notifications\AbuseReportRejected;
+use App\Notifications\AnimalAbuseStatusNotification;
+use App\Traits\Auditable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 class AnimalAbuseReportController extends Controller
 {
+    use Auditable;
+
+    const MAX_IMAGE_SIZE = 1024;
+    const IMAGE_QUALITY = 85;
+    const MAX_IMAGE_WIDTH = 1200;
+    const MAX_IMAGE_HEIGHT = 1200;
+
     public function index(Request $request)
     {
         $query = AnimalAbuseReport::query();
@@ -27,40 +35,25 @@ class AnimalAbuseReportController extends Controller
         // Status Filter
         $status = $request->status;
         $search = $request->search;
-        switch ($status) {
-            case 'pending':
-                $query->where('status', 'pending');
-                break;
 
-            case 'action taken':
-                $query->where('status', 'action taken');
-                break;
-
-            case 'rejected':
-                $query->where('status', 'rejected');
-                break;
-
-            default:
-                // No status filter - show all
-                break;
+        if ($status && in_array($status, ['pending', 'action taken', 'rejected'])) {
+            $query->where('status', $status);
+        } else if (!$status) {
+            $query->where('status', 'pending');
+            $status = 'pending'; // Set the status variable for the view
         }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('report_number', 'like', "%$search%")
                     ->orWhere('full_name', 'like', "%$search%")
-                    ->orWhere('contact_no', 'like', "%$search%")
-                ;
+                    ->orWhere('contact_no', 'like', "%$search%");
             });
         }
 
         // Sorting
-        if ($request->has('sort') && in_array($request->sort, ['incident_date'])) {
-            $direction = $request->get('direction', 'asc') === 'desc' ? 'desc' : 'asc';
-            $query->orderBy($request->sort, $direction);
-        } else {
-            $query->latest();
-        }
+        $direction = $request->get('direction', 'desc');
+        $query->orderBy('created_at', $direction === 'asc' ? 'asc' : 'desc');
 
         $reports = $query->paginate(12)
             ->appends($request->query());
@@ -78,14 +71,12 @@ class AnimalAbuseReportController extends Controller
             'species' => ['required', 'string'],
             'animal_condition' => ['required', 'string'],
             'additional_notes' => ['required', 'string'],
-            // Valid ID: 5MB max
-            'valid_id' => ['required', 'file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
-            // Incident photos: max 10 files, 5MB each
+            'valid_id' => ['required', 'file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:' . self::MAX_IMAGE_SIZE],
             'incident_photos' => ['required', 'array', 'max:5'],
-            'incident_photos.*' => ['file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
+            'incident_photos.*' => ['file', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:' . self::MAX_IMAGE_SIZE],
         ]);
 
-        // Add custom validation for total upload size (50MB limit for abuse reports)
+        // Add custom validation for total upload size (25MB limit for abuse reports)
         $validator->after(function ($validator) use ($request) {
             $totalSize = 0;
 
@@ -99,7 +90,7 @@ class AnimalAbuseReportController extends Controller
                 }
             }
 
-            // 50MB total limit (50 * 1024 * 1024 bytes) - higher for abuse reports
+            // 25MB total limit (25 * 1024 * 1024 bytes)
             if ($totalSize > 26214400) {
                 $validator->errors()->add('files', 'Total file size cannot exceed 25MB.');
             }
@@ -115,26 +106,26 @@ class AnimalAbuseReportController extends Controller
         $validated['user_id'] = Auth::id();
         $validated['report_number'] = $this->generateUniqueReportNumber();
 
-        // Upload Valid ID
-        if ($request->hasFile('valid_id')) {
-            $validIdFile = $request->file('valid_id');
-            $validIdName = "valid_id_{$validated['report_number']}." . $validIdFile->getClientOriginalExtension();
-            $validated['valid_id_path'] = $validIdFile->storeAs('abuse_report_valid_ids', $validIdName, 'public');
+        // Clean up text fields
+        $validated['full_name'] = $validated['full_name'] ? ucwords(strtolower(trim($validated['full_name']))) : null;
+        $validated['incident_location'] = ucfirst(trim($validated['incident_location']));
+        $validated['species'] = ucwords(strtolower(trim($validated['species'])));
+        $validated['additional_notes'] = trim($validated['additional_notes']);
 
-            // Remove the file object from validated data
+        // Optimize and store Valid ID
+        if ($request->hasFile('valid_id')) {
+            $validIdPath = $this->optimizeAndStoreImage($request->file('valid_id'), $validated['report_number'], 'valid_id');
+            $validated['valid_id_path'] = $validIdPath;
             unset($validated['valid_id']);
         }
 
-        // Upload Incident Photos
+        // Optimize and store Incident Photos
         $incidentPhotos = [];
         if ($request->hasFile('incident_photos')) {
             foreach ($request->file('incident_photos') as $index => $photo) {
-                $photoName = "incident_photo_{$validated['report_number']}_{$index}." . $photo->getClientOriginalExtension();
-                $path = $photo->storeAs('incident_photos', $photoName, 'public');
-                $incidentPhotos[] = $path;
+                $incidentPhotoPath = $this->optimizeAndStoreImage($photo, $validated['report_number'], "incident_photo_{$index}");
+                $incidentPhotos[] = $incidentPhotoPath;
             }
-
-            // Remove the files array from validated data
             unset($validated['incident_photos']);
         }
 
@@ -142,9 +133,46 @@ class AnimalAbuseReportController extends Controller
         $validated['status'] = 'pending';
 
         $report = AnimalAbuseReport::create($validated);
-        $report->user->notify(new AbuseReportReceived($report));
+        $report->user->notify(new AnimalAbuseStatusNotification($report->id));
 
         return redirect()->back()->with('success', 'Report submitted successfully! Kindly await for an email update or visit the ' . '<a href="/transactions/abused-status" class="text-blue-500">Transactions' . "</a>" . ' page to track your application.');
+    }
+
+    public function addNote(Request $request)
+    {
+        $request->validate([
+            'report_id' => ['required', 'exists:animal_abuse_reports,id'],
+            'note' => ['required', 'string', 'max:1000']
+        ]);
+
+        $report = AnimalAbuseReport::findOrFail($request->report_id);
+
+        // Get existing notes or create empty array
+        $adminNotes = $report->admin_notes ? json_decode($report->admin_notes, true) : [];
+
+        // Add new note
+        $adminNotes[] = [
+            'note' => $request->note,
+            'admin_name' => Auth::user()->email ?? 'Admin',
+            'created_at' => now()->toDateTimeString()
+        ];
+
+        $report->update(['admin_notes' => json_encode($adminNotes)]);
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'add_abuse_report_note',
+            "Added note to animal abuse report #{$report->report_number}",
+            [
+                'report_id' => $report->id,
+                'report_number' => $report->report_number,
+                'note_preview' => substr($request->note, 0, 100) . (strlen($request->note) > 100 ? '...' : '')
+            ],
+            $request
+        );
+
+        return redirect()->back()
+            ->with('success', 'Admin note added successfully to report #' . $report->report_number);
     }
 
     public function acknowledge(Request $request)
@@ -154,12 +182,28 @@ class AnimalAbuseReportController extends Controller
         ]);
 
         $report = AnimalAbuseReport::findOrFail($request->report_id);
+        $oldStatus = $report->status;
         $report->update(['status' => 'action taken']);
 
         try {
-            $report->user->notify(new AbuseReportAcknowledged($report));
+            $report->user->notify(new AnimalAbuseStatusNotification($report->id));
+
+            // Record audit trail
+            $this->recordAuditTrail(
+                'acknowledge_abuse_report',
+                "Acknowledged animal abuse report #{$report->report_number} as action taken",
+                [
+                    'report_id' => $report->id,
+                    'report_number' => $report->report_number,
+                    'species' => $report->species,
+                    'old_status' => $oldStatus,
+                    'new_status' => 'action taken'
+                ],
+                $request
+            );
+
             return redirect()->back()
-                ->with('success', 'Report #' . $report->report_number . ' has been acknowledged and user notified.');
+                ->with('success', 'Report #' . $report->report_number . ' has been marked as action taken and user notified.');
         } catch (\Exception $e) {
             return redirect()->back()
                 ->with('error', 'Report acknowledged but failed to send notification.');
@@ -174,13 +218,30 @@ class AnimalAbuseReportController extends Controller
         ]);
 
         $report = AnimalAbuseReport::findOrFail($request->report_id);
+        $oldStatus = $report->status;
         $report->update([
             'status' => 'rejected',
             'reject_reason' => $request->reject_reason
         ]);
 
         try {
-            $report->user->notify(new AbuseReportRejected($report));
+            $report->user->notify(new AnimalAbuseStatusNotification($report->id));
+
+            // Record audit trail
+            $this->recordAuditTrail(
+                'reject_abuse_report',
+                "Rejected animal abuse report #{$report->report_number}",
+                [
+                    'report_id' => $report->id,
+                    'report_number' => $report->report_number,
+                    'species' => $report->species,
+                    'old_status' => $oldStatus,
+                    'new_status' => 'rejected',
+                    'reject_reason' => $request->reject_reason
+                ],
+                $request
+            );
+
             return redirect()->back()
                 ->with('success', 'Report has been rejected and user notified.');
         } catch (\Exception $e) {
@@ -232,11 +293,69 @@ class AnimalAbuseReportController extends Controller
             return redirect()->back()->with('error', 'Only reports with action taken or rejected status can be archived.');
         }
 
+        $oldStatus = $report->status;
         $report->update([
             'previous_status' => $report->status,
             'status' => 'archived'
         ]);
 
+        // Record audit trail
+        $this->recordAuditTrail(
+            'archive_abuse_report',
+            "Archived animal abuse report #{$report->report_number}",
+            [
+                'report_id' => $report->id,
+                'report_number' => $report->report_number,
+                'old_status' => $oldStatus,
+                'new_status' => 'archived'
+            ],
+            $request
+        );
+
+
         return redirect()->back()->with('success', 'Report has been archived.');
+    }
+
+    /**
+     * Optimize and store uploaded image with reduced file size using Intervention Image
+     */
+    private function optimizeAndStoreImage($imageFile, $reportNumber, $type)
+    {
+        // Create image instance using ImageManager with Driver
+        $manager = new ImageManager(new Driver());
+        $image = $manager->read($imageFile);
+
+        $filename = "{$type}_{$reportNumber}.webp";
+
+        // Optimize image dimensions
+        $this->optimizeImageDimensions($image);
+
+        // Encode as WebP with quality setting for best compression
+        $optimizedImage = $image->toWebp(self::IMAGE_QUALITY);
+
+        // Store the optimized image in appropriate directory
+        $directory = $type === 'valid_id' ? 'abuse_report_valid_ids' : 'incident_photos';
+        $path = $directory . '/' . $filename;
+
+        Storage::disk('public')->put($path, $optimizedImage);
+
+        return $path;
+    }
+
+    /**
+     * Optimize image dimensions for file size reduction
+     */
+    private function optimizeImageDimensions($image)
+    {
+        $currentWidth = $image->width();
+        $currentHeight = $image->height();
+
+        // Only resize if image is larger than our maximum dimensions
+        if ($currentWidth > self::MAX_IMAGE_WIDTH || $currentHeight > self::MAX_IMAGE_HEIGHT) {
+            $image->scale(
+                width: self::MAX_IMAGE_WIDTH,
+                height: self::MAX_IMAGE_HEIGHT
+            );
+        }
     }
 }

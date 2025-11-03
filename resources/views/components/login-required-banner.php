@@ -10,12 +10,12 @@
       </p>
       <div class="flex flex-wrap gap-2 mt-3">
         <a href="/login"
-          class="inline-flex items-center px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-medium rounded-lg transition duration-200 shadow-sm">
+          class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium text-orange-600 bg-white border border-orange-600 rounded-lg hover:bg-orange-50 transition-all duration-200 shadow-sm">
           <i class="ph-fill ph-sign-in mr-2"></i>
           Log In
         </a>
         <a href="/register"
-          class="inline-flex items-center px-4 py-2 bg-white hover:bg-gray-50 text-yellow-700 text-sm font-medium rounded-lg border border-yellow-300 transition duration-200">
+          class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium text-white bg-orange-500 rounded-lg hover:bg-yellow-500 hover:text-black transition-all duration-200">
           <i class="ph-fill ph-user-plus mr-2"></i>
           Create Account
         </a>

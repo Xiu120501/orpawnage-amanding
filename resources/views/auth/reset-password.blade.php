@@ -2,7 +2,7 @@
   <div class="relative p-6 bg-white z-1 sm:p-0">
     <div class="relative flex flex-col justify-center w-full h-screen sm:p-0 lg:flex-row">
       <!-- LEFT SIDE: Form -->
-      <div class="flex flex-col flex-1 w-full lg:w-1/2 left-content">
+      <div class="flex flex-col flex-1 w-full lg:w-1/2 left-content overflow-y-auto no-scrollbar">
         <div
           class="flex flex-col justify-start sm:justify-center flex-1 w-full max-w-md mx-auto py-8 sm:py-0 px-4 sm:px-6">
           <div class="space-y-8">
@@ -48,42 +48,56 @@
                         d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
                     </svg>
                   </span>
-                </div>
-
-                <x-form-error name="password" />
-
-                <!-- Password Strength -->
-                <div class="mt-3">
-                  <p id="strength-text" class="text-xs text-blue-700">Start typing to see strength...</p>
-                  <div class="h-1.5 mt-1 rounded-full w-full bg-transparent">
-                    <div id="strength-progress"
-                      class="h-1.5 rounded-full w-0 bg-transparent transition-all duration-300"></div>
+                  
+                  <!-- Password Requirements Tooltip -->
+                  <div id="password-tooltip" 
+                    class="absolute left-0 mt-2 w-64 bg-white border border-gray-200 rounded-lg shadow-lg p-4 z-50 hidden"
+                    style="top: 100%;">
+                    <div class="flex items-center justify-between mb-2">
+                      <p class="text-xs font-bold text-gray-800 flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                        </svg>
+                        Requirements
+                      </p>
+                      <span id="strength-badge" class="text-xs px-1 py-1 rounded bg-gray-100 text-gray-600">Not set</span>
+                    </div>
+                    <ul class="text-xs space-y-1.5">
+                      <li id="req-length" class="flex items-center text-gray-600">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                        </svg>
+                        <span>Minimum 6 characters</span>
+                      </li>
+                      <li id="req-uppercase" class="flex items-center text-gray-600">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                        </svg>
+                        <span>At least one uppercase letter</span>
+                      </li>
+                      <li id="req-lowercase" class="flex items-center text-gray-600">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                        </svg>
+                        <span>At least one lowercase letter</span>
+                      </li>
+                      <li id="req-number" class="flex items-center text-gray-600">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                        </svg>
+                        <span>At least one number</span>
+                      </li>
+                      <li id="req-symbol" class="flex items-center text-gray-600">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                        </svg>
+                        <span>At least one symbol</span>
+                      </li>
+                    </ul>
                   </div>
                 </div>
 
-                <!-- Password Requirements -->
-                <div class="bg-blue-50 p-3 rounded-lg border border-blue-100 mt-2">
-                  <h4 class="text-sm font-medium text-blue-800 mb-2 flex items-center">
-                    <i class="ph-fill ph-info mr-2"></i>Password Requirements
-                  </h4>
-                  <ul class="text-xs space-y-1">
-                    <li id="req-length" class="flex items-center text-blue-700">
-                      <i class="ph-fill ph-circle mr-2 text-xs"></i> Minimum 6 characters
-                    </li>
-                    <li id="req-uppercase" class="flex items-center text-blue-700">
-                      <i class="ph-fill ph-circle mr-2 text-xs"></i> At least one uppercase letter
-                    </li>
-                    <li id="req-lowercase" class="flex items-center text-blue-700">
-                      <i class="ph-fill ph-circle mr-2 text-xs"></i> At least one lowercase letter
-                    </li>
-                    <li id="req-number" class="flex items-center text-blue-700">
-                      <i class="ph-fill ph-circle mr-2 text-xs"></i> At least one number
-                    </li>
-                    <li id="req-symbol" class="flex items-center text-blue-700">
-                      <i class="ph-fill ph-circle mr-2 text-xs"></i> At least one symbol
-                    </li>
-                  </ul>
-                </div>
+                <x-form-error name="password" />
               </div>
 
               <!-- Confirm Password -->
@@ -115,7 +129,7 @@
               </div>
 
               <!-- Submit Button -->
-              <div>
+              <div class="pt-2">
                 <button type="submit"
                   class="flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white transition-all duration-200 rounded-lg bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
                   Reset Password
@@ -264,13 +278,14 @@
     </div>
   </div>
 
-  <!-- Password Strength Script -->
+  <!-- Password Strength and Bug Report Scripts -->
   <script>
     const passwordInput = document.getElementById('password');
-    const strengthText = document.getElementById('strength-text');
     const togglePassword = document.getElementById('toggle-password');
     const eyeOpen = document.getElementById('eye-open');
     const eyeClosed = document.getElementById('eye-closed');
+    const passwordTooltip = document.getElementById('password-tooltip');
+    const strengthBadge = document.getElementById('strength-badge');
 
     const reqLength = document.getElementById('req-length');
     const reqUpper = document.getElementById('req-uppercase');
@@ -278,15 +293,41 @@
     const reqNumber = document.getElementById('req-number');
     const reqSymbol = document.getElementById('req-symbol');
 
-    const strengthProgress = document.getElementById('strength-progress');
+    // Show tooltip when typing
+    passwordInput.addEventListener('focus', () => {
+      if (passwordInput.value.length > 0) {
+        passwordTooltip.classList.remove('hidden');
+      }
+    });
+
+    passwordInput.addEventListener('input', () => {
+      if (passwordInput.value.length > 0) {
+        passwordTooltip.classList.remove('hidden');
+      } else {
+        passwordTooltip.classList.add('hidden');
+      }
+      updateStrength(passwordInput.value);
+    });
+
+    // Hide tooltip when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!passwordInput.contains(e.target) && !passwordTooltip.contains(e.target)) {
+        passwordTooltip.classList.add('hidden');
+      }
+    });
 
     const updateRequirement = (condition, element) => {
+      const icon = element.querySelector('svg');
+      const text = element.querySelector('span');
+      
       if (condition) {
         element.classList.add('text-green-600');
-        element.classList.remove('text-blue-700');
+        element.classList.remove('text-gray-600');
+        icon.innerHTML = '<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />';
       } else {
         element.classList.remove('text-green-600');
-        element.classList.add('text-blue-700');
+        element.classList.add('text-gray-600');
+        icon.innerHTML = '<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />';
       }
     };
 
@@ -311,29 +352,21 @@
       if (hasSymbol) strength += 1;
 
       let progressPercentage = (strength / 5) * 100;
-      strengthProgress.style.width = `${progressPercentage}%`;
 
       if (progressPercentage === 0) {
-        strengthText.innerText = 'Start typing to see strength...';
-        strengthProgress.style.backgroundColor = '#ef4444'; // Red
+        strengthBadge.textContent = 'Not set';
+        strengthBadge.className = 'text-xs font-semibold px-2 py-1 rounded bg-gray-100 text-gray-600';
       } else if (progressPercentage < 40) {
-        strengthText.innerText = 'Weak';
-        strengthText.style.color = '#ef4444';
-        strengthProgress.style.backgroundColor = '#ef4444'; // Red
-      } else if (progressPercentage < 70) {
-        strengthText.innerText = 'Medium';
-        strengthText.style.color = '#f59e0b';
-        strengthProgress.style.backgroundColor = '#f59e0b'; // Orange
+        strengthBadge.textContent = 'Weak';
+        strengthBadge.className = 'text-xs font-semibold px-2 py-1 rounded bg-red-100 text-red-600';
+      } else if (progressPercentage < 100) {
+        strengthBadge.textContent = 'Medium';
+        strengthBadge.className = 'text-xs font-semibold px-2 py-1 rounded bg-orange-100 text-orange-600';
       } else {
-        strengthText.innerText = 'Strong';
-        strengthText.style.color = '#10b981';
-        strengthProgress.style.backgroundColor = '#10b981'; // Green
+        strengthBadge.textContent = 'Strong';
+        strengthBadge.className = 'text-xs font-semibold px-2 py-1 rounded bg-green-100 text-green-600';
       }
     };
-
-    passwordInput.addEventListener('input', () => {
-      updateStrength(passwordInput.value);
-    });
 
     togglePassword.addEventListener('click', () => {
       const type = passwordInput.type === 'password' ? 'text' : 'password';

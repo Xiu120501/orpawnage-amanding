@@ -39,9 +39,9 @@
         <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
           <div class="flex items-center gap-3 mb-3">
             <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
-            <h4 class="font-semibold text-gray-800 text-sm">Schedule (48h)</h4>
+            <h4 class="font-semibold text-gray-800 text-sm">Schedule Pickup (48h)</h4>
           </div>
-          <p class="text-xs text-gray-700">Schedule visitation within <strong>48 hours</strong> or application auto-cancels.</p>
+          <p class="text-xs text-gray-700">Schedule pickup date within <strong>48 hours</strong> or application auto-cancels.</p>
         </div>
 
         <!-- Step 5 -->
@@ -156,7 +156,7 @@
       <div class="flex-1">
         <h3 class="font-semibold text-yellow-800 mb-1">Action Required: Schedule Your Visitation</h3>
         <p class="text-sm text-yellow-700 mb-2">
-          Your confirmed adoption application (Transaction #<span class="font-medium">{{ $unscheduledApp->transaction_number }}</span>) is ready for scheduling. You have <strong>48 hours</strong> to set a visitation date.
+          Your confirmed adoption application (Transaction #<span class="font-medium">{{ $unscheduledApp->transaction_number }}</span>) is ready for scheduling. You have <strong>48 hours</strong> to set a pickup date.
         </p>
         <p class="text-xs text-yellow-600 mb-3">
           If you don't schedule within 48 hours, your application will be automatically cancelled.
@@ -421,7 +421,7 @@
                 @if($application->pickup_date)
                 <div class="mt-2 p-2 bg-indigo-50 border border-indigo-200 rounded text-xs">
                   <i class="ph-fill ph-calendar-check text-indigo-700"></i>
-                  <span class="text-indigo-800 font-medium ml-1">Visit Date:</span>
+                  <span class="text-indigo-800 font-medium ml-1">Pickup Date:</span>
                   <span class="text-indigo-700 ml-1">{{ \Carbon\Carbon::parse($application->pickup_date)->format('M d, Y') }}</span>
                 </div>
                 @endif
@@ -527,10 +527,10 @@
             </button>
             @endif
 
-            <a href="{{ asset('storage/' . $application->valid_id) }}" target="_blank"
+            <button type="button" onclick="openFullSize('{{ asset('storage/' . $application->valid_id) }}', {{ $application->id }})"
               class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-center">
               <i class="ph-fill ph-image mr-1"></i>View ID
-            </a>
+            </button>
 
             @if(in_array($application->status, ['to be confirmed', 'confirmed', 'to be scheduled']))
             <button type="button" onclick="openCancelModal('{{ $application->id }}')"
@@ -540,10 +540,24 @@
             @endif
           </div>
 
-          @if($application->status === 'picked up')
+         @if($application->status === 'picked up')
           <div class="mt-3 pt-3 border-t border-gray-200">
-            <div class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded text-xs font-medium">
+            <div class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded text-xs font-medium mb-3">
               <i class="ph-fill ph-check-circle mr-1"></i>Adoption Completed on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <a href="{{ route('adoption.certificate.download', $application->id) }}?t={{ time() }}" 
+                data-base-url="{{ route('adoption.certificate.download', $application->id) }}"
+                onclick="updateDownloadLink(event, this)"
+                class="inline-flex items-center justify-center px-3 py-2 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition">
+                <i class="ph-fill ph-certificate mr-2"></i>Download Adoption Certificate
+              </a>
+              <a href="{{ route('adoption.vaccination-card.download', $application->id) }}?t={{ time() }}" 
+                data-base-url="{{ route('adoption.vaccination-card.download', $application->id) }}"
+                onclick="updateDownloadLink(event, this)"
+                class="inline-flex items-center justify-center px-3 py-2 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition">
+                <i class="ph-fill ph-file-pdf mr-2"></i>Download Vaccination Card
+              </a>
             </div>
           </div>
           @endif
@@ -574,6 +588,30 @@
   <div id="copyToast" class="fixed bottom-4 left-4 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
     <i class="ph-fill ph-check-circle text-green-400"></i>
     <span class="whitespace-nowrap">Transaction number copied!</span>
+  </div>
+
+  <!-- Full Size Image Modal -->
+  <div id="fullSizeModal" class="fixed inset-0 bg-black/90 z-50 hidden flex-col items-center justify-center p-4">
+    <!-- Image Container -->
+    <div class="relative flex-1 flex items-center justify-center w-full max-h-full pt-12">
+      <div class="relative group">
+        <img id="fullSizeImage" src="" alt="Full size view" 
+          class="max-w-[90vw] max-h-[calc(100vh-16rem)] object-contain rounded-lg">
+        
+        <!-- Close Button - Top Right of Image -->
+        <button onclick="closeFullSize()"
+          class="absolute top-2 right-2 w-8 h-8 flex items-center justify-center text-white hover:text-blue-400 transition-colors bg-black/80 hover:bg-black rounded-full shadow-lg border border-white/20">
+          <i class="ph ph-x text-base"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Image Type Label - Centered at Bottom -->
+    <div class="flex justify-center items-center py-6 w-full">
+      <div class="bg-black/70 text-white px-3 py-1 rounded-full text-xs backdrop-blur-sm">
+        Valid ID
+      </div>
+    </div>
   </div>
 
   <!-- Resend Confirmation Modal -->
@@ -666,34 +704,47 @@
 
     function copyToClipboard(text, element) {
       navigator.clipboard.writeText(text).then(function() {
-          // Show toast notification
           const toast = document.getElementById('copyToast');
           toast.classList.remove('translate-y-20', 'opacity-0');
           toast.classList.add('translate-y-0', 'opacity-100');
           
-          // Visual feedback on the element
           const originalText = element.innerHTML;
           element.innerHTML = text + ' <i class="ph-fill ph-check text-sm ml-1 text-green-600"></i>';
           element.classList.add('text-green-600');
           
-          // Hide toast after 3 seconds
           setTimeout(function() {
               toast.classList.remove('translate-y-0', 'opacity-100');
               toast.classList.add('translate-y-20', 'opacity-0');
           }, 3000);
           
-          // Reset element after 2 seconds
           setTimeout(function() {
               element.innerHTML = originalText;
               element.classList.remove('text-green-600');
           }, 2000);
       }).catch(function(err) {
-          alert('Failed to copy: ' + err);
+          console.error('Failed to copy: ' + err);
       });
     }
 
+    function openFullSize(imageSrc, applicationId) {
+      const modal = document.getElementById('fullSizeModal');
+      const fullSizeImage = document.getElementById('fullSizeImage');
+      
+      fullSizeImage.src = imageSrc;
+      
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeFullSize() {
+      const modal = document.getElementById('fullSizeModal');
+      modal.classList.remove('flex');
+      modal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+
     function toggleApplicant(id) {
-      // Only toggle on mobile (not on desktop)
       if (window.innerWidth >= 1024) return;
       
       const applicant = document.getElementById('applicant-' + id);
@@ -738,11 +789,10 @@
 
     function openScheduleModal(appId) {
       const form = document.getElementById('scheduleForm');
-      form.action = `/transactions/schedule-visit/${appId}`; // Add the ID to the URL
+      form.action = `/transactions/schedule-visit/${appId}`;
       
       document.getElementById('scheduleAppId').value = appId;
       
-      // Set date constraints - cannot select today, only weekdays within next 7 business days
       const allowedDates = getNext7BusinessDays();
       const input = document.getElementById('pickupDateInput');
 
@@ -750,7 +800,6 @@
       input.max = allowedDates[allowedDates.length - 1];
       input.value = '';
 
-      // Add validation to prevent weekend selection
       input.addEventListener('input', function() {
           const selectedDate = new Date(this.value);
           if (isWeekend(selectedDate)) {
@@ -771,7 +820,6 @@
       const days = [];
       let date = new Date();
       
-      // Start from tomorrow (cannot select today)
       date.setDate(date.getDate() + 1);
       
       let daysAdded = 0;
@@ -793,9 +841,7 @@
       return `${year}-${month}-${day}`;
     }
 
-    // Handle all form submissions and auto-disable buttons
     document.addEventListener('DOMContentLoaded', function() {  
-      // Handle all form submissions
       const forms = document.querySelectorAll('form');
       forms.forEach(form => {
           form.addEventListener('submit', function(e) {
@@ -805,23 +851,19 @@
                 const originalText = submitButton.innerHTML;
                 submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Processing...';
                 
-                // Store original content for potential reset
                 submitButton.setAttribute('data-original-text', originalText);
                 
-                // Safety net - re-enable after 10 seconds if form doesn't submit
                 setTimeout(() => {
                     if (submitButton.disabled) {
                         submitButton.disabled = false;
                         const original = submitButton.getAttribute('data-original-text');
                         submitButton.innerHTML = original;
-                        console.log('Form submission timeout - re-enabling button');
                     }
                 }, 10000);
             }
         });
       });
     
-      // Modal event listeners
       document.getElementById('closeResendModal')?.addEventListener('click', () => {
           document.getElementById('resendModal').classList.add('hidden');
       });
@@ -846,16 +888,19 @@
           document.getElementById('scheduleModal').classList.add('hidden');
       });
 
-      // Close modals on escape key
       document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
               document.getElementById('resendModal')?.classList.add('hidden');
               document.getElementById('cancelModal')?.classList.add('hidden');
               document.getElementById('scheduleModal')?.classList.add('hidden');
+              
+              const fullSizeModal = document.getElementById('fullSizeModal');
+              if (fullSizeModal && !fullSizeModal.classList.contains('hidden')) {
+                  closeFullSize();
+              }
           }
       });
 
-      // Close modals on background click
       document.getElementById('resendModal')?.addEventListener('click', (e) => {
           if (e.target === e.currentTarget) {
               e.currentTarget.classList.add('hidden');
@@ -873,6 +918,18 @@
               e.currentTarget.classList.add('hidden');
           }
       });
+
+      document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
+        if (event.target === this) {
+          closeFullSize();
+        }
+      });
     });
+
+    function updateDownloadLink(event, element) {
+      const baseUrl = element.getAttribute('data-base-url');
+      const timestamp = Date.now();
+      element.href = `${baseUrl}?t=${timestamp}`;
+    }    
   </script>
 </x-transactions-layout>

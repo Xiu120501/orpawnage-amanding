@@ -147,9 +147,15 @@
                                 </div>
 
                                 <div class="flex gap-2">
-                                    <button onclick="openStatusModal({{ $bugReport->id }}, '{{ $bugReport->status }}', `{{ addslashes($bugReport->admin_notes ?? '') }}`)"
+                                    @if($bugReport->status !== 'resolved')
+                                    <button onclick="openAddNoteModal({{ $bugReport->id }})"
+                                        class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm font-medium">
+                                        <i class="ph-fill ph-plus mr-1"></i>Add Note
+                                    </button>
+                                    @endif
+                                    <button onclick="openStatusModal({{ $bugReport->id }}, '{{ $bugReport->status }}')"
                                         class="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors text-sm font-medium">
-                                        <i class="ph-fill ph-pencil-simple mr-1"></i>Update
+                                        <i class="ph-fill ph-pencil-simple mr-1"></i>Update Status
                                     </button>
                                     <button onclick="openDeleteModal({{ $bugReport->id }}, '{{ $bugReport->user ? $bugReport->user->username : 'Anonymous Reporter' }}')"
                                         class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm font-medium">
@@ -201,23 +207,44 @@
                         <!-- Admin Notes -->
                         <div>
                             <h3 class="text-base font-semibold text-gray-800 mb-3 flex items-center">
-                                <i class="ph-fill ph-note mr-2 text-orange-600"></i>
+                                <i class="ph-fill ph-note-pencil mr-2 text-orange-600"></i>
                                 Admin Notes
                             </h3>
+                            
+                            @php
+                            $adminNotes = [];
+                            if ($bugReport->admin_notes) {
+                                $decoded = json_decode($bugReport->admin_notes, true);
+                                $adminNotes = is_array($decoded) ? array_reverse($decoded) : [];
+                            }
+                            @endphp
+
+                            @if(count($adminNotes) > 0)
+                            <div class="space-y-3 mb-4 max-h-60 overflow-y-auto">
+                                @foreach($adminNotes as $note)
+                                <div class="bg-white border border-gray-200 rounded-lg p-3">
+                                    <div class="flex items-start justify-between gap-2 mb-1">
+                                        <span class="text-xs font-medium text-gray-700 break-words">{{ $note['admin_name'] ?? 'Admin' }}</span>
+                                        <span class="text-xs text-gray-500 whitespace-nowrap">{{ \Carbon\Carbon::parse($note['created_at'])->format('M d, Y h:i A') }}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-700 break-words">{{ $note['note'] }}</p>
+                                </div>
+                                @endforeach
+                            </div>
+                            @else
                             <div class="bg-white border border-gray-300 rounded-lg p-4">
-                                @if($bugReport->admin_notes)
-                                <p class="text-sm text-gray-900 whitespace-pre-wrap">{{ $bugReport->admin_notes }}</p>
-                                @else
                                 <div class="text-center py-4">
                                     <i class="ph-fill ph-note-blank text-3xl text-gray-300 mb-2"></i>
-                                    <p class="text-sm text-gray-500 italic">No admin notes</p>
-                                    <button onclick="openStatusModal({{ $bugReport->id }}, '{{ $bugReport->status }}', '')" 
+                                    <p class="text-sm text-gray-500 italic">No admin notes added yet</p>
+                                    @if($bugReport->status !== 'resolved')
+                                    <button onclick="openAddNoteModal({{ $bugReport->id }})" 
                                         class="mt-2 text-orange-600 hover:text-orange-800 text-sm font-medium">
-                                        <i class="ph-fill ph-plus mr-1"></i>Add Notes
+                                        <i class="ph-fill ph-plus mr-1"></i>Add First Note
                                     </button>
+                                    @endif
                                 </div>
-                                @endif
                             </div>
+                            @endif
                         </div>
 
                         <!-- Technical Info -->
@@ -266,8 +293,8 @@
             <div class="p-6">
                 <div class="flex items-start justify-between mb-4">
                     <div>
-                        <h3 class="text-xl font-semibold text-gray-900">Update Bug Report</h3>
-                        <p class="text-sm text-gray-600 mt-2">Update the status and add notes about this bug report.</p>
+                        <h3 class="text-xl font-semibold text-gray-900">Update Bug Report Status</h3>
+                        <p class="text-sm text-gray-600 mt-2">Change the status of this bug report.</p>
                     </div>
                     <button onclick="closeStatusModal()" class="text-gray-400 hover:text-gray-600">
                         <i class="ph-fill ph-x text-2xl"></i>
@@ -279,18 +306,12 @@
                     <input type="hidden" id="bugReportId" name="bug_report_id">
 
                     <div class="mb-4">
-                        <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status <span class="text-red-600">*</span></label>
                         <select id="status" name="status" required class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
                             <option value="pending">Pending</option>
                             <option value="in_progress">In Progress</option>
                             <option value="resolved">Resolved</option>
                         </select>
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="adminNotes" class="block text-sm font-medium text-gray-700 mb-2">Admin Notes</label>
-                        <textarea id="adminNotes" name="admin_notes" rows="4" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 resize-none" placeholder="Add notes about the bug report, actions taken, or resolution details..." maxlength="1000"></textarea>
-                        <p class="text-xs text-gray-500 mt-1">Maximum 1000 characters</p>
                     </div>
 
                     <div class="flex gap-3">
@@ -303,6 +324,40 @@
                     </div>
                 </form>
             </div>
+        </div>
+    </div>
+
+    <!-- Add Admin Note Modal -->
+    <div id="addNoteModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+        <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+            <button onclick="closeAddNoteModal()" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+                <i class="ph-fill ph-x text-xl"></i>
+            </button>
+            <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <i class="ph-fill ph-note-pencil"></i>
+                Add Admin Note
+            </h2>
+            <p class="text-sm text-gray-700 mb-4">Add internal notes about this bug report. These notes are only visible to admins.</p>
+            <form id="addNoteForm" method="POST" action="{{ route('admin.bug-reports.add-note') }}">
+                @csrf
+                <input type="hidden" name="bug_report_id" id="addNoteBugReportId">
+                <div class="mb-4">
+                    <label for="adminNote" class="block text-sm font-medium text-gray-700 mb-2">
+                        Note <span class="text-red-600">*</span>
+                    </label>
+                    <textarea id="adminNote" name="note" rows="4" required maxlength="1000"
+                        class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Enter your note here..."></textarea>
+                    <p class="text-xs text-gray-500 mt-1">Maximum 1000 characters</p>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeAddNoteModal()" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center gap-2">
+                        <i class="ph-fill ph-floppy-disk"></i>
+                        Save Note
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -379,10 +434,9 @@
             icon.classList.toggle('ph-caret-down', isHidden);
         }
 
-        function openStatusModal(id, status, notes) {
+        function openStatusModal(id, status) {
             document.getElementById('bugReportId').value = id;
             document.getElementById('status').value = status;
-            document.getElementById('adminNotes').value = notes || '';
             
             const modal = document.getElementById('statusModal');
             modal.classList.remove('hidden');
@@ -395,6 +449,16 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             document.body.style.overflow = 'auto';
+        }
+
+        function openAddNoteModal(bugReportId) {
+            document.getElementById('addNoteBugReportId').value = bugReportId;
+            document.getElementById('adminNote').value = '';
+            document.getElementById('addNoteModal').classList.remove('hidden');
+        }
+
+        function closeAddNoteModal() {
+            document.getElementById('addNoteModal').classList.add('hidden');
         }
 
         function openDeleteModal(id, userName) {
@@ -437,7 +501,6 @@
 
             const bugReportId = document.getElementById('bugReportId').value;
             const status = document.getElementById('status').value;
-            const adminNotes = document.getElementById('adminNotes').value;
 
             if (!bugReportId || !status) {
                 alert('Error: Required fields are missing');
@@ -449,13 +512,12 @@
             formData.append('_token', csrfToken);
             formData.append('_method', 'PATCH');
             formData.append('status', status);
-            formData.append('admin_notes', adminNotes);
 
             // Disable submit button
             const submitBtn = this.querySelector('button[type="submit"]');
             const originalText = submitBtn.innerHTML;
             submitBtn.disabled = true;
-            submitBtn.innerHTML = 'Updating...';
+            submitBtn.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Updating...';
 
             fetch(`/admin/bug-reports/${bugReportId}/status`, {
                 method: 'POST',
@@ -483,6 +545,26 @@
             });
         });
 
+        // Handle add note form submission
+        document.getElementById('addNoteForm').addEventListener('submit', function(e) {
+            const submitButton = this.querySelector('button[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                const originalText = submitButton.innerHTML;
+                submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Saving...';
+                
+                submitButton.setAttribute('data-original-text', originalText);
+                
+                setTimeout(() => {
+                    if (submitButton.disabled) {
+                        submitButton.disabled = false;
+                        const original = submitButton.getAttribute('data-original-text');
+                        submitButton.innerHTML = original;
+                    }
+                }, 10000);
+            }
+        });
+
         // Close modals when clicking outside
         document.querySelectorAll('[id$="Modal"]').forEach(modal => {
             modal.addEventListener('click', function(e) {
@@ -490,6 +572,7 @@
                     if (this.id === 'statusModal') closeStatusModal();
                     if (this.id === 'deleteModal') closeDeleteModal();
                     if (this.id === 'screenshotModal') closeScreenshotModal();
+                    if (this.id === 'addNoteModal') closeAddNoteModal();
                 }
             });
         });
@@ -500,6 +583,7 @@
                 closeStatusModal();
                 closeDeleteModal();
                 closeScreenshotModal();
+                closeAddNoteModal();
             }
         });
 

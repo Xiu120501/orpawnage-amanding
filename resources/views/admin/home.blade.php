@@ -1,89 +1,133 @@
 <x-admin-layout>
   <h1 class="text-2xl font-bold text-gray-900 mb-6">Dashboard</h1>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    <!-- Total Users (excluding admins) -->
+  <!-- Primary Stats Grid - 2 cols on mobile, 4 on desktop -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <!-- Total Users -->
     <div
-      class="bg-white shadow-md rounded-lg p-6 flex flex-col justify-between h-32 cursor-pointer hover:shadow-lg transition-shadow duration-300"
-      onclick="window.location.href='{{ route('admin.users') }}'">
-      <h2 class="text-lg font-semibold text-gray-700">Total Users</h2>
-      <p class="text-3xl font-bold text-blue-600 text-right">{{ $totalUsers }}</p>
-      <div class="text-xs text-gray-500 text-right">Click to view all users</div>
+      class="bg-white shadow-md rounded-lg p-4 flex flex-col justify-between cursor-pointer hover:shadow-lg transition-shadow duration-300" 
+      onclick="window.location.href='{{ auth()->user()->isSuperAdmin ? route('admin.users') : route('admin.dashboard') }}'">
+      <h2 class="text-sm font-semibold text-gray-700 mb-2">Total Users</h2>
+      <p class="text-2xl font-bold text-blue-600 text-right">{{ $totalUsers }}</p>
+      <div class="text-xs text-gray-500 text-right mt-1">Only superadmin has access</div>
     </div>
 
-    <!-- Total Available Pets -->
+    <!-- Available Pets -->
     <div
-      class="bg-white shadow-md rounded-lg p-6 flex flex-col justify-between h-32 cursor-pointer hover:shadow-lg transition-shadow duration-300"
+      class="bg-white shadow-md rounded-lg p-4 flex flex-col justify-between cursor-pointer hover:shadow-lg transition-shadow duration-300"
       onclick="window.location.href='{{ route('admin.pet-profiles') }}'">
-      <h2 class="text-lg font-semibold text-gray-700">Available Pets</h2>
-      <p class="text-3xl font-bold text-green-600 text-right">{{ $totalAvailablePets }}</p>
-      <div class="text-xs text-gray-500 text-right">Click to manage pets</div>
+      <h2 class="text-sm font-semibold text-gray-700 mb-2">Available Pets</h2>
+      <p class="text-2xl font-bold text-green-600 text-right">{{ $totalAvailablePets }}</p>
+      <div class="text-xs text-gray-500 text-right mt-1">Click to manage</div>
     </div>
 
-    <!-- Current Month Adopted Pets -->
+    <!-- This Month Adoptions -->
     <div
-      class="bg-white shadow-md rounded-lg p-6 flex flex-col justify-between h-32 cursor-pointer hover:shadow-lg transition-shadow duration-300"
+      class="bg-white shadow-md rounded-lg p-4 flex flex-col justify-between cursor-pointer hover:shadow-lg transition-shadow duration-300"
       onclick="showAdoptionRateModal()">
-      <h2 class="text-lg font-semibold text-gray-700">This Month Adoptions</h2>
-      <p class="text-3xl font-bold text-purple-600 text-right">{{ $currentMonthAdoptions }}</p>
-      <div class="text-xs text-gray-500 text-right">Click to view rates</div>
+      <h2 class="text-sm font-semibold text-gray-700 mb-2">Month Adoptions</h2>
+      <p class="text-2xl font-bold text-purple-600 text-right">{{ $currentMonthAdoptions }}</p>
+      <div class="text-xs text-gray-500 text-right mt-1">Click for rates</div>
     </div>
 
-    <!-- Total Incomplete Adoption Applications -->
+    <!-- Incomplete Adoptions -->
     <div
-      class="bg-white shadow-md rounded-lg p-6 flex flex-col justify-between h-32 cursor-pointer hover:shadow-lg transition-shadow duration-300"
+      class="bg-white shadow-md rounded-lg p-4 flex flex-col justify-between cursor-pointer hover:shadow-lg transition-shadow duration-300"
       onclick="window.location.href='{{ route('admin.adoption-applications') }}'">
-      <h2 class="text-lg font-semibold text-gray-700">Incomplete Adoptions</h2>
-      <p class="text-3xl font-bold text-red-600 text-right">{{ $totalIncompleteAdoptionApplications }}</p>
-      <div class="text-xs text-gray-500 text-right">Click to view list</div>
+      <h2 class="text-sm font-semibold text-gray-700 mb-2">Pending Adoptions</h2>
+      <p class="text-2xl font-bold text-orange-600 text-right">{{ $totalIncompleteAdoptionApplications }}</p>
+      <div class="text-xs text-gray-500 text-right mt-1">Click to view</div>
     </div>
   </div>
 
-  <!-- Additional Statistics -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+  <!-- Secondary Stats Grid - 2 cols on mobile, 4 on desktop -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <!-- Incomplete Surrenders -->
+    <div
+      class="bg-white shadow-md rounded-lg p-4 flex flex-col justify-between cursor-pointer hover:shadow-lg transition-shadow duration-300"
+      onclick="window.location.href='{{ route('Manage Surrender Applications') }}'">
+      <h2 class="text-sm font-semibold text-gray-700 mb-2">Pending Surrenders</h2>
+      <p class="text-2xl font-bold text-amber-600 text-right">{{ $pendingSurrenders }}</p>
+      <div class="text-xs text-gray-500 text-right mt-1">Click to view</div>
+    </div>
+
+    <!-- Pending Missing Reports -->
+    <div
+      class="bg-white shadow-md rounded-lg p-4 flex flex-col justify-between cursor-pointer hover:shadow-lg transition-shadow duration-300"
+      onclick="window.location.href='{{ route('Manage Missing Pet Reports') }}'">
+      <h2 class="text-sm font-semibold text-gray-700 mb-2">Pending Missing</h2>
+      <p class="text-2xl font-bold text-rose-600 text-right">{{ $pendingMissingReports }}</p>
+      <div class="text-xs text-gray-500 text-right mt-1">Click to review</div>
+    </div>
+
+    <!-- Pending Abuse Reports -->
+    <div
+      class="bg-white shadow-md rounded-lg p-4 flex flex-col justify-between cursor-pointer hover:shadow-lg transition-shadow duration-300"
+      onclick="window.location.href='{{ route('Manage Abused or Stray Pet Reports') }}'">
+      <h2 class="text-sm font-semibold text-gray-700 mb-2">Pending Abuse</h2>
+      <p class="text-2xl font-bold text-red-600 text-right">{{ $pendingAbuseReports }}</p>
+      <div class="text-xs text-gray-500 text-right mt-1">Click to review</div>
+    </div>
+
+    <!-- Pending Bug Reports -->
+    <div
+      class="bg-white shadow-md rounded-lg p-4 flex flex-col justify-between cursor-pointer hover:shadow-lg transition-shadow duration-300"
+      onclick="window.location.href='{{ route('admin.bug-reports') }}'">
+      <h2 class="text-sm font-semibold text-gray-700 mb-2">Pending Bugs</h2>
+      <p class="text-2xl font-bold text-slate-600 text-right">{{ $pendingBugReports }}</p>
+      <div class="text-xs text-gray-500 text-right mt-1">Click to review</div>
+    </div>
+  </div>
+
+  <!-- Additional Statistics - Responsive Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
     <!-- Total Pets Overview -->
-    <div class="bg-white shadow-md rounded-lg p-6">
-      <h3 class="text-lg font-semibold text-gray-700 mb-4">Pet Statistics</h3>
-      <div class="space-y-3">
-        <div class="flex justify-between">
+    <div class="bg-white shadow-md rounded-lg p-4">
+      <h3 class="text-base font-semibold text-gray-700 mb-3">Pet Statistics</h3>
+      <div class="space-y-2">
+        <div class="flex justify-between text-sm">
           <span class="text-gray-600">Total Pets:</span>
           <span class="font-semibold">{{ $totalPets }}</span>
         </div>
-        <div class="flex justify-between">
+        <div class="flex justify-between text-sm">
           <span class="text-gray-600">Archived Pets:</span>
           <span class="font-semibold text-gray-500">{{ $totalArchivedPets }}</span>
         </div>
-        <div class="flex justify-between">
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-600">Currently Featured Pets:</span>
+          <a href="{{ route('Featured Pets') }}" class="font-semibold text-purple-600">{{ $featuredPets }}</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="bg-white shadow-md rounded-lg p-4">
+      <h3 class="text-base font-semibold text-gray-700 mb-3">Recent Adoption Activity (7 Days)</h3>
+      <div class="space-y-2">
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-600">New Adoptions:</span>
+          <span class="font-semibold text-green-600">{{ $recentAdoptions }}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-600">New Applications:</span>
+          <span class="font-semibold text-blue-600">{{ $recentApplications }}</span>
+        </div>
+        <div class="flex justify-between text-sm">
           <span class="text-gray-600">Total Adopted (All Time):</span>
           <span class="font-semibold text-purple-600">{{ $totalAdoptedPets }}</span>
         </div>
       </div>
     </div>
 
-    <!-- Recent Activity -->
-    <div class="bg-white shadow-md rounded-lg p-6">
-      <h3 class="text-lg font-semibold text-gray-700 mb-4">Recent Activity (7 Days)</h3>
-      <div class="space-y-3">
-        <div class="flex justify-between">
-          <span class="text-gray-600">New Adoptions:</span>
-          <span class="font-semibold text-green-600">{{ $recentAdoptions }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-gray-600">New Applications:</span>
-          <span class="font-semibold text-blue-600">{{ $recentApplications }}</span>
-        </div>
-      </div>
-    </div>
-
     <!-- Monthly Comparison -->
-    <div class="bg-white shadow-md rounded-lg p-6">
-      <h3 class="text-lg font-semibold text-gray-700 mb-4">Monthly Comparison</h3>
-      <div class="space-y-3">
-        <div class="flex justify-between">
+    <div class="bg-white shadow-md rounded-lg p-4">
+      <h3 class="text-base font-semibold text-gray-700 mb-3">Monthly Comparison</h3>
+      <div class="space-y-2">
+        <div class="flex justify-between text-sm">
           <span class="text-gray-600">This Month:</span>
           <span class="font-semibold text-purple-600">{{ $currentMonthAdoptions }}</span>
         </div>
-        <div class="flex justify-between">
+        <div class="flex justify-between text-sm">
           <span class="text-gray-600">Last Month:</span>
           <span class="font-semibold text-gray-600">{{ $previousMonthAdoptions }}</span>
         </div>
@@ -91,7 +135,7 @@
         $change = $currentMonthAdoptions - $previousMonthAdoptions;
         $changePercent = $previousMonthAdoptions > 0 ? round(($change / $previousMonthAdoptions) * 100, 1) : 0;
         @endphp
-        <div class="flex justify-between">
+        <div class="flex justify-between text-sm">
           <span class="text-gray-600">Change:</span>
           <span class="font-semibold {{ $change >= 0 ? 'text-green-600' : 'text-red-600' }}">
             {{ $change >= 0 ? '+' : '' }}{{ $change }} ({{ $changePercent }}%)
@@ -101,17 +145,18 @@
     </div>
   </div>
 
-  <!-- Chart Section -->
-  <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+  <!-- Daily Adoption Chart - Reduced Height -->
+  <div class="bg-white shadow-md rounded-lg p-4 mb-6">
     <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
-      <h2 class="text-lg font-semibold text-gray-700 break-anywhere">Daily Adoption Statistics</h2>
+      <h2 class="text-base font-semibold text-gray-700">Daily Adoption Statistics</h2>
       <div class="flex gap-2 flex-wrap w-full sm:w-auto">
         <select id="chartMonth"
           class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg pl-2 py-2 pr-8 w-full sm:w-auto">
-          @for($i = 1; $i <= 12; $i++) <option value="{{ $i }}" {{ $i==now()->month ? 'selected' : '' }}>
-            {{ Carbon\Carbon::create()->month($i)->format('F') }}
+          @for($i = 1; $i <= 12; $i++) 
+            <option value="{{ $i }}" {{ $i==now()->month ? 'selected' : '' }}>
+              {{ Carbon\Carbon::create()->month($i)->format('F') }}
             </option>
-            @endfor
+          @endfor
         </select>
         <select id="chartYear"
           class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg pl-2 py-2 pr-6 w-full sm:w-auto">
@@ -119,7 +164,7 @@
             <option value="{{ $year }}" {{ $year==now()->year ? 'selected' : '' }}>
               {{ $year }}
             </option>
-            @endfor
+          @endfor
         </select>
         <button onclick="updateChart()"
           class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 w-full sm:w-auto">
@@ -127,13 +172,15 @@
         </button>
       </div>
     </div>
-    <canvas id="adoptionChart"></canvas>
+    <div class="h-64 md:h-80">
+      <canvas id="adoptionChart"></canvas>
+    </div>
   </div>
 
-  <!-- Monthly Trend Chart Section -->
-  <div class="bg-white shadow-md rounded-lg p-6">
+  <!-- Monthly Trend Chart - Reduced Height -->
+  <div class="bg-white shadow-md rounded-lg p-4">
     <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
-      <h2 class="text-lg font-semibold text-gray-700 break-anywhere">Monthly Adoption Trends</h2>
+      <h2 class="text-base font-semibold text-gray-700">Monthly Adoption Trends</h2>
       <div class="flex gap-2 items-center flex-wrap w-full sm:w-auto">
         <div class="flex items-center gap-2 w-full sm:w-auto">
           <label class="text-sm text-gray-600">From:</label>
@@ -153,7 +200,9 @@
         </button>
       </div>
     </div>
-    <canvas id="monthlyTrendChart"></canvas>
+    <div class="h-64 md:h-80">
+      <canvas id="monthlyTrendChart"></canvas>
+    </div>
   </div>
 
   <!-- Adoption Rate Modal -->
@@ -173,10 +222,11 @@
           <div class="flex gap-2 flex-wrap">
             <select id="rateMonth"
               class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg pl-2 py-2 pr-8 w-full sm:w-auto">
-              @for($i = 1; $i <= 12; $i++) <option value="{{ $i }}" {{ $i==now()->month ? 'selected' : '' }}>
-                {{ Carbon\Carbon::create()->month($i)->format('F') }}
+              @for($i = 1; $i <= 12; $i++) 
+                <option value="{{ $i }}" {{ $i==now()->month ? 'selected' : '' }}>
+                  {{ Carbon\Carbon::create()->month($i)->format('F') }}
                 </option>
-                @endfor
+              @endfor
             </select>
             <select id="rateYear"
               class="bg-gray-50 border border-gray-400 text-gray-900 text-sm rounded-lg pl-2 py-2 pr-6 w-full sm:w-auto">
@@ -184,7 +234,7 @@
                 <option value="{{ $year }}" {{ $year==now()->year ? 'selected' : '' }}>
                   {{ $year }}
                 </option>
-                @endfor
+              @endfor
             </select>
             <button onclick="loadAdoptionRate()"
               class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 w-full sm:w-auto">
@@ -236,6 +286,7 @@
         },
         options: {
           responsive: true,
+          maintainAspectRatio: false,
           plugins: {
             legend: {
               display: true,
@@ -281,6 +332,7 @@
         },
         options: {
           responsive: true,
+          maintainAspectRatio: false,
           plugins: {
             legend: {
               display: true,
@@ -317,9 +369,8 @@
     function updateTrendChart() {
       const startDate = document.getElementById('startDate').value;
       const endDate = document.getElementById('endDate').value;
-      const currentDate = new Date().toISOString().slice(0, 7); // YYYY-MM format
+      const currentDate = new Date().toISOString().slice(0, 7);
 
-      // Validate date range
       if (startDate > endDate) {
         alert('Start date cannot be after end date');
         return;
@@ -330,7 +381,6 @@
         return;
       }
 
-      // Validate range limit (maximum 2 years)
       const start = new Date(startDate + '-01');
       const end = new Date(endDate + '-01');
       const monthsDifference = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()) + 1;
@@ -422,7 +472,6 @@
         });
     }
 
-    // Close modal when clicking outside
     document.getElementById('adoptionRateModal').addEventListener('click', function(e) {
       if (e.target === this) {
         closeAdoptionRateModal();

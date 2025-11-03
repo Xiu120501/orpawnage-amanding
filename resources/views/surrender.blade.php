@@ -25,7 +25,7 @@
             class="px-8 py-3 bg-orange-500 hover:bg-yellow-400 text-white hover:text-black font-medium rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center">
             <i class="ph-fill ph-arrow-circle-down mr-2"></i>Learn About Surrender
           </a>
-          <a href="/featured-adoptions"
+          <a href="/gallery?category=surrendered&direction=desc"
             class="px-8 py-3 bg-white/10 hover:bg-white/20 text-white font-medium rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center border border-white/20">
             <i class="ph-fill ph-heart mr-2"></i>Featured Surrendered Animals
           </a>
@@ -280,7 +280,7 @@
                 </label>
                 <input type="text" name="contact_number"
                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  placeholder="Your contact number (e.g., 09123456789)" value="{{ old('contact_number') }}" required />
+                  placeholder="Your contact number (e.g., 09123456789)" pattern="^09\d{9}$" maxlength="11" value="{{ old('contact_number', auth()->user()->contact_number ?? '') }}" required />
                 <x-form-error name="contact_number" />
               </div>
 
