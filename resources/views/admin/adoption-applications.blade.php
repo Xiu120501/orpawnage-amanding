@@ -533,13 +533,46 @@
                   @endif
 
                   @if($application->status === 'picked up')
-                  <button type="button" onclick="openEmailCertificatesModal('{{ $application->id }}')"
-                    class="inline-flex items-center justify-center px-3 py-2 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition">
-                    <i class="ph-fill ph-envelope mr-2"></i>Email Adoption Certificate and Vaccination Card
+                  <!-- Attach Pet Card Button -->
+                  <button type="button" onclick="openAttachPetCardModal('{{ $application->id }}')"
+                    class="inline-flex items-center justify-center px-3 py-2 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition">
+                    <i class="ph-fill ph-file-plus mr-2"></i>
+                    {{ $application->pet_card_path ? 'Replace' : 'Attach' }} Pet Card
                   </button>
+
+                  <!-- Email Pet Card Button (only if pet card is attached) -->
+                  @if($application->pet_card_path)
+                  <button type="button" onclick="openEmailPetCardModal('{{ $application->id }}')"
+                    class="inline-flex items-center justify-center px-3 py-2 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition">
+                    <i class="ph-fill ph-envelope mr-2"></i>Email Pet Card
+                  </button>
+
+                  <!-- Delete Pet Card Button -->
+                  <button type="button" onclick="openDeletePetCardModal('{{ $application->id }}')"
+                    class="inline-flex items-center justify-center px-3 py-2 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition">
+                    <i class="ph-fill ph-trash mr-2"></i>Remove Pet Card
+                  </button>
+                  @endif
                   @endif
                 </div>
               </div>
+
+              <!-- Show Pet Card Status if attached -->
+              @if($application->status === 'picked up' && $application->pet_card_path)
+              <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex items-center gap-2 text-blue-700 mb-2">
+                  <i class="ph-fill ph-file-pdf text-lg"></i>
+                  <div>
+                    <div class="font-semibold text-sm">Pet Card Attached</div>
+                    <div class="text-xs">{{ basename($application->pet_card_path) }}</div>
+                  </div>
+                </div>
+                <a href="{{ asset('storage/' . $application->pet_card_path) }}" target="_blank"
+                  class="text-xs text-blue-600 hover:text-blue-800 underline">
+                  <i class="ph-fill ph-eye mr-1"></i>View Pet Card
+                </a>
+              </div>
+              @endif
 
               @if($application->status === 'picked up')
               <div class="bg-green-50 border border-green-200 rounded-lg p-4">
@@ -654,38 +687,6 @@
                 <button type="button" onclick="closeModal('resendModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
                 <button type="submit" class="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600">
                     <i class="ph-fill ph-envelope-simple-open mr-2"></i>Resend Email
-                </button>
-            </div>
-        </form>
-    </div>
-  </div>
-
-  <!-- Email Certificates Modal -->
-  <div id="emailCertificatesModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
-    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
-        <button onclick="closeModal('emailCertificatesModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
-            <i class="ph-fill ph-x text-xl"></i>
-        </button>
-        <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <i class="ph-fill ph-envelope"></i>
-            Email Adoption Certificates
-        </h2>
-        <p class="text-sm text-gray-700 mb-4">Send the official adoption certificate and vaccination card to the adopter's email address.</p>
-        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-          <p class="text-sm text-blue-800 font-medium mb-2">This will email:</p>
-          <ul class="list-disc list-inside text-sm text-blue-700 space-y-1">
-            <li>Official Adoption Certificate (PDF)</li>
-            <li>Vaccination Card (PDF)</li>
-          </ul>
-        </div>
-        <form id="emailCertificatesForm" method="POST" action="{{ route('adoption.certificates.email') }}">
-            @csrf
-            <input type="hidden" name="application_id" id="emailCertificatesId">
-            <div class="flex justify-end gap-3">
-                <button type="button" onclick="closeModal('emailCertificatesModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
-                <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 flex items-center gap-2">
-                    <i class="ph-fill ph-paper-plane-tilt"></i>
-                    Send Certificates
                 </button>
             </div>
         </form>
@@ -851,6 +852,101 @@
     </div>
   </div>
 
+  <div id="attachPetCardModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+      <button onclick="closeModal('attachPetCardModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+        <i class="ph-fill ph-x text-xl"></i>
+      </button>
+      <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+        <i class="ph-fill ph-file-plus"></i>
+        Attach Pet Card
+      </h2>
+      <p class="text-sm text-gray-700 mb-4">Upload the official pet card PDF document for this adoption.</p>
+      <form id="attachPetCardForm" method="POST" action="{{ route('adoption.pet-card.attach') }}" enctype="multipart/form-data">
+        @csrf
+        <input type="hidden" name="application_id" id="attachPetCardApplicationId">
+        <div class="mb-4">
+          <label for="petCardFile" class="block text-sm font-medium text-gray-700 mb-2">
+            Pet Card (PDF) <span class="text-red-600">*</span>
+          </label>
+          <input type="file" name="pet_card" id="petCardFile" accept=".pdf" required
+            class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          <p class="text-xs text-gray-500 mt-1">Maximum file size: 5MB</p>
+        </div>
+        <div class="flex justify-end gap-3">
+          <button type="button" onclick="closeModal('attachPetCardModal')" 
+            class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center gap-2">
+            <i class="ph-fill ph-upload"></i>
+            Upload Pet Card
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Email Pet Card Modal -->
+  <div id="emailPetCardModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+      <button onclick="closeModal('emailPetCardModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+        <i class="ph-fill ph-x text-xl"></i>
+      </button>
+      <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+        <i class="ph-fill ph-envelope"></i>
+        Email Pet Card
+      </h2>
+      <p class="text-sm text-gray-700 mb-4">Send the attached pet card to the adopter's email address.</p>
+      <div class="bg-green-50 border border-green-200 rounded-lg p-3 mb-4">
+        <p class="text-sm text-green-800 font-medium">This will email the pet card PDF to the adopter.</p>
+      </div>
+      <form id="emailPetCardForm" method="POST" action="{{ route('adoption.pet-card.email') }}">
+        @csrf
+        <input type="hidden" name="application_id" id="emailPetCardApplicationId">
+        <div class="flex justify-end gap-3">
+          <button type="button" onclick="closeModal('emailPetCardModal')" 
+            class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 flex items-center gap-2">
+            <i class="ph-fill ph-paper-plane-tilt"></i>
+            Send Pet Card
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Pet Card Modal -->
+  <div id="deletePetCardModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+      <button onclick="closeModal('deletePetCardModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+        <i class="ph-fill ph-x text-xl"></i>
+      </button>
+      <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+        <i class="ph-fill ph-trash"></i>
+        Delete Pet Card
+      </h2>
+      <p class="text-sm text-gray-700 mb-4">Are you sure you want to delete the attached pet card? This action cannot be undone.</p>
+      <div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
+        <p class="text-sm text-red-800">
+          <i class="ph-fill ph-warning mr-1"></i>
+          The PDF file will be permanently deleted from the system.
+        </p>
+      </div>
+      <form id="deletePetCardForm" method="POST" action="{{ route('adoption.pet-card.delete') }}">
+        @csrf
+        @method('DELETE')
+        <input type="hidden" name="application_id" id="deletePetCardApplicationId">
+        <div class="flex justify-end gap-3">
+          <button type="button" onclick="closeModal('deletePetCardModal')" 
+            class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 flex items-center gap-2">
+            <i class="ph-fill ph-trash"></i>
+            Confirm Delete
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     let currentActiveApplicant = null;
 
@@ -964,9 +1060,20 @@
       document.getElementById(modalId).classList.add('hidden');
     }
 
-    function openEmailCertificatesModal(appId) {
-      document.getElementById('emailCertificatesId').value = appId;
-      document.getElementById('emailCertificatesModal').classList.remove('hidden');
+    function openAttachPetCardModal(appId) {
+      document.getElementById('attachPetCardApplicationId').value = appId;
+      document.getElementById('petCardFile').value = '';
+      document.getElementById('attachPetCardModal').classList.remove('hidden');
+    }
+
+    function openEmailPetCardModal(appId) {
+      document.getElementById('emailPetCardApplicationId').value = appId;
+      document.getElementById('emailPetCardModal').classList.remove('hidden');
+    }
+
+    function openDeletePetCardModal(appId) {
+      document.getElementById('deletePetCardApplicationId').value = appId;
+      document.getElementById('deletePetCardModal').classList.remove('hidden');
     }
 
     // Keyboard navigation
@@ -980,7 +1087,7 @@
 
       // Close other modals with escape
       if (event.key === 'Escape') {
-        ['resendModal', 'moveToScheduleModal', 'markAdoptedModal', 'rejectModal', 'archiveModal', 'addNoteModal', 'emailCertificatesModal'].forEach(modalId => {
+        ['attachPetCardModal', 'emailPetCardModal', 'deletePetCardModal'].forEach(modalId => {
           const modal = document.getElementById(modalId);
           if (modal && !modal.classList.contains('hidden')) {
             closeModal(modalId);
@@ -991,9 +1098,14 @@
 
     // Click outside to close modals
     document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
-      if (event.target === this) {
-        closeFullSize();
-      }
+        // Get the image and its container
+        const fullSizeImage = document.getElementById('fullSizeImage');
+        const imageContainer = fullSizeImage?.parentElement;
+        
+        // Close if click is NOT on the image or its direct container
+        if (fullSizeImage && imageContainer && !imageContainer.contains(event.target)) {
+            closeFullSize();
+        }
     });
 
     // Handle all form submissions and auto-disable buttons
@@ -1021,12 +1133,12 @@
       });
 
       // Close modals on background click
-      ['resendModal', 'moveToScheduleModal', 'markAdoptedModal', 'rejectModal', 'archiveModal', 'addNoteModal', 'emailCertificatesModal'].forEach(modalId => {
-          document.getElementById(modalId)?.addEventListener('click', (e) => {
-              if (e.target === e.currentTarget) {
-                  closeModal(modalId);
-              }
-          });
+      ['attachPetCardModal', 'emailPetCardModal', 'deletePetCardModal'].forEach(modalId => {
+        document.getElementById(modalId)?.addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) {
+            closeModal(modalId);
+          }
+        });
       });
     });
   </script>

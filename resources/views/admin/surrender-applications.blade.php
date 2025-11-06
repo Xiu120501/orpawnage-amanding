@@ -7,43 +7,49 @@
 
     <!-- Admin Process Steps - Card Layout -->
     <div class="mb-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Step 1 -->
-        <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
-            <h4 class="font-semibold text-blue-800 text-sm">Review Confirmed</h4>
-          </div>
-          <p class="text-xs text-blue-700">Review <strong>confirmed applications</strong>. Check applicant details and animal information.</p>
-        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Step 1 -->
+            <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
+                    <h4 class="font-semibold text-blue-800 text-sm">Review Confirmed</h4>
+                </div>
+                <p class="text-xs text-blue-700">Review <strong>confirmed applications</strong>. Check animal type and contact information.</p>
+            </div>
 
-        <!-- Step 2 -->
-        <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
-            <h4 class="font-semibold text-blue-800 text-sm">Contact & Arrange</h4>
-          </div>
-          <p class="text-xs text-blue-700">Contact applicant to arrange surrender. Determine if they can bring animal or if retrieval is needed.</p>
-        </div>
+            <!-- Step 2 -->
+            <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
+                    <h4 class="font-semibold text-blue-800 text-sm">Contact & Arrange</h4>
+                </div>
+                <p class="text-xs text-blue-700">
+                    <strong>Domestic:</strong> Inform to bring animal to office<br>
+                    <strong>Wild/Other:</strong> Arrange retrieval from location
+                </p>
+            </div>
 
-        <!-- Step 3 -->
-        <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
-            <h4 class="font-semibold text-blue-800 text-sm">Monitor & Document</h4>
-          </div>
-          <p class="text-xs text-blue-700">Track surrender process, add admin notes, and document all interactions and arrangements.</p>
-        </div>
+            <!-- Step 3 -->
+            <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
+                    <h4 class="font-semibold text-blue-800 text-sm">Handover Process</h4>
+                </div>
+                <p class="text-xs text-blue-700">
+                    <strong>Domestic:</strong> Office surrender with ID verification<br>
+                    <strong>Wild/Other:</strong> On-site retrieval by trained staff
+                </p>
+            </div>
 
-        <!-- Step 4 -->
-        <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
-            <h4 class="font-semibold text-blue-800 text-sm">Complete & Archive</h4>
-          </div>
-          <p class="text-xs text-blue-700">Mark as completed when animal is surrendered, send notifications, add final notes, and archive.</p>
+            <!-- Step 4 -->
+            <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
+                    <h4 class="font-semibold text-blue-800 text-sm">Complete & Archive</h4>
+                </div>
+                <p class="text-xs text-blue-700">Mark as completed when animal is received, send notifications, and archive.</p>
+            </div>
         </div>
-      </div>
     </div>
 
     <!-- Global Alerts -->
@@ -237,6 +243,16 @@
                   <div>
                     <span class="text-gray-500">Animal Name:</span>
                     <span class="text-gray-900 font-medium ml-1">{{ ucfirst($application->pet_name ?? 'Unnamed') }}</span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Animal Type:</span>
+                    <span class="text-gray-900 ml-1">
+                        @if($application->animal_type === 'domestic')
+                            Domestic Animal (Bring to Office)
+                        @else
+                            Wild/Endangered/Other (We Retrieve)
+                        @endif
+                    </span>
                   </div>
                   <div>
                     <span class="text-gray-500">Species:</span>
@@ -935,9 +951,14 @@
 
     // Click outside to close modals
     document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
-      if (event.target === this) {
-        closeFullSize();
-      }
+        // Get the image and its container
+        const fullSizeImage = document.getElementById('fullSizeImage');
+        const imageContainer = fullSizeImage?.parentElement;
+        
+        // Close if click is NOT on the image or its direct container
+        if (fullSizeImage && imageContainer && !imageContainer.contains(event.target)) {
+            closeFullSize();
+        }
     });
 
     // Handle all form submissions and auto-disable buttons

@@ -342,7 +342,7 @@
             <!-- Pet Image + Details (side by side on mobile, left column on desktop) -->
             <div class="flex gap-4 lg:flex-1">
               <!-- Pet Image -->
-              <a href="{{ asset('storage/' . $application->pet->image_path) }}" target="_blank"
+              <a href="/services/{{ $application->pet->slug }}/adoption-form" target="_blank"
                 class="flex-shrink-0 w-24 h-24 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
                 <img src="{{ asset('storage/' . $application->pet->image_path) }}" alt="{{ $application->pet->pet_name }}"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
@@ -531,6 +531,19 @@
               class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-center">
               <i class="ph-fill ph-image mr-1"></i>View ID
             </button>
+            
+            @if($application->status === 'picked up' && $application->pet_card_path)
+            <a href="{{ route('adoption.pet-card.download', ['application' => $application->id]) }}?t={{ time() }}" 
+              class="px-3 py-1.5 text-xs border border-green-300 text-green-700 rounded hover:bg-green-50 transition inline-flex items-center">
+              <i class="ph-fill ph-download mr-2"></i>
+              Download Pet Card
+            </a>
+            @elseif($application->status == 'picked up' && !$application->pet_card_path)
+            <p
+              class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-cente">
+              Your pet card will be available soon. You'll receive an email once it's ready for download.
+            </p>
+            @endif
 
             @if(in_array($application->status, ['to be confirmed', 'confirmed', 'to be scheduled']))
             <button type="button" onclick="openCancelModal('{{ $application->id }}')"
@@ -539,45 +552,6 @@
             </button>
             @endif
           </div>
-
-         @if($application->status === 'picked up')
-          <div class="mt-3 pt-3 border-t border-gray-200">
-            <div class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded text-xs font-medium mb-3">
-              <i class="ph-fill ph-check-circle mr-1"></i>Adoption Completed on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
-            </div>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <a href="{{ route('adoption.certificate.download', $application->id) }}?t={{ time() }}" 
-                data-base-url="{{ route('adoption.certificate.download', $application->id) }}"
-                onclick="updateDownloadLink(event, this)"
-                class="inline-flex items-center justify-center px-3 py-2 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition">
-                <i class="ph-fill ph-certificate mr-2"></i>Download Adoption Certificate
-              </a>
-              <a href="{{ route('adoption.vaccination-card.download', $application->id) }}?t={{ time() }}" 
-                data-base-url="{{ route('adoption.vaccination-card.download', $application->id) }}"
-                onclick="updateDownloadLink(event, this)"
-                class="inline-flex items-center justify-center px-3 py-2 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition">
-                <i class="ph-fill ph-file-pdf mr-2"></i>Download Vaccination Card
-              </a>
-            </div>
-          </div>
-          @endif
-
-          @if($application->status === 'rejected')
-          <div class="mt-3 pt-3 border-t border-gray-200">
-            <div class="inline-flex items-center px-3 py-1.5 bg-red-100 text-red-700 rounded text-xs font-medium">
-              <i class="ph-fill ph-x-circle mr-1"></i>Rejected on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
-            </div>
-          </div>
-          @endif
-
-          @if($application->status === 'cancelled')
-          <div class="mt-3 pt-3 border-t border-gray-200">
-            <div class="inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-700 rounded text-xs font-medium">
-              <i class="ph-fill ph-prohibit mr-1"></i>Cancelled on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
-            </div>
-          </div>
-          @endif
-        </div>
       </div>
       @endforeach
     </div>
@@ -920,9 +894,14 @@
       });
 
       document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
-        if (event.target === this) {
-          closeFullSize();
-        }
+          // Get the image and its container
+          const fullSizeImage = document.getElementById('fullSizeImage');
+          const imageContainer = fullSizeImage?.parentElement;
+          
+          // Close if click is NOT on the image or its direct container
+          if (fullSizeImage && imageContainer && !imageContainer.contains(event.target)) {
+              closeFullSize();
+          }
       });
     });
 

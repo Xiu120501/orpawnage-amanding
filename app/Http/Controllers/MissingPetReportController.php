@@ -190,9 +190,9 @@ class MissingPetReportController extends Controller
 
         $validated = $validator->validated();
 
+        $validated['report_number'] = $this->generateUniqueReportNumber();
         $validated['slug'] = $this->generateSlug($validated['pet_name'], $validated['report_number']);
         $validated['user_id'] = Auth::id();
-        $validated['report_number'] = $this->generateUniqueReportNumber();
 
         // Clean up text fields
         $validated['owner_name'] = ucwords(strtolower(trim($validated['owner_name'])));
@@ -372,12 +372,14 @@ class MissingPetReportController extends Controller
         }
 
         $lastReposted = $report->last_reposted_at ?? $report->created_at;
-        $daysSince = now()->diffInDays($lastReposted);
 
-        if ($daysSince < 5) {
-            $daysRemaining = 5 - $daysSince;
+        // Calculate the date when reposting becomes available
+        $availableAt = \Carbon\Carbon::parse($lastReposted)->addDays(5);
+        $canRepost = now()->gte($availableAt); // Check if now is greater than or equal to available date
+
+        if (!$canRepost) {
             return redirect()->back()
-                ->with('error', "You can repost this report in {$daysRemaining} day(s).");
+                ->with('error', "You can repost this report on {$availableAt->format('M j, Y \\a\\t g:i A')}");
         }
 
         $report->update(['last_reposted_at' => now()]);

@@ -77,82 +77,88 @@
 
     <!-- Surrender Process Section -->
     <div class="max-w-6xl mx-auto">
-      <div class="text-center mb-8">
-        <h3 class="text-2xl font-bold text-gray-800">
-          <i class="ph-fill ph-clipboard-text text-orange-500 mr-2"></i>Surrender Process
-        </h3>
-      </div>
-
-      <!-- Process Steps Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-        <!-- Step 1 -->
-        <div class="group">
-          <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
-            <div class="flex items-center gap-4 mb-4">
-              <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">1</div>
-              <h4 class="font-semibold text-lg leading-tight">Submit Form</h4>
-            </div>
-            <p class="text-sm text-gray-700">Complete the surrender application with all required information about you and your animal.</p>
-          </div>
+        <div class="text-center mb-8">
+            <h3 class="text-2xl font-bold text-gray-800">
+                <i class="ph-fill ph-clipboard-text text-orange-500 mr-2"></i>Surrender Process
+            </h3>
         </div>
 
-        <!-- Step 2 -->
-        <div class="group">
-          <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
-            <div class="flex items-center gap-4 mb-4">
-              <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">2</div>
-              <h4 class="font-semibold text-lg leading-tight">Confirm (24h)</h4>
+        <!-- Process Steps Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+            <!-- Step 1 -->
+            <div class="group">
+                <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">1</div>
+                        <h4 class="font-semibold text-lg leading-tight">Submit Form</h4>
+                    </div>
+                    <p class="text-sm text-gray-700">Complete the surrender application with animal type selection and all required information.</p>
+                </div>
             </div>
-            <p class="text-sm text-gray-700">Check your email and confirm within <strong>24 hours</strong> or application auto-cancels.</p>
-          </div>
-        </div>
 
-        <!-- Step 3 -->
-        <div class="group">
-          <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
-            <div class="flex items-center gap-4 mb-4">
-              <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">3</div>
-              <h4 class="font-semibold text-lg leading-tight">Review & Contact</h4>
+            <!-- Step 2 -->
+            <div class="group">
+                <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">2</div>
+                        <h4 class="font-semibold text-lg leading-tight">Confirm (24h)</h4>
+                    </div>
+                    <p class="text-sm text-gray-700">Check your email and confirm within <strong>24 hours</strong> or application auto-cancels.</p>
+                </div>
             </div>
-            <p class="text-sm text-gray-700">Our team reviews your application and contacts you to arrange drop-off or animal retrieval.</p>
-          </div>
-        </div>
 
-        <!-- Step 4 -->
-        <div class="group">
-          <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
-            <div class="flex items-center gap-4 mb-4">
-              <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">4</div>
-              <h4 class="font-semibold text-lg leading-tight">Verification</h4>
+            <!-- Step 3 -->
+            <div class="group">
+                <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">3</div>
+                        <h4 class="font-semibold text-lg leading-tight">Review & Contact</h4>
+                    </div>
+                    <p class="text-sm text-gray-700">Our team reviews and contacts you for handover arrangements based on animal type.</p>
+                </div>
             </div>
-            <p class="text-sm text-gray-700">Bring valid ID and transaction number. We'll verify information and complete the handover.</p>
-          </div>
-        </div>
 
-        <!-- Step 5 -->
-        <div class="group">
-          <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
-            <div class="flex items-center gap-4 mb-4">
-              <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">5</div>
-              <h4 class="font-semibold text-lg leading-tight">Complete</h4>
+            <!-- Step 4 -->
+            <div class="group">
+                <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">4</div>
+                        <h4 class="font-semibold text-lg leading-tight">Handover</h4>
+                    </div>
+                    <p class="text-sm text-gray-700">
+                        <strong>Domestic:</strong> Bring to office with ID<br>
+                        <strong>Wild/Other:</strong> Our team retrieves
+                    </p>
+                </div>
             </div>
-            <p class="text-sm text-gray-700">Surrender is finalized. You'll receive confirmation and your animal begins care with us.</p>
-          </div>
-        </div>
 
-        <!-- Info Banner -->
-        <div class="md:col-span-2 lg:col-span-5">
-          <div class="h-full bg-pink-500/10 border border-pink-400 rounded-lg p-6 text-pink-700 shadow-md">
-            <div class="flex items-center gap-4">
-              <i class="ph-fill ph-heart text-2xl mt-1 flex-shrink-0"></i>
-              <div>
-                <h4 class="font-semibold text-lg mb-2">Need Help?</h4>
-                <p class="text-sm text-pink-700">Check your emails carefully, meet all deadlines, and bring required documents for verification. If you have questions at any stage, contact us.</p>
-              </div>
+            <!-- Step 5 -->
+            <div class="group">
+                <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">5</div>
+                        <h4 class="font-semibold text-lg leading-tight">Complete</h4>
+                    </div>
+                    <p class="text-sm text-gray-700">Surrender is finalized. You'll receive confirmation and your animal begins care with us.</p>
+                </div>
             </div>
-          </div>
+
+            <!-- Info Banner -->
+            <div class="md:col-span-2 lg:col-span-5">
+                <div class="h-full bg-pink-500/10 border border-pink-400 rounded-lg p-6 text-pink-700 shadow-md">
+                    <div class="flex items-center gap-4">
+                        <i class="ph-fill ph-heart text-2xl mt-1 flex-shrink-0"></i>
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2">Process Varies by Animal Type</h4>
+                            <p class="text-sm text-pink-700">
+                                <strong>Domestic Animals (Cats/Dogs):</strong> You will bring the animal to our office during business hours.<br>
+                                <strong>Wild/Endangered/Other Animals:</strong> Our trained staff will retrieve the animal from your location - please do not attempt to transport these animals yourself for safety reasons.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
   </section>
   <!-- ========== END OF SURRENDER INFO SECTION ========== -->
@@ -216,7 +222,7 @@
         </div>
         @endif
 
-        <form method="POST" action="/services/surrender" enctype="multipart/form-data" class="space-y-8">
+        <form method="POST" action="/services/surrender" enctype="multipart/form-data" class="space-y-8" data-preview-enabled="true" data-form-type="surrender">
           @csrf
 
           @guest
@@ -323,66 +329,131 @@
 
           <!-- Section 2: Animal's Information -->
           <div>
-            <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200 flex items-center">
-              <i class="ph-fill ph-paw-print mr-2 text-orange-500"></i>Animal's Information
-            </h3>
+              <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200 flex items-center">
+                  <i class="ph-fill ph-paw-print mr-2 text-orange-500"></i>Animal's Information
+              </h3>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label for="pet_name" class="block text-sm font-medium text-gray-700 mb-1">
-                  Animal's Name (Optional)
-                </label>
-                <input type="text" id="pet_name" name="pet_name" placeholder="Enter the animal's name"
-                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  value="{{ old('pet_name') }}" />
-                <x-form-error name="pet_name" />
-              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <!-- Animal Type Selection -->
+                  <div class="md:col-span-2">
+                      <label for="animal_type" class="block text-sm font-medium text-gray-700 mb-1">
+                          Type of Animal <span class="text-red-500">*</span>
+                      </label>
+                      <select id="animal_type" name="animal_type" required
+                          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
+                          onchange="handleAnimalTypeChange(this.value)">
+                          <option value="" disabled {{ old('animal_type') ? '' : 'selected' }}>Select animal type</option>
+                          <option value="domestic" {{ old('animal_type') == 'domestic' ? 'selected' : '' }}>Domestic Animal (Cat/Dog)</option>
+                          <option value="wild_endangered_other" {{ old('animal_type') == 'wild_endangered_other' ? 'selected' : '' }}>Wild/Endangered/Other Animal</option>
+                      </select>
+                      <x-form-error name="animal_type" />
 
-              <div>
-                <label for="species" class="block text-sm font-medium text-gray-700 mb-1">
-                  Species <span class="text-red-500">*</span>
-                </label>
-                <input type="text" id="species" name="species" placeholder="Enter the type of animal"
-                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  value="{{ old('species') }}" required />
-                <x-form-error name="species" />
-              </div>
+                      <!-- Information Banners -->
+                      <div id="domestic_banner" class="hidden mt-4 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-r-lg">
+                          <div class="flex items-start">
+                              <div class="flex-shrink-0">
+                                  <i class="ph-fill ph-info text-blue-600 text-xl"></i>
+                              </div>
+                              <div class="ml-3">
+                                  <h5 class="text-sm font-semibold text-blue-800 mb-1">Domestic Animal Surrender</h5>
+                                  <p class="text-xs text-blue-700 leading-relaxed">
+                                      For domestic animals (cats and dogs), you will be responsible for bringing the animal to our office for the surrender process. 
+                                      Please ensure you can transport the animal safely to our facility at your scheduled appointment time.
+                                  </p>
+                              </div>
+                          </div>
+                      </div>
 
-              <div>
-                <label for="breed" class="block text-sm font-medium text-gray-700 mb-1">
-                  Breed (Optional)
-                </label>
-                <input type="text" id="breed" name="breed" placeholder="Enter the breed if known"
-                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  value="{{ old('breed') }}" />
-                <x-form-error name="breed" />
-              </div>
+                      <div id="wild_banner" class="hidden mt-4 p-4 bg-orange-50 border-l-4 border-orange-400 rounded-r-lg">
+                          <div class="flex items-start">
+                              <div class="flex-shrink-0">
+                                  <i class="ph-fill ph-warning text-orange-600 text-xl"></i>
+                              </div>
+                              <div class="ml-3">
+                                  <h5 class="text-sm font-semibold text-orange-800 mb-1">Wild/Endangered/Other Animal Retrieval</h5>
+                                  <p class="text-xs text-orange-700 leading-relaxed">
+                                      For wild, endangered, or other non-domestic animals, our team will contact you to arrange for retrieval of the animal from your location. 
+                                      <strong>Do not attempt to transport these animals yourself.</strong> Our trained staff will handle the retrieval process safely.
+                                  </p>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
 
-              <div>
-                <label for="sex" class="block text-sm font-medium text-gray-700 mb-1">
-                  Sex <span class="text-red-500">*</span>
-                </label>
-                <select id="sex" name="sex"
-                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  required>
-                  <option value="" disabled selected>Select the sex</option>
-                  <option value="Male" {{ old('sex')=='Male' ? 'selected' : '' }}>Male</option>
-                  <option value="Female" {{ old('sex')=='Female' ? 'selected' : '' }}>Female</option>
-                  <option value="Unknown" {{ old('sex')=='Unknown' ? 'selected' : '' }}>Unknown</option>
-                </select>
-                <x-form-error name="sex" />
-              </div>
+                  <!-- Domestic Animal Selection (shown only when domestic is selected) -->
+                  <div id="domestic_species_field" class="hidden">
+                      <label for="species_domestic" class="block text-sm font-medium text-gray-700 mb-1">
+                          Animal Species <span class="text-red-500">*</span>
+                      </label>
+                      <select id="species_domestic" name="species_domestic"
+                          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+                          <option value="" disabled selected>Select species</option>
+                          <option value="Cat" {{ old('species_domestic') == 'Cat' ? 'selected' : '' }}>Cat</option>
+                          <option value="Dog" {{ old('species_domestic') == 'Dog' ? 'selected' : '' }}>Dog</option>
+                      </select>
+                      <x-form-error name="species_domestic" />
+                  </div>
 
-              <div class="md:col-span-2">
-                <label for="reason" class="block text-sm font-medium text-gray-700 mb-1">
-                  Reason for Surrendering <span class="text-red-500">*</span>
-                </label>
-                <textarea id="reason" name="reason" placeholder="Please explain why you're surrendering this animal"
-                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  rows="4" required>{{ old('reason') }}</textarea>
-                <x-form-error name="reason" />
+                  <!-- Wild/Endangered/Other Animal Field (shown only when wild/endangered/other is selected) -->
+                  <div id="wild_species_field" class="hidden md:col-span-2">
+                      <label for="species_wild" class="block text-sm font-medium text-gray-700 mb-1">
+                          Animal Species <span class="text-red-500">*</span>
+                      </label>
+                      <input type="text" id="species_wild" name="species_wild" placeholder="Enter the type of animal (e.g., Bird, Snake, Turtle, etc.)"
+                          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
+                          value="{{ old('species_wild') }}" />
+                      <p class="text-xs text-gray-500 mt-1">Please specify the exact type of animal</p>
+                      <x-form-error name="species_wild" />
+                  </div>
+
+                  <!-- Hidden field to store the final species value -->
+                  <input type="hidden" id="species" name="species" value="{{ old('species') }}" />
+
+                  <div>
+                      <label for="pet_name" class="block text-sm font-medium text-gray-700 mb-1">
+                          Animal's Name (Optional)
+                      </label>
+                      <input type="text" id="pet_name" name="pet_name" placeholder="Enter the animal's name"
+                          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
+                          value="{{ old('pet_name') }}" />
+                      <x-form-error name="pet_name" />
+                  </div>
+
+                  <div>
+                      <label for="breed" class="block text-sm font-medium text-gray-700 mb-1">
+                          Breed (Optional)
+                      </label>
+                      <input type="text" id="breed" name="breed" placeholder="Enter the breed if known"
+                          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
+                          value="{{ old('breed') }}" />
+                      <x-form-error name="breed" />
+                  </div>
+
+                  <div>
+                      <label for="sex" class="block text-sm font-medium text-gray-700 mb-1">
+                          Sex <span class="text-red-500">*</span>
+                      </label>
+                      <select id="sex" name="sex"
+                          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
+                          required>
+                          <option value="" disabled {{ old('sex') ? '' : 'selected' }}>Select the sex</option>
+                          <option value="Male" {{ old('sex')=='Male' ? 'selected' : '' }}>Male</option>
+                          <option value="Female" {{ old('sex')=='Female' ? 'selected' : '' }}>Female</option>
+                          <option value="Unknown" {{ old('sex')=='Unknown' ? 'selected' : '' }}>Unknown</option>
+                      </select>
+                      <x-form-error name="sex" />
+                  </div>
+
+                  <div class="md:col-span-2">
+                      <label for="reason" class="block text-sm font-medium text-gray-700 mb-1">
+                          Reason for Surrendering <span class="text-red-500">*</span>
+                      </label>
+                      <textarea id="reason" name="reason" placeholder="Please explain why you're surrendering this animal"
+                          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
+                          rows="4" required>{{ old('reason') }}</textarea>
+                      <x-form-error name="reason" />
+                  </div>
               </div>
-            </div>
           </div>
 
           <!-- Section 3: Documentation -->
@@ -453,7 +524,7 @@
               <div class="p-4 bg-orange-50 rounded-lg border border-orange-100">
                 <div class="flex items-start gap-3">
                   <input type="checkbox" id="declaration" name="declaration" required
-                    class="mt-1 h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded">
+                    class="mt-1 h-4 w-4 text-orange-600 focus:ring-orange-500 bg-orange-200 border-orange-300 rounded">
                   <label for="declaration" class="block text-sm text-gray-700">
                     I certify that the information provided is true and accurate. I understand that by surrendering this animal, I transfer all ownership rights to the shelter and cannot reclaim the animal after completion. <span class="text-red-500">*</span>
                   </label>
@@ -464,7 +535,7 @@
               <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
                 <div class="flex items-start gap-3">
                   <input type="checkbox" name="terms_agreement" id="terms_agreement"
-                    class="mt-1 w-4 h-4 text-orange-500 bg-gray-100 border-gray-300 rounded focus:ring-orange-500 focus:ring-2" required />
+                    class="mt-1 w-4 h-4 text-orange-500 bg-orange-200 border-orange-300 rounded focus:ring-orange-500 focus:ring-2" required />
                   <label for="terms_agreement" class="text-sm text-gray-700 leading-relaxed">
                     I have read and agree to the <a href="/terms-and-conditions" target="_blank"
                       class="text-orange-600 hover:text-orange-700 font-medium underline">Terms and Conditions</a> and
@@ -676,8 +747,442 @@
       });
     }
 
+    function handleAnimalTypeChange(animalType) {
+        const domesticSpeciesField = document.getElementById('domestic_species_field');
+        const wildSpeciesField = document.getElementById('wild_species_field');
+        const domesticBanner = document.getElementById('domestic_banner');
+        const wildBanner = document.getElementById('wild_banner');
+        const speciesDomestic = document.getElementById('species_domestic');
+        const speciesWild = document.getElementById('species_wild');
+        const speciesHidden = document.getElementById('species');
+
+        // Hide all fields and banners first
+        domesticSpeciesField.classList.add('hidden');
+        wildSpeciesField.classList.add('hidden');
+        domesticBanner.classList.add('hidden');
+        wildBanner.classList.add('hidden');
+
+        // Clear species values and remove required attributes
+        speciesDomestic.value = '';
+        speciesWild.value = '';
+        speciesHidden.value = '';
+        speciesDomestic.required = false;
+        speciesWild.required = false;
+
+        // Show appropriate fields and banners based on selection
+        if (animalType === 'domestic') {
+            domesticSpeciesField.classList.remove('hidden');
+            domesticBanner.classList.remove('hidden');
+            speciesDomestic.required = true;
+        } else if (animalType === 'wild_endangered_other') {
+            wildSpeciesField.classList.remove('hidden');
+            wildBanner.classList.remove('hidden');
+            speciesWild.required = true;
+        }
+    }
+
+    // Update the hidden species field when either species input changes
+    function updateSpeciesValue() {
+        const animalType = document.getElementById('animal_type').value;
+        const speciesDomestic = document.getElementById('species_domestic');
+        const speciesWild = document.getElementById('species_wild');
+        const speciesHidden = document.getElementById('species');
+
+        if (animalType === 'domestic') {
+            speciesHidden.value = speciesDomestic.value;
+        } else if (animalType === 'wild_endangered_other') {
+            speciesHidden.value = speciesWild.value;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const animalTypeSelect = document.getElementById('animal_type');
+        const speciesDomestic = document.getElementById('species_domestic');
+        const speciesWild = document.getElementById('species_wild');
+
+        // Initialize on page load if there's a previous selection
+        const initialAnimalType = animalTypeSelect.value;
+        if (initialAnimalType) {
+            handleAnimalTypeChange(initialAnimalType);
+        }
+
+        // Add event listeners for species inputs
+        if (speciesDomestic) {
+            speciesDomestic.addEventListener('change', updateSpeciesValue);
+        }
+
+        if (speciesWild) {
+            speciesWild.addEventListener('input', updateSpeciesValue);
+        }
+
+        // Form validation before submission
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const animalType = document.getElementById('animal_type').value;
+                const speciesHidden = document.getElementById('species');
+                
+                if (!animalType) {
+                    e.preventDefault();
+                    alert('Please select the type of animal.');
+                    return;
+                }
+
+                if (!speciesHidden.value) {
+                    e.preventDefault();
+                    if (animalType === 'domestic') {
+                        alert('Please select the animal species.');
+                    } else {
+                        alert('Please enter the animal species.');
+                    }
+                    return;
+                }
+            });
+        }
+    });
+
     document.addEventListener('DOMContentLoaded', function() {
       setupImageUpload('animal_photos_input', 'animalPhotosPreviews', 'addAnimalPhotosBtn');
+    });
+
+    // PREVIEW
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.querySelector('form[data-preview-enabled]');
+      if (!form) return;
+
+      // Create preview modal HTML
+      const modalHTML = `
+        <div id="previewModal" class="fixed inset-0 bg-black bg-opacity-75 z-[60] hidden flex items-center justify-center p-4">
+          <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <!-- Modal Header -->
+            <div class="bg-orange-500 text-white px-6 py-4 flex items-center justify-between">
+              <h2 class="text-xl font-bold flex items-center">
+                <i class="ph-fill ph-eye mr-2"></i>Review Your Submission
+              </h2>
+              <button type="button" onclick="closePreviewModal()" class="text-white hover:text-gray-200 transition">
+                <i class="ph-fill ph-x text-2xl"></i>
+              </button>
+            </div>
+
+            <!-- Important Notice -->
+            <div class="px-6 py-4 bg-yellow-50 border-b border-yellow-200">
+              <div class="flex items-start gap-3">
+                <i class="ph-fill ph-warning text-yellow-600 text-2xl flex-shrink-0 mt-1"></i>
+                <div>
+                  <h3 class="font-semibold text-yellow-800 mb-1">Please Review Carefully</h3>
+                  <p class="text-sm text-yellow-700 leading-relaxed">
+                    Once submitted, you <strong>cannot edit</strong> this information. Please verify all details are correct. 
+                    If you need to make changes after submission, you'll need to cancel and resubmit your application.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal Body with Preview Content -->
+            <div id="previewContent" class="flex-1 overflow-y-auto px-6 py-4">
+              <!-- Content will be dynamically inserted here -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-4">
+              <button type="button" onclick="closePreviewModal()" 
+                class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium flex items-center gap-2">
+                <i class="ph-fill ph-arrow-left"></i>
+                Go Back & Edit
+              </button>
+              <button type="button" onclick="confirmAndSubmit()" 
+                class="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-yellow-400 hover:text-black transition font-medium flex items-center gap-2 shadow-md hover:shadow-lg">
+                <i class="ph-fill ph-check-circle"></i>
+                Confirm & Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Insert modal into body
+      document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+      // Override form submission
+      const originalSubmitButton = form.querySelector('button[type="submit"]');
+      if (!originalSubmitButton) return;
+
+      originalSubmitButton.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Validate form first
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        // Show preview modal
+        openPreviewModal();
+      });
+    });
+
+    function openPreviewModal() {
+      const form = document.querySelector('form[data-preview-enabled]');
+      const modal = document.getElementById('previewModal');
+      const content = document.getElementById('previewContent');
+      
+      if (!form || !modal || !content) return;
+
+      // Generate preview content based on form type
+      const formType = form.getAttribute('data-form-type');
+      let previewHTML = '';
+
+      switch(formType) {
+        case 'adoption':
+          previewHTML = generateAdoptionPreview(form);
+          break;
+        case 'surrender':
+          previewHTML = generateSurrenderPreview(form);
+          break;
+        case 'missing':
+          previewHTML = generateMissingPreview(form);
+          break;
+        case 'abuse':
+          previewHTML = generateAbusePreview(form);
+          break;
+      }
+
+      content.innerHTML = previewHTML;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Close preview modal
+    function closePreviewModal() {
+      const modal = document.getElementById('previewModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Confirm and actually submit the form
+    function confirmAndSubmit() {
+      const form = document.querySelector('form[data-preview-enabled]');
+      const confirmButton = document.querySelector('#previewModal button[onclick="confirmAndSubmit()"]');
+      
+      if (!form) return;
+
+      // Disable the confirm button and show loading state
+      if (confirmButton) {
+        confirmButton.disabled = true;
+        confirmButton.classList.add('opacity-50', 'cursor-not-allowed');
+        confirmButton.innerHTML = `
+          <svg class="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Submitting...
+        `;
+      }
+
+      // Disable the back button as well
+      const backButton = document.querySelector('#previewModal button[onclick="closePreviewModal()"]');
+      if (backButton) {
+        backButton.disabled = true;
+        backButton.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+
+      // Remove the preview prevention and submit
+      form.removeAttribute('data-preview-enabled');
+      form.submit();
+    }
+
+    // Helper function to create preview sections
+    function createPreviewSection(title, icon, fields) {
+      let html = `
+        <div class="mb-6">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200 flex items-center">
+            <i class="ph-fill ph-${icon} mr-2 text-orange-500"></i>${title}
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      `;
+
+      fields.forEach(field => {
+        const fullWidth = field.fullWidth ? 'md:col-span-2' : '';
+        html += `
+          <div class="${fullWidth}">
+            <p class="text-sm font-medium text-gray-600 mb-1">${field.label}</p>
+            <p class="text-base text-gray-900 bg-gray-50 px-3 py-2 rounded border border-gray-200">${field.value || 'Not provided'}</p>
+          </div>
+        `;
+      });
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      return html;
+    }
+
+    // Helper function to preview files
+    function createFilePreview(label, inputName, maxPreview = 3) {
+      const input = document.querySelector(`input[name="${inputName}"], input[name="${inputName}[]"]`);
+      if (!input || !input.files || input.files.length === 0) {
+        return `
+          <div class="mb-4">
+            <p class="text-sm font-medium text-gray-600 mb-2">${label}</p>
+            <p class="text-sm text-gray-500 italic">No files uploaded</p>
+          </div>
+        `;
+      }
+
+      let html = `
+        <div class="mb-4">
+          <p class="text-sm font-medium text-gray-600 mb-2">${label} (${input.files.length} file${input.files.length > 1 ? 's' : ''})</p>
+          <div class="grid grid-cols-3 gap-2">
+      `;
+
+      const filesToShow = Math.min(input.files.length, maxPreview);
+      for (let i = 0; i < filesToShow; i++) {
+        const file = input.files[i];
+        if (file.type.startsWith('image/')) {
+          const url = URL.createObjectURL(file);
+          html += `
+            <div class="relative">
+              <img src="${url}" class="w-full h-24 object-cover rounded border border-gray-300" />
+              <span class="absolute bottom-1 right-1 bg-black bg-opacity-50 text-white text-xs px-1 rounded">${i + 1}</span>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="flex items-center justify-center h-24 bg-gray-100 rounded border border-gray-300">
+              <i class="ph-fill ph-file text-gray-400 text-3xl"></i>
+            </div>
+          `;
+        }
+      }
+
+      if (input.files.length > maxPreview) {
+        html += `
+          <div class="flex items-center justify-center h-24 bg-gray-100 rounded border border-gray-300">
+            <span class="text-sm text-gray-600">+${input.files.length - maxPreview} more</span>
+          </div>
+        `;
+      }
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      return html;
+    }
+
+    // Generate adoption form preview
+    function generateAdoptionPreview(form) {
+      const formData = new FormData(form);
+      
+      let html = createPreviewSection('Personal Information', 'user-circle', [
+        { label: 'Full Name', value: formData.get('full_name') },
+        { label: 'Email', value: formData.get('email') },
+        { label: 'Birthdate', value: formData.get('birthdate') },
+        { label: 'Age', value: formData.get('age') },
+        { label: 'Contact Number', value: formData.get('contact_number') },
+        { label: 'Address', value: formData.get('address') },
+        { label: 'Civil Status', value: formData.get('civil_status') },
+        { label: 'Citizenship', value: formData.get('citizenship') }
+      ]);
+
+      html += createPreviewSection('Pet Information', 'paw-print', [
+        { label: 'Reason for Adoption', value: formData.get('reason_for_adoption'), fullWidth: true },
+        { label: 'Visit Veterinarian', value: formData.get('visit_veterinarian') },
+        { label: 'Existing Pets', value: formData.get('existing_pets') }
+      ]);
+
+      html += createFilePreview('Valid ID', 'valid_id', 1);
+
+      return html;
+    }
+
+    // Generate surrender form preview
+    function generateSurrenderPreview(form) {
+      const formData = new FormData(form);
+      
+      let html = createPreviewSection('Your Information', 'user-circle', [
+        { label: 'Full Name', value: formData.get('full_name') },
+        { label: 'Email', value: formData.get('email') },
+        { label: 'Birthdate', value: formData.get('birthdate') },
+        { label: 'Age', value: formData.get('age') },
+        { label: 'Contact Number', value: formData.get('contact_number') },
+        { label: 'Address', value: formData.get('address') },
+        { label: 'Civil Status', value: formData.get('civil_status') },
+        { label: 'Citizenship', value: formData.get('citizenship') }
+      ]);
+
+      html += createPreviewSection('Animal Information', 'paw-print', [
+        { label: 'Animal Type', value: formData.get('animal_type') === 'domestic' ? 'Domestic Animal (Cat/Dog)' : 'Wild/Endangered/Other Animal' },
+        { label: 'Species', value: formData.get('species') },
+        { label: 'Pet Name', value: formData.get('pet_name') || 'Not provided' },
+        { label: 'Breed', value: formData.get('breed') || 'Not provided' },
+        { label: 'Sex', value: formData.get('sex') },
+        { label: 'Reason for Surrendering', value: formData.get('reason'), fullWidth: true }
+      ]);
+
+      html += createFilePreview('Valid ID', 'valid_id', 1);
+      html += createFilePreview('Animal Photos', 'animal_photos[]', 5);
+
+      return html;
+    }
+
+    // Generate missing pet form preview
+    function generateMissingPreview(form) {
+      const formData = new FormData(form);
+      
+      let html = createPreviewSection('Your Information', 'user-circle', [
+        { label: 'Your Name', value: formData.get('owner_name') },
+        { label: 'Contact Number', value: formData.get('contact_no') }
+      ]);
+
+      html += createPreviewSection('Pet Information', 'paw-print', [
+        { label: 'Pet\'s Name', value: formData.get('pet_name') },
+        { label: 'Last Seen Date', value: formData.get('last_seen_date') },
+        { label: 'Last Seen Location', value: formData.get('last_seen_location'), fullWidth: true },
+        { label: 'Description', value: formData.get('pet_description'), fullWidth: true }
+      ]);
+
+      html += createFilePreview('Valid ID', 'valid_id', 1);
+      html += createFilePreview('Pet Photos', 'pet_photos[]', 5);
+      html += createFilePreview('Location Photos', 'location_photos[]', 5);
+
+      return html;
+    }
+
+    // Generate abuse/stray report preview
+    function generateAbusePreview(form) {
+      const formData = new FormData(form);
+      
+      let html = createPreviewSection('Reporter Information', 'user-circle', [
+        { label: 'Full Name', value: formData.get('full_name') || 'Anonymous' },
+        { label: 'Contact Number', value: formData.get('contact_no') }
+      ]);
+
+      html += createPreviewSection('Incident Information', 'map-pin', [
+        { label: 'Location', value: formData.get('incident_location') },
+        { label: 'Date', value: formData.get('incident_date') },
+        { label: 'Type of Animal', value: formData.get('species') },
+        { label: 'Animal Condition', value: formData.get('animal_condition') },
+        { label: 'Additional Notes', value: formData.get('additional_notes'), fullWidth: true }
+      ]);
+
+      html += createFilePreview('Valid ID', 'valid_id', 1);
+      html += createFilePreview('Incident Photos', 'incident_photos[]', 5);
+
+      return html;
+    }
+
+    // Close modal when clicking outside
+    document.addEventListener('click', function(e) {
+      const modal = document.getElementById('previewModal');
+      if (e.target === modal) {
+        closePreviewModal();
+      }
     });
   </script>
 </x-layout>

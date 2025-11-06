@@ -1,10 +1,9 @@
-import os
-
+# config_template.py
 DB_CONFIG = {
-    'username': os.getenv('DB_USERNAME', 'root'),
-    'password': os.getenv('DB_PASSWORD', ''),
-    'host': os.getenv('DB_HOST', 'localhost'),
-    'database': os.getenv('DB_DATABASE', 'orpawnage'),
+    'username': 'root',
+    'password': '!Admin0329',
+    'host': 'localhost',
+    'database': 'orpawnage',
     'dialect': 'mysql',
     'driver': 'pymysql'
 }

@@ -171,7 +171,7 @@
         @endif
 
         <!-- Form Start -->
-        <form id="reportForm" action="{{ route('report.animal.abuse') }}" method="POST" enctype="multipart/form-data" class="space-y-8">
+        <form id="reportForm" action="{{ route('report.animal.abuse') }}" method="POST" enctype="multipart/form-data" class="space-y-8" data-preview-enabled="true" data-form-type="abuse">
           @csrf
 
           @guest
@@ -339,7 +339,7 @@
               <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
                 <div class="flex items-start gap-3">
                   <input type="checkbox" name="terms_agreement" id="terms_agreement"
-                    class="mt-1 w-4 h-4 text-orange-500 bg-gray-100 border-gray-300 rounded focus:ring-orange-500 focus:ring-2"
+                    class="mt-1 w-4 h-4 text-orange-500 bg-orange-200 border-orange-300 rounded focus:ring-orange-500 focus:ring-2"
                     required />
                   <label for="terms_agreement" class="text-sm text-gray-700 leading-relaxed">
                     I have read and agree to the <a href="/terms-and-conditions" target="_blank"
@@ -539,6 +539,346 @@
       if (window.ResizeObserver) {
         const ro = new ResizeObserver(updateHeaderSpacer);
         if (header) ro.observe(header);
+      }
+    });
+
+    // PREVIEW
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.querySelector('form[data-preview-enabled]');
+      if (!form) return;
+
+      // Create preview modal HTML
+      const modalHTML = `
+        <div id="previewModal" class="fixed inset-0 bg-black bg-opacity-75 z-[60] hidden flex items-center justify-center p-4">
+          <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <!-- Modal Header -->
+            <div class="bg-orange-500 text-white px-6 py-4 flex items-center justify-between">
+              <h2 class="text-xl font-bold flex items-center">
+                <i class="ph-fill ph-eye mr-2"></i>Review Your Submission
+              </h2>
+              <button type="button" onclick="closePreviewModal()" class="text-white hover:text-gray-200 transition">
+                <i class="ph-fill ph-x text-2xl"></i>
+              </button>
+            </div>
+
+            <!-- Important Notice -->
+            <div class="px-6 py-4 bg-yellow-50 border-b border-yellow-200">
+              <div class="flex items-start gap-3">
+                <i class="ph-fill ph-warning text-yellow-600 text-2xl flex-shrink-0 mt-1"></i>
+                <div>
+                  <h3 class="font-semibold text-yellow-800 mb-1">Please Review Carefully</h3>
+                  <p class="text-sm text-yellow-700 leading-relaxed">
+                    Once submitted, you <strong>cannot edit</strong> this information. Please verify all details are correct. 
+                    If you need to make changes after submission, you'll need to cancel and resubmit your application.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal Body with Preview Content -->
+            <div id="previewContent" class="flex-1 overflow-y-auto px-6 py-4">
+              <!-- Content will be dynamically inserted here -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-4">
+              <button type="button" onclick="closePreviewModal()" 
+                class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium flex items-center gap-2">
+                <i class="ph-fill ph-arrow-left"></i>
+                Go Back & Edit
+              </button>
+              <button type="button" onclick="confirmAndSubmit()" 
+                class="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-yellow-400 hover:text-black transition font-medium flex items-center gap-2 shadow-md hover:shadow-lg">
+                <i class="ph-fill ph-check-circle"></i>
+                Confirm & Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Insert modal into body
+      document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+      // Override form submission
+      const originalSubmitButton = form.querySelector('button[type="submit"]');
+      if (!originalSubmitButton) return;
+
+      originalSubmitButton.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Validate form first
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        // Show preview modal
+        openPreviewModal();
+      });
+    });
+
+    function openPreviewModal() {
+      const form = document.querySelector('form[data-preview-enabled]');
+      const modal = document.getElementById('previewModal');
+      const content = document.getElementById('previewContent');
+      
+      if (!form || !modal || !content) return;
+
+      // Generate preview content based on form type
+      const formType = form.getAttribute('data-form-type');
+      let previewHTML = '';
+
+      switch(formType) {
+        case 'adoption':
+          previewHTML = generateAdoptionPreview(form);
+          break;
+        case 'surrender':
+          previewHTML = generateSurrenderPreview(form);
+          break;
+        case 'missing':
+          previewHTML = generateMissingPreview(form);
+          break;
+        case 'abuse':
+          previewHTML = generateAbusePreview(form);
+          break;
+      }
+
+      content.innerHTML = previewHTML;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Close preview modal
+    function closePreviewModal() {
+      const modal = document.getElementById('previewModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Confirm and actually submit the form
+    function confirmAndSubmit() {
+      const form = document.querySelector('form[data-preview-enabled]');
+      const confirmButton = document.querySelector('#previewModal button[onclick="confirmAndSubmit()"]');
+      
+      if (!form) return;
+
+      // Disable the confirm button and show loading state
+      if (confirmButton) {
+        confirmButton.disabled = true;
+        confirmButton.classList.add('opacity-50', 'cursor-not-allowed');
+        confirmButton.innerHTML = `
+          <svg class="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Submitting...
+        `;
+      }
+
+      // Disable the back button as well
+      const backButton = document.querySelector('#previewModal button[onclick="closePreviewModal()"]');
+      if (backButton) {
+        backButton.disabled = true;
+        backButton.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+
+      // Remove the preview prevention and submit
+      form.removeAttribute('data-preview-enabled');
+      form.submit();
+    }
+
+    // Helper function to create preview sections
+    function createPreviewSection(title, icon, fields) {
+      let html = `
+        <div class="mb-6">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200 flex items-center">
+            <i class="ph-fill ph-${icon} mr-2 text-orange-500"></i>${title}
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      `;
+
+      fields.forEach(field => {
+        const fullWidth = field.fullWidth ? 'md:col-span-2' : '';
+        html += `
+          <div class="${fullWidth}">
+            <p class="text-sm font-medium text-gray-600 mb-1">${field.label}</p>
+            <p class="text-base text-gray-900 bg-gray-50 px-3 py-2 rounded border border-gray-200">${field.value || 'Not provided'}</p>
+          </div>
+        `;
+      });
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      return html;
+    }
+
+    // Helper function to preview files
+    function createFilePreview(label, inputName, maxPreview = 3) {
+      const input = document.querySelector(`input[name="${inputName}"], input[name="${inputName}[]"]`);
+      if (!input || !input.files || input.files.length === 0) {
+        return `
+          <div class="mb-4">
+            <p class="text-sm font-medium text-gray-600 mb-2">${label}</p>
+            <p class="text-sm text-gray-500 italic">No files uploaded</p>
+          </div>
+        `;
+      }
+
+      let html = `
+        <div class="mb-4">
+          <p class="text-sm font-medium text-gray-600 mb-2">${label} (${input.files.length} file${input.files.length > 1 ? 's' : ''})</p>
+          <div class="grid grid-cols-3 gap-2">
+      `;
+
+      const filesToShow = Math.min(input.files.length, maxPreview);
+      for (let i = 0; i < filesToShow; i++) {
+        const file = input.files[i];
+        if (file.type.startsWith('image/')) {
+          const url = URL.createObjectURL(file);
+          html += `
+            <div class="relative">
+              <img src="${url}" class="w-full h-24 object-cover rounded border border-gray-300" />
+              <span class="absolute bottom-1 right-1 bg-black bg-opacity-50 text-white text-xs px-1 rounded">${i + 1}</span>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="flex items-center justify-center h-24 bg-gray-100 rounded border border-gray-300">
+              <i class="ph-fill ph-file text-gray-400 text-3xl"></i>
+            </div>
+          `;
+        }
+      }
+
+      if (input.files.length > maxPreview) {
+        html += `
+          <div class="flex items-center justify-center h-24 bg-gray-100 rounded border border-gray-300">
+            <span class="text-sm text-gray-600">+${input.files.length - maxPreview} more</span>
+          </div>
+        `;
+      }
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      return html;
+    }
+
+    // Generate adoption form preview
+    function generateAdoptionPreview(form) {
+      const formData = new FormData(form);
+      
+      let html = createPreviewSection('Personal Information', 'user-circle', [
+        { label: 'Full Name', value: formData.get('full_name') },
+        { label: 'Email', value: formData.get('email') },
+        { label: 'Birthdate', value: formData.get('birthdate') },
+        { label: 'Age', value: formData.get('age') },
+        { label: 'Contact Number', value: formData.get('contact_number') },
+        { label: 'Address', value: formData.get('address') },
+        { label: 'Civil Status', value: formData.get('civil_status') },
+        { label: 'Citizenship', value: formData.get('citizenship') }
+      ]);
+
+      html += createPreviewSection('Pet Information', 'paw-print', [
+        { label: 'Reason for Adoption', value: formData.get('reason_for_adoption'), fullWidth: true },
+        { label: 'Visit Veterinarian', value: formData.get('visit_veterinarian') },
+        { label: 'Existing Pets', value: formData.get('existing_pets') }
+      ]);
+
+      html += createFilePreview('Valid ID', 'valid_id', 1);
+
+      return html;
+    }
+
+    // Generate surrender form preview
+    function generateSurrenderPreview(form) {
+      const formData = new FormData(form);
+      
+      let html = createPreviewSection('Your Information', 'user-circle', [
+        { label: 'Full Name', value: formData.get('full_name') },
+        { label: 'Email', value: formData.get('email') },
+        { label: 'Birthdate', value: formData.get('birthdate') },
+        { label: 'Age', value: formData.get('age') },
+        { label: 'Contact Number', value: formData.get('contact_number') },
+        { label: 'Address', value: formData.get('address') },
+        { label: 'Civil Status', value: formData.get('civil_status') },
+        { label: 'Citizenship', value: formData.get('citizenship') }
+      ]);
+
+      html += createPreviewSection('Animal Information', 'paw-print', [
+        { label: 'Animal Type', value: formData.get('animal_type') === 'domestic' ? 'Domestic Animal (Cat/Dog)' : 'Wild/Endangered/Other Animal' },
+        { label: 'Species', value: formData.get('species') },
+        { label: 'Pet Name', value: formData.get('pet_name') || 'Not provided' },
+        { label: 'Breed', value: formData.get('breed') || 'Not provided' },
+        { label: 'Sex', value: formData.get('sex') },
+        { label: 'Reason for Surrendering', value: formData.get('reason'), fullWidth: true }
+      ]);
+
+      html += createFilePreview('Valid ID', 'valid_id', 1);
+      html += createFilePreview('Animal Photos', 'animal_photos[]', 5);
+
+      return html;
+    }
+
+    // Generate missing pet form preview
+    function generateMissingPreview(form) {
+      const formData = new FormData(form);
+      
+      let html = createPreviewSection('Your Information', 'user-circle', [
+        { label: 'Your Name', value: formData.get('owner_name') },
+        { label: 'Contact Number', value: formData.get('contact_no') }
+      ]);
+
+      html += createPreviewSection('Pet Information', 'paw-print', [
+        { label: 'Pet\'s Name', value: formData.get('pet_name') },
+        { label: 'Last Seen Date', value: formData.get('last_seen_date') },
+        { label: 'Last Seen Location', value: formData.get('last_seen_location'), fullWidth: true },
+        { label: 'Description', value: formData.get('pet_description'), fullWidth: true }
+      ]);
+
+      html += createFilePreview('Valid ID', 'valid_id', 1);
+      html += createFilePreview('Pet Photos', 'pet_photos[]', 5);
+      html += createFilePreview('Location Photos', 'location_photos[]', 5);
+
+      return html;
+    }
+
+    // Generate abuse/stray report preview
+    function generateAbusePreview(form) {
+      const formData = new FormData(form);
+      
+      let html = createPreviewSection('Reporter Information', 'user-circle', [
+        { label: 'Full Name', value: formData.get('full_name') || 'Anonymous' },
+        { label: 'Contact Number', value: formData.get('contact_no') }
+      ]);
+
+      html += createPreviewSection('Incident Information', 'map-pin', [
+        { label: 'Location', value: formData.get('incident_location') },
+        { label: 'Date', value: formData.get('incident_date') },
+        { label: 'Type of Animal', value: formData.get('species') },
+        { label: 'Animal Condition', value: formData.get('animal_condition') },
+        { label: 'Additional Notes', value: formData.get('additional_notes'), fullWidth: true }
+      ]);
+
+      html += createFilePreview('Valid ID', 'valid_id', 1);
+      html += createFilePreview('Incident Photos', 'incident_photos[]', 5);
+
+      return html;
+    }
+
+    // Close modal when clicking outside
+    document.addEventListener('click', function(e) {
+      const modal = document.getElementById('previewModal');
+      if (e.target === modal) {
+        closePreviewModal();
       }
     });
   </script>

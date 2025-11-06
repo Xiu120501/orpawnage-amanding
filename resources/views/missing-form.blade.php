@@ -167,7 +167,7 @@
         </div>
         @endif
 
-        <form method="POST" action="/report/missing-pet" id="missingForm" enctype="multipart/form-data" class="space-y-8">
+        <form method="POST" action="/report/missing-pet" id="missingForm" enctype="multipart/form-data" class="space-y-8" data-preview-enabled="true" data-form-type="missing">
           @csrf
 
           @guest
@@ -335,7 +335,7 @@
               <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
                 <div class="flex items-start gap-3">
                   <input type="checkbox" name="terms_agreement" id="terms_agreement"
-                    class="mt-1 w-4 h-4 text-orange-500 bg-gray-100 border-gray-300 rounded focus:ring-orange-500 focus:ring-2"
+                    class="mt-1 w-4 h-4 text-orange-500 bg-orange-200 border-orange-300 rounded focus:ring-orange-500 focus:ring-2"
                     required />
                   <label for="terms_agreement" class="text-sm text-gray-700 leading-relaxed">
                     I have read and agree to the <a href="/terms-and-conditions" target="_blank"
@@ -421,27 +421,24 @@
       document.getElementById('validIdModal').classList.add('hidden');
     }
 
+    // ADAPTED IMAGE UPLOAD FUNCTIONALITY FROM ABUSED-STRAY-FORM
     function setupImageUpload(inputId, previewContainerId, addButtonId, maxFiles = 5) {
         const input = document.getElementById(inputId);
         const previewContainer = document.getElementById(previewContainerId);
         const addMoreBtn = document.getElementById(addButtonId);
+        const dataTransfer = new DataTransfer();
 
         addMoreBtn.addEventListener('click', () => input.click());
 
         input.addEventListener('change', (event) => {
-            const files = Array.from(event.target.files);
-            
-            // Clear previous previews
-            previewContainer.innerHTML = '';
-            
-            // Check file count
-            if (files.length > maxFiles) {
-                alert(`You can upload a maximum of ${maxFiles} images. You selected ${files.length} files.`);
-                input.value = '';
+            const newFiles = Array.from(event.target.files);
+
+            if (dataTransfer.files.length + newFiles.length > maxFiles) {
+                alert(`You can upload a maximum of ${maxFiles} images.`);
                 return;
             }
 
-            files.forEach((file, index) => {
+            newFiles.forEach((file, index) => {
                 if (!file.type.match('image.*')) {
                     alert(`File ${file.name} is not an image. Please select image files only.`);
                     return;
@@ -458,11 +455,30 @@
 
                     const removeBtn = document.createElement('i');
                     removeBtn.className = 'absolute top-[-3px] right-[-1px] text-white rounded-full p-1 text-sm ph-fill ph-x-circle hover:text-red-400 cursor-pointer bg-black bg-opacity-50';
-                    removeBtn.title = 'Remove all images';
+                    removeBtn.title = 'Remove this image';
                     removeBtn.onclick = function () {
-                        previewContainer.innerHTML = '';
-                        input.value = '';
-                        addMoreBtn.innerHTML = `<i class="ph-fill ph-plus-circle"></i> Add Pet Photos`;
+                        previewDiv.remove();
+
+                        const updated = new DataTransfer();
+                        for (let i = 0; i < dataTransfer.items.length; i++) {
+                            if (dataTransfer.items[i].getAsFile() !== file) {
+                                updated.items.add(dataTransfer.items[i].getAsFile());
+                            }
+                        }
+
+                        dataTransfer.items.clear();
+                        for (let i = 0; i < updated.items.length; i++) {
+                            dataTransfer.items.add(updated.items[i].getAsFile());
+                        }
+
+                        input.files = dataTransfer.files;
+                        
+                        // Update button text
+                        if (dataTransfer.files.length === 0) {
+                            addMoreBtn.innerHTML = `<i class="ph-fill ph-plus-circle"></i> Add ${previewContainerId.includes('pet') ? 'Pet' : 'Location'} Photos`;
+                        } else {
+                            addMoreBtn.innerHTML = `<i class="ph-fill ph-plus-circle"></i> Add ${previewContainerId.includes('pet') ? 'Pet' : 'Location'} Photos (${dataTransfer.files.length}/${maxFiles})`;
+                        }
                     };
 
                     previewDiv.appendChild(img);
@@ -470,16 +486,21 @@
                     previewContainer.appendChild(previewDiv);
                 };
                 reader.readAsDataURL(file);
+
+                dataTransfer.items.add(file);
             });
 
+            input.files = dataTransfer.files;
+            
             // Update button text
-            if (files.length > 0) {
-                addMoreBtn.innerHTML = `<i class="ph-fill ph-plus-circle"></i> Add Pet Photos (${files.length}/${maxFiles})`;
+            if (dataTransfer.files.length > 0) {
+                addMoreBtn.innerHTML = `<i class="ph-fill ph-plus-circle"></i> Add ${previewContainerId.includes('pet') ? 'Pet' : 'Location'} Photos (${dataTransfer.files.length}/${maxFiles})`;
             }
         });
     }
 
     document.addEventListener('DOMContentLoaded', function() {
+      // Initialize image upload functionality for both pet photos and location photos
       setupImageUpload('pet_photos_input', 'petPhotosPreviews', 'addPetPhotosBtn');
       setupImageUpload('location_photos_input', 'locationPhotosPreviews', 'addLocationPhotosBtn');
 
@@ -508,5 +529,212 @@
         }
       });
     });
+
+    // PREVIEW
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.querySelector('form[data-preview-enabled]');
+      if (!form) return;
+
+      // Create preview modal HTML
+      const modalHTML = `
+        <div id="previewModal" class="fixed inset-0 bg-black bg-opacity-75 z-[60] hidden flex items-center justify-center p-4">
+          <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <!-- Modal Header -->
+            <div class="bg-orange-500 text-white px-6 py-4 flex items-center justify-between">
+              <h2 class="text-xl font-bold flex items-center">
+                <i class="ph-fill ph-eye mr-2"></i>Review Your Submission
+              </h2>
+              <button type="button" onclick="closePreviewModal()" class="text-white hover:text-gray-200 transition">
+                <i class="ph-fill ph-x text-2xl"></i>
+              </button>
+            </div>
+
+            <!-- Important Notice -->
+            <div class="px-6 py-4 bg-yellow-50 border-b border-yellow-200">
+              <div class="flex items-start gap-3">
+                <i class="ph-fill ph-warning text-yellow-600 text-2xl flex-shrink-0 mt-1"></i>
+                <div>
+                  <h3 class="font-semibold text-yellow-800 mb-1">Please Review Carefully</h3>
+                  <p class="text-sm text-yellow-700 leading-relaxed">
+                    Once submitted, you <strong>cannot edit</strong> this information. Please verify all details are correct. 
+                    If you need to make changes after submission, you'll need to cancel and resubmit your application.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal Body with Preview Content -->
+            <div id="previewContent" class="flex-1 overflow-y-auto px-6 py-4">
+              <!-- Content will be dynamically inserted here -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-4">
+              <button type="button" onclick="closePreviewModal()" 
+                class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium flex items-center gap-2">
+                <i class="ph-fill ph-arrow-left"></i>
+                Go Back & Edit
+              </button>
+              <button type="button" onclick="confirmAndSubmit()" 
+                class="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-yellow-400 hover:text-black transition font-medium flex items-center gap-2 shadow-md hover:shadow-lg">
+                <i class="ph-fill ph-check-circle"></i>
+                Confirm & Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Insert modal into body
+      document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+      // Override form submission
+      const originalSubmitButton = form.querySelector('button[type="submit"]');
+      if (!originalSubmitButton) return;
+
+      originalSubmitButton.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Validate form first
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        // Show preview modal
+        openPreviewModal();
+      });
+    });
+
+    function openPreviewModal() {
+      const form = document.querySelector('form[data-preview-enabled]');
+      const modal = document.getElementById('previewModal');
+      const content = document.getElementById('previewContent');
+      
+      if (!form || !modal || !content) return;
+
+      // Generate preview content based on form type
+      const formType = form.getAttribute('data-form-type');
+      let previewHTML = '';
+
+      switch(formType) {
+        case 'adoption':
+          previewHTML = generateAdoptionPreview(form);
+          break;
+        case 'surrender':
+          previewHTML = generateSurrenderPreview(form);
+          break;
+        case 'missing':
+          previewHTML = generateMissingPreview(form);
+          break;
+        case 'abuse':
+          previewHTML = generateAbusePreview(form);
+          break;
+      }
+
+      content.innerHTML = previewHTML;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById('previewModal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+
+    function confirmAndSubmit() {
+      const form = document.querySelector('form[data-preview-enabled]');
+      if (form) {
+        form.submit();
+      }
+    }
+
+    function generateMissingPreview(form) {
+      const formData = new FormData(form);
+      
+      return `
+        <div class="space-y-6">
+          <!-- Owner Information -->
+          <div>
+            <h3 class="text-lg font-semibold text-gray-800 mb-3 pb-2 border-b border-gray-200 flex items-center">
+              <i class="ph-fill ph-user-circle mr-2 text-orange-500"></i>Your Information
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Your Name</p>
+                <p class="font-medium">${formData.get('owner_name') || 'Not provided'}</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Contact Number</p>
+                <p class="font-medium">${formData.get('contact_no') || 'Not provided'}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pet Information -->
+          <div>
+            <h3 class="text-lg font-semibold text-gray-800 mb-3 pb-2 border-b border-gray-200 flex items-center">
+              <i class="ph-fill ph-paw-print mr-2 text-orange-500"></i>Pet Information
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Pet's Name</p>
+                <p class="font-medium">${formData.get('pet_name') || 'Not provided'}</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Last Seen Date</p>
+                <p class="font-medium">${formData.get('last_seen_date') || 'Not provided'}</p>
+              </div>
+              <div class="md:col-span-2">
+                <p class="text-sm text-gray-600 mb-1">Last Seen Location</p>
+                <p class="font-medium">${formData.get('last_seen_location') || 'Not provided'}</p>
+              </div>
+              <div class="md:col-span-2">
+                <p class="text-sm text-gray-600 mb-1">Description</p>
+                <p class="font-medium whitespace-pre-line">${formData.get('pet_description') || 'Not provided'}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documentation -->
+          <div>
+            <h3 class="text-lg font-semibold text-gray-800 mb-3 pb-2 border-b border-gray-200 flex items-center">
+              <i class="ph-fill ph-file mr-2 text-orange-500"></i>Documentation
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Valid ID</p>
+                <p class="font-medium text-green-600">✓ Uploaded</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Pet Photos</p>
+                <p class="font-medium text-green-600">✓ Uploaded</p>
+              </div>
+              <div class="md:col-span-2">
+                <p class="text-sm text-gray-600 mb-1">Location Photos</p>
+                <p class="font-medium">${formData.get('location_photos[]') ? '✓ Uploaded' : 'Not provided'}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agreements -->
+          <div>
+            <h3 class="text-lg font-semibold text-gray-800 mb-3 pb-2 border-b border-gray-200 flex items-center">
+              <i class="ph-fill ph-hand-palm mr-2 text-orange-500"></i>Agreements
+            </h3>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3">
+                <i class="ph-fill ph-check-circle text-green-500 text-xl mt-1"></i>
+                <div>
+                  <p class="font-medium text-gray-800">Terms and Conditions Agreement</p>
+                  <p class="text-sm text-gray-600">You have agreed to our Terms and Conditions and Privacy Policy</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
   </script>
 </x-layout>

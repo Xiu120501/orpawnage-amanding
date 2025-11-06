@@ -7,6 +7,7 @@ use App\Models\AdoptionApplication;
 use App\Models\Pet;
 use App\Notifications\AdoptionStatusNotification;
 use App\Notifications\PetAdoptionAnnouncement;
+use App\Notifications\PetAvailableAgainNotification;
 use App\Traits\Auditable;
 use Carbon\Carbon;
 use DateTime;
@@ -123,11 +124,21 @@ class AdoptionApplicationController extends Controller
 
         $applicationLimitReached = $applicationCount >= self::APPLICATION_LIMIT;
 
+        // Check if pet has been adopted or is selected for adoption
+        $adoptionStatus = AdoptionApplication::where('pet_id', $pet->id)
+            ->whereIn('status', ['picked up', 'to be scheduled', 'adoption on-going'])
+            ->first();
+
+        $isPetAdopted = $adoptionStatus && $adoptionStatus->status === 'picked up';
+        $isPetSelectedForAdoption = $adoptionStatus && in_array($adoptionStatus->status, ['to be scheduled', 'adoption on-going']);
+
         return view('adoption-form', [
             'pet' => $pet,
             'hasPendingApplication' => $hasPendingApplication,
             'applicationLimitReached' => $applicationLimitReached,
-            'isPetArchived' => $isPetArchived
+            'isPetArchived' => $isPetArchived,
+            'isPetAdopted' => $isPetAdopted,
+            'isPetSelectedForAdoption' => $isPetSelectedForAdoption
         ]);
     }
 
@@ -373,8 +384,11 @@ class AdoptionApplicationController extends Controller
         ]);
 
         $application = AdoptionApplication::with(['user', 'pet'])->findOrFail($request->application_id);
-
         $oldStatus = $application->status;
+
+        // Check if this was a "to be scheduled" or "adoption on-going" application being rejected
+        $wasSelectedApplicant = in_array($oldStatus, ['to be scheduled', 'adoption on-going']);
+
         $application->update([
             'status' => 'rejected',
             'reject_reason' => $request->reject_reason,
@@ -399,7 +413,60 @@ class AdoptionApplicationController extends Controller
 
         $application->user->notify(new AdoptionStatusNotification($application->id));
 
+        if ($wasSelectedApplicant) {
+            $notifiedCount = $this->notifyPreviouslyRejectedApplicants($application);
+            $message = $notifiedCount > 0
+                ? "Adoption application rejected. {$notifiedCount} previously rejected applicant(s) have been notified that this pet is available again."
+                : "Adoption application rejected.";
+            return redirect()->back()->with('success', $message);
+        }
+
         return redirect()->back()->with('success', 'Adoption application rejected.');
+    }
+
+    /**
+     * Notify applicants who were rejected because another applicant was selected
+     */
+    private function notifyPreviouslyRejectedApplicants($rejectedApplication)
+    {
+        // Find all applicants who were rejected with the specific reason
+        $previouslyRejectedApplicants = AdoptionApplication::with('user')
+            ->where('pet_id', $rejectedApplication->pet_id)
+            ->where('id', '!=', $rejectedApplication->id)
+            ->where('status', 'rejected')
+            ->where('reject_reason', 'Another applicant has been selected to move forward with the adoption process.')
+            ->get();
+
+        $notifiedCount = 0;
+        foreach ($previouslyRejectedApplicants as $applicant) {
+            // Only notify if the pet is still available and not archived
+            if ($rejectedApplication->pet && !$rejectedApplication->pet->archived_at) {
+                $applicant->user->notify(
+                    new PetAvailableAgainNotification(
+                        $rejectedApplication->pet_id,
+                        $rejectedApplication->pet->pet_name ?? 'a pet you were interested in'
+                    )
+                );
+                $notifiedCount++;
+            }
+        }
+
+        // Update audit trail to include notification info
+        if ($notifiedCount > 0) {
+            $this->recordAuditTrail(
+                'notify_rejected_applicants',
+                "Notified {$notifiedCount} previously rejected applicants about pet availability",
+                [
+                    'pet_id' => $rejectedApplication->pet_id,
+                    'pet_name' => $rejectedApplication->pet->pet_name,
+                    'notified_count' => $notifiedCount,
+                    'rejected_application_id' => $rejectedApplication->id
+                ],
+                request()
+            );
+        }
+
+        return $notifiedCount;
     }
 
     public function cancel(Request $request, AdoptionApplication $application)

@@ -227,17 +227,17 @@
     <!-- Reports Grid -->
     <div class="space-y-4">
       @foreach($missingReports as $report)
-      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow" id="report-{{ $report->id }}">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow" id="report-{{ $report->id }}" data-report-id="{{ $report->id }}">
         <div class="p-4">
           <div class="flex flex-col lg:flex-row gap-4">
             <!-- Pet Image + Details (side by side on mobile, left column on desktop) -->
             <div class="flex gap-4 lg:flex-1">
               <!-- Pet Image -->
-              <a href="{{ $report->status === 'approved' ? '/missing-pets/' . $report->slug : asset('storage/' . json_decode($report->pet_photos)[0]) }}" target="_blank"
-                class="flex-shrink-0 w-24 h-24 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
+              <div class="flex-shrink-0 w-24 h-24 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group cursor-zoom-in"
+                   onclick="openFullSize('{{ asset('storage/' . json_decode($report->pet_photos)[0]) }}', {{ $report->id }})">
                 <img src="{{ asset('storage/' . json_decode($report->pet_photos)[0]) }}" alt="{{ $report->pet_name }}"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
-              </a>
+              </div>
 
               <!-- Report Details -->
               <div class="flex-1 min-w-0 space-y-2">
@@ -322,11 +322,11 @@
                       <span class="text-gray-500 w-24 flex-shrink-0">Pet Photos:</span>
                       <div class="flex flex-wrap gap-2">
                           @foreach(json_decode($report->pet_photos) as $index => $photo)
-                          <a href="{{ asset('storage/' . $photo) }}" target="_blank"
-                              class="w-16 h-16 rounded-lg overflow-hidden border border-gray-300 hover:border-blue-500 transition shadow-sm">
+                          <div class="w-16 h-16 rounded-lg overflow-hidden border border-gray-300 hover:border-blue-500 transition shadow-sm cursor-zoom-in"
+                               onclick="openFullSize('{{ asset('storage/' . $photo) }}', {{ $report->id }})">
                               <img src="{{ asset('storage/' . $photo) }}" alt="Pet photo {{ $index + 1 }}"
                                   class="w-full h-full object-cover hover:scale-105 transition-transform duration-200">
-                          </a>
+                          </div>
                           @endforeach
                       </div>
                   </div>
@@ -335,13 +335,13 @@
                   @if($report->location_photos)
                   <div class="flex items-start">
                     <span class="text-gray-500 w-24 flex-shrink-0">Location Photos:</span>
-                    <div class="flex flex-wrap gap-1">
+                    <div class="flex flex-wrap gap-2">
                       @foreach(json_decode($report->location_photos) as $index => $photo)
-                      <a href="{{ asset('storage/' . $photo) }}" target="_blank"
-                        class="w-12 h-12 rounded overflow-hidden border border-gray-300 hover:border-blue-500 transition">
+                      <div class="w-16 h-16 rounded-lg overflow-hidden border border-gray-300 hover:border-blue-500 transition shadow-sm cursor-zoom-in"
+                           onclick="openFullSize('{{ asset('storage/' . $photo) }}', {{ $report->id }})">
                         <img src="{{ asset('storage/' . $photo) }}" alt="Location photo {{ $index + 1 }}"
-                          class="w-full h-full object-cover">
-                      </a>
+                          class="w-full h-full object-cover hover:scale-105 transition-transform duration-200">
+                      </div>
                       @endforeach
                     </div>
                   </div>
@@ -353,34 +353,42 @@
 
           <!-- Action Buttons -->
           <div class="mt-3 pt-3 border-t border-gray-200 flex flex-wrap gap-2">
-            @if($report->status === 'approved')
-            @php
-            $lastReposted = $report->last_reposted_at ?? $report->created_at;
-            $daysSince = now()->diffInDays($lastReposted);
-            $daysRemaining = max(0, 5 - (int)$daysSince);
-            $canRepost = $daysSince >= 5;
-            @endphp
-            
-            <button type="button" onclick="showFoundModal('{{ $report->id }}', '{{ $report->report_number }}')"
-              class="px-3 py-1.5 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition">
-              <i class="ph-fill ph-check-square mr-1"></i>Mark as Found
-            </button>
-            
-            <form method="POST" action="{{ route('missing.repost') }}" class="inline-block">
-              @csrf
-              <input type="hidden" name="report_id" value="{{ $report->id }}">
-              <button type="submit" {{ !$canRepost ? 'disabled' : '' }}
-                class="px-3 py-1.5 text-xs {{ $canRepost ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-400 cursor-not-allowed' }} text-white rounded transition"
-                title="{{ !$canRepost ? 'Available in ' . $daysRemaining . ' day(s)' : 'Repost to top' }}">
-                <i class="ph-fill ph-arrow-clockwise mr-1"></i>Repost {{ !$canRepost ? '(' . $daysRemaining . 'd)' : '' }}
-              </button>
-            </form>
-            @endif
+          @if($report->status === 'approved')
+          @php
+          $lastReposted = $report->last_reposted_at ?? $report->created_at;
+          // Calculate the date when reposting becomes available
+          $availableAt = \Carbon\Carbon::parse($lastReposted)->addDays(5);
+          $canRepost = now()->gte($availableAt); // Check if now is greater than or equal to available date
 
-            <a href="{{ asset('storage/' . $report->valid_id_path) }}" target="_blank"
+          if (!$canRepost) {
+              $buttonText = "Repost on " . $availableAt->format('M j g:i A');
+              $tooltipText = "Available on " . $availableAt->format('M j, Y \\a\\t g:i A');
+          } else {
+              $buttonText = "Repost";
+              $tooltipText = "Repost to top";
+          }
+          @endphp
+
+          <button type="button" onclick="showFoundModal('{{ $report->id }}', '{{ $report->report_number }}')"
+            class="px-3 py-1.5 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition">
+            <i class="ph-fill ph-check-square mr-1"></i>Mark as Found
+          </button>
+
+          <form method="POST" action="{{ route('missing.repost') }}" class="inline-block">
+            @csrf
+            <input type="hidden" name="report_id" value="{{ $report->id }}">
+            <button type="submit" {{ !$canRepost ? 'disabled' : '' }}
+              class="px-3 py-1.5 text-xs {{ $canRepost ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-400 cursor-not-allowed' }} text-white rounded transition"
+              title="{{ $tooltipText }}">
+              <i class="ph-fill ph-arrow-clockwise mr-1"></i>{{ $buttonText }}
+            </button>
+          </form>
+          @endif
+
+            <button type="button" onclick="openFullSize('{{ asset('storage/' . $report->valid_id_path) }}', {{ $report->id }})"
               class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-center">
-              <i class="ph-fill ph-image mr-1"></i>View ID
-            </a>
+              <i class="ph-fill ph-image mr-1"></i>View Valid ID
+            </button>
 
             <button type="button" onclick="showDeleteModal('{{ $report->id }}', '{{ $report->report_number }}')"
               class="px-3 py-1.5 text-xs border border-red-300 text-red-600 rounded hover:bg-red-50 transition ml-auto">
@@ -414,6 +422,43 @@
   <div id="copyToast" class="fixed bottom-4 left-4 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
     <i class="ph-fill ph-check-circle text-green-400"></i>
     <span class="whitespace-nowrap">Report number copied!</span>
+  </div>
+
+  <!-- Full Size Image Modal -->
+  <div id="fullSizeModal" class="fixed inset-0 bg-black/90 z-50 hidden flex-col items-center justify-center p-4">
+    <!-- Image Container -->
+    <div class="relative flex-1 flex items-center justify-center w-full max-h-full pt-12">
+      <div class="relative group">
+        <img id="fullSizeImage" src="" alt="Full size view" 
+          class="max-w-[90vw] max-h-[calc(100vh-16rem)] object-contain rounded-lg">
+        
+        <!-- Previous Button -->
+        <button onclick="navigateFullSize(-1)"
+          class="absolute left-2 top-1/2 -translate-y-1/2 z-10 text-white hover:text-yellow-400 transition-all bg-black/50 hover:bg-black/70 rounded-full p-3 opacity-0 group-hover:opacity-100">
+          <i class="ph ph-caret-left text-2xl"></i>
+        </button>
+        
+        <!-- Next Button -->
+        <button onclick="navigateFullSize(1)"
+          class="absolute right-2 top-1/2 -translate-y-1/2 z-10 text-white hover:text-yellow-400 transition-all bg-black/50 hover:bg-black/70 rounded-full p-3 opacity-0 group-hover:opacity-100">
+          <i class="ph ph-caret-right text-2xl"></i>
+        </button>
+        
+        <!-- Close Button - Top Right of Image -->
+        <button onclick="closeFullSize()"
+          class="absolute top-2 right-2 w-8 h-8 flex items-center justify-center text-white hover:text-yellow-400 transition-colors bg-black/80 hover:bg-black rounded-full shadow-lg border border-white/20">
+          <i class="ph ph-x text-base"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Bottom Info - Centered -->
+    <div class="flex flex-col items-center justify-center gap-2 py-6 w-full">
+      <div class="bg-black/70 text-white px-4 py-2 rounded-full text-sm backdrop-blur-sm">
+        <span id="imageCounter">1 / 1</span>
+      </div>
+      <div id="imageType" class="bg-black/70 text-white px-3 py-1 rounded-full text-xs backdrop-blur-sm"></div>
+    </div>
   </div>
 
   <!-- Mark as Found Modal -->
@@ -463,36 +508,35 @@
   </div>
 
   <script>
+    let currentFullSizeIndex = 0;
+    let fullSizeImages = [];
+    let currentReportId = null;
+
     function copyToClipboard(text, element) {
       navigator.clipboard.writeText(text).then(function() {
-        // Show toast notification
         const toast = document.getElementById('copyToast');
         toast.classList.remove('translate-y-20', 'opacity-0');
         toast.classList.add('translate-y-0', 'opacity-100');
         
-        // Visual feedback on the element
         const originalText = element.innerHTML;
         element.innerHTML = text + ' <i class="ph-fill ph-check text-sm ml-1 text-green-600"></i>';
         element.classList.add('text-green-600');
         
-        // Hide toast after 3 seconds
         setTimeout(function() {
           toast.classList.remove('translate-y-0', 'opacity-100');
           toast.classList.add('translate-y-20', 'opacity-0');
         }, 3000);
         
-        // Reset element after 2 seconds
         setTimeout(function() {
           element.innerHTML = originalText;
           element.classList.remove('text-green-600');
         }, 2000);
       }).catch(function(err) {
-        alert('Failed to copy: ' + err);
+        console.error('Failed to copy: ' + err);
       });
     }
 
     function toggleReportDetails(id) {
-      // Only toggle on mobile (not on desktop)
       if (window.innerWidth >= 1024) return;
       
       const details = document.getElementById('report-details-' + id);
@@ -509,6 +553,95 @@
       }
     }
 
+    function openFullSize(imageSrc, reportId) {
+      const modal = document.getElementById('fullSizeModal');
+      const fullSizeImage = document.getElementById('fullSizeImage');
+      
+      currentReportId = reportId;
+      
+      // Get the specific report element using the data attribute
+      const reportElement = document.querySelector(`[data-report-id="${reportId}"]`);
+      if (!reportElement) return;
+      
+      // Collect all images from THIS SPECIFIC report only
+      fullSizeImages = [];
+      const imageTypes = [];
+      
+      // Get report details section within this report
+      const detailsSection = reportElement.querySelector(`#report-details-${reportId}`);
+      if (detailsSection) {
+        // Pet photos
+        const petPhotos = detailsSection.querySelectorAll('img[alt^="Pet photo"]');
+        petPhotos.forEach(img => {
+          fullSizeImages.push(img.src);
+          imageTypes.push('Pet Photo');
+        });
+        
+        // Location photos
+        const locationPhotos = detailsSection.querySelectorAll('img[alt^="Location photo"]');
+        locationPhotos.forEach(img => {
+          fullSizeImages.push(img.src);
+          imageTypes.push('Location Photo');
+        });
+      }
+      
+      // Find the clicked image index
+      currentFullSizeIndex = fullSizeImages.findIndex(src => src === imageSrc);
+      
+      // If it's the valid ID (not found in pet/location photos)
+      if (currentFullSizeIndex === -1) {
+        fullSizeImages.push(imageSrc);
+        imageTypes.push('Valid ID');
+        currentFullSizeIndex = fullSizeImages.length - 1;
+      }
+      
+      // Store image types for display
+      window.imageTypes = imageTypes;
+      
+      fullSizeImage.src = imageSrc;
+      updateImageInfo();
+      
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeFullSize() {
+      const modal = document.getElementById('fullSizeModal');
+      modal.classList.remove('flex');
+      modal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+
+    function navigateFullSize(direction) {
+      currentFullSizeIndex += direction;
+      
+      // Loop around
+      if (currentFullSizeIndex < 0) {
+        currentFullSizeIndex = fullSizeImages.length - 1;
+      } else if (currentFullSizeIndex >= fullSizeImages.length) {
+        currentFullSizeIndex = 0;
+      }
+      
+      const fullSizeImage = document.getElementById('fullSizeImage');
+      fullSizeImage.src = fullSizeImages[currentFullSizeIndex];
+      updateImageInfo();
+    }
+
+    function updateImageInfo() {
+      const counter = document.getElementById('imageCounter');
+      const typeLabel = document.getElementById('imageType');
+      
+      counter.textContent = `${currentFullSizeIndex + 1} / ${fullSizeImages.length}`;
+      
+      if (window.imageTypes && window.imageTypes[currentFullSizeIndex]) {
+        typeLabel.textContent = window.imageTypes[currentFullSizeIndex];
+        typeLabel.style.display = 'block';
+      } else {
+        typeLabel.style.display = 'none';
+      }
+    }
+
     function showFoundModal(id, reportNumber) {
       document.getElementById('foundReportId').value = id;
       document.getElementById('foundMessage').textContent = `Mark report ${reportNumber} as found?`;
@@ -521,6 +654,33 @@
       document.getElementById('deleteForm').action = `/transactions/missing-status/${reportId}`;
       document.getElementById('deleteModal').classList.remove('hidden');
     }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function(event) {
+      const modal = document.getElementById('fullSizeModal');
+      if (!modal.classList.contains('hidden')) {
+        if (event.key === 'Escape') {
+          closeFullSize();
+        } else if (event.key === 'ArrowLeft') {
+          navigateFullSize(-1);
+        } else if (event.key === 'ArrowRight') {
+          navigateFullSize(1);
+        }
+      }
+
+      // Close other modals with escape
+      if (event.key === 'Escape') {
+        document.getElementById('foundModal')?.classList.add('hidden');
+        document.getElementById('deleteModal')?.classList.add('hidden');
+      }
+    });
+
+    // Click outside to close modals
+    document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
+      if (event.target === this) {
+        closeFullSize();
+      }
+    });
 
     document.addEventListener('DOMContentLoaded', function() {  
       // Modal event listeners
@@ -540,14 +700,6 @@
         document.getElementById('deleteModal').classList.add('hidden');
       });
 
-      // Close modals with Escape key
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          document.getElementById('foundModal')?.classList.add('hidden');
-          document.getElementById('deleteModal')?.classList.add('hidden');
-        }
-      });
-
       // Close when clicking outside
       document.getElementById('foundModal')?.addEventListener('click', (e) => {
         if (e.target === document.getElementById('foundModal')) {
@@ -559,6 +711,17 @@
         if (e.target === document.getElementById('deleteModal')) {
           document.getElementById('deleteModal').classList.add('hidden');
         }
+      });
+
+      document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
+          // Get the image and its container
+          const fullSizeImage = document.getElementById('fullSizeImage');
+          const imageContainer = fullSizeImage?.parentElement;
+          
+          // Close if click is NOT on the image or its direct container
+          if (fullSizeImage && imageContainer && !imageContainer.contains(event.target)) {
+              closeFullSize();
+          }
       });
     });
   </script>

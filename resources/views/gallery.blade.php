@@ -279,8 +279,28 @@
       prevBtn.addEventListener('click', showPrev);
       nextBtn.addEventListener('click', showNext);
       modal.addEventListener('click', function(e) {
-        if (e.target === modal) closeModalFn();
+        // Check if click is directly on the modal backdrop (the dark space)
+        // or on any element that's NOT the image, buttons, or caption
+        const modalImage = document.getElementById('modalImage');
+        const prevBtn = document.getElementById('prevImage');
+        const nextBtn = document.getElementById('nextImage');
+        const closeBtn = document.getElementById('closeModal');
+        const modalCaption = document.getElementById('modalCaption');
+        
+        // Create an array of all elements that should NOT close the modal
+        const nonClosingElements = [modalImage, prevBtn, nextBtn, closeBtn, modalCaption];
+        
+        // Check if the click target is any of these elements or their children
+        const isClickOnContent = nonClosingElements.some(element => 
+          element && (element === e.target || element.contains(e.target))
+        );
+        
+        // Close modal if click is NOT on any of the content elements
+        if (!isClickOnContent) {
+          closeModalFn();
+        }
       });
+      
       document.addEventListener('keydown', function(e) {
         if (modal.classList.contains('hidden')) return;
         if (e.key === 'Escape') closeModalFn();

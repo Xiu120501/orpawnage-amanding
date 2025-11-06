@@ -80,8 +80,11 @@ class SurrenderApplicationController extends Controller
       'address' => ['required', 'string', 'max:500'],
       'civil_status' => ['required', 'string'],
       'citizenship' => ['required', 'string'],
+
+      // New animal type validation
+      'animal_type' => ['required', 'string', 'in:domestic,wild_endangered_other'],
+      'species' => ['required', 'string', 'max:255'],
       'pet_name' => ['nullable', 'string', 'max:255'],
-      'species' => ['required', 'string'],
       'breed' => ['nullable', 'string', 'max:255'],
       'sex' => ['required', 'string', 'in:Male,Female,Unknown'],
       'reason' => ['required', 'string', 'max:1000'],
@@ -91,7 +94,12 @@ class SurrenderApplicationController extends Controller
       'declaration' => ['required', 'accepted'],
     ]);
 
+    // Add custom validation for species based on animal type
     $validator->after(function ($validator) use ($request) {
+      if ($request->animal_type === 'domestic' && !in_array($request->species, ['Cat', 'Dog'])) {
+        $validator->errors()->add('species', 'For domestic animals, please select either Cat or Dog.');
+      }
+
       if ($request->birthdate) {
         $birthdate = new \DateTime($request->birthdate);
         $today = new \DateTime();

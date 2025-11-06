@@ -758,9 +758,14 @@
 
     // Click outside to close modals
     document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
-      if (event.target === this) {
-        closeFullSize();
-      }
+        // Get the image and its container
+        const fullSizeImage = document.getElementById('fullSizeImage');
+        const imageContainer = fullSizeImage?.parentElement;
+        
+        // Close if click is NOT on the image or its direct container
+        if (fullSizeImage && imageContainer && !imageContainer.contains(event.target)) {
+            closeFullSize();
+        }
     });
 
     // Handle all form submissions and auto-disable buttons

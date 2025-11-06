@@ -47,6 +47,12 @@ class SurrenderStatusNotification extends Notification implements ShouldQueue
       ->greeting('Hello ' . $application->full_name . ',')
       ->line('**Transaction #:** ' . $transactionNumber);
 
+    if ($application->animal_type === 'domestic') {
+      $mailMessage->line('**Animal Type:** Domestic Animal (Please bring to our office)');
+    } else {
+      $mailMessage->line('**Animal Type:** Wild/Endangered/Other (We will arrange retrieval)');
+    }
+
     if ($application->pet_name) {
       $mailMessage->line('**Animal Name:** ' . $application->pet_name);
     }
@@ -76,10 +82,10 @@ class SurrenderStatusNotification extends Notification implements ShouldQueue
 
       case 'completed':
         $mailMessage
-          ->line('í¿¡ Your surrender process is now **complete**.')
+          ->line('ï¿½ï¿½ï¿½ Your surrender process is now **complete**.')
           ->line('**Completion Date:** ' . $application->updated_at->format('F j, Y'))
           ->line("Thank you for responsibly surrendering your animal.")
-          ->line('í°¾ We will provide proper care for the animal and work to find it a new home if appropriate.');
+          ->line('ï¿½ï¿½ï¿½ We will provide proper care for the animal and work to find it a new home if appropriate.');
         break;
 
       case 'rejected':

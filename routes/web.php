@@ -215,11 +215,9 @@ Route::middleware(['auth', 'verified', 'check.banned'])->group(function () {
         Route::post('/{id}/resend-surrender-email', [SurrenderApplicationController::class, 'resendEmail']);
     });
 
-    // Certificate downloads for users
-    Route::get('/adoption/certificate/{application}/download', [AdoptionCertificateController::class, 'downloadCertificate'])
-        ->name('adoption.certificate.download');
-    Route::get('/adoption/vaccination-card/{application}/download', [AdoptionCertificateController::class, 'downloadVaccinationCard'])
-        ->name('adoption.vaccination-card.download');
+    // User: Download pet card
+    Route::get('/adoption/pet-card/{application}/download', [AdoptionCertificateController::class, 'downloadPetCard'])
+        ->name('adoption.pet-card.download');
 
     // Profile Settings
     Route::prefix('settings')->group(function () {
@@ -286,9 +284,13 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
     Route::post('/admin/adoption-applications/add-note', [AdoptionApplicationController::class, 'addNote'])
         ->name('admin.adoption-applications.add-note');
 
-    // Admin: Email certificates to adopter
-    Route::post('/admin/adoption-applications/email-certificates', [AdoptionCertificateController::class, 'emailCertificates'])
-        ->name('adoption.certificates.email');
+    // Attach, email, and delete pet card
+    Route::post('/admin/adoption-applications/attach-pet-card', [AdoptionCertificateController::class, 'attachPetCard'])
+        ->name('adoption.pet-card.attach');
+    Route::post('/admin/adoption-applications/email-pet-card', [AdoptionCertificateController::class, 'emailPetCard'])
+        ->name('adoption.pet-card.email');
+    Route::delete('/admin/adoption-applications/delete-pet-card', [AdoptionCertificateController::class, 'deletePetCard'])
+        ->name('adoption.pet-card.delete');
 
     // Abuse Reports
     Route::get('/admin/abused-or-stray-pets', [AnimalAbuseReportController::class, 'index'])->name('Manage Abused or Stray Pet Reports');

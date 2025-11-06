@@ -967,6 +967,17 @@
         }
     });
 
+    document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
+        // Get the image and its container
+        const fullSizeImage = document.getElementById('fullSizeImage');
+        const imageContainer = fullSizeImage?.parentElement;
+        
+        // Close if click is NOT on the image or its direct container
+        if (fullSizeImage && imageContainer && !imageContainer.contains(event.target)) {
+            closeFullSize();
+        }
+    });
+
     // Clear bulk selection when navigating away or refreshing
     window.addEventListener('beforeunload', function() {
         selectedPosts.clear();

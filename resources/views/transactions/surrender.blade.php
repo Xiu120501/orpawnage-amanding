@@ -7,65 +7,75 @@
 
     <!-- Surrender Process Steps - Card Layout -->
     <div class="mb-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        <!-- Step 1 -->
-        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
-            <h4 class="font-semibold text-gray-800 text-sm">Submit Form</h4>
-          </div>
-          <p class="text-xs text-gray-700">Complete the surrender application with all required information about you and your animal.</p>
-        </div>
-
-        <!-- Step 2 -->
-        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
-            <h4 class="font-semibold text-gray-800 text-sm">Confirm (24h)</h4>
-          </div>
-          <p class="text-xs text-gray-700">Check your email and confirm within <strong>24 hours</strong> or application auto-cancels.</p>
-        </div>
-
-        <!-- Step 3 -->
-        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
-            <h4 class="font-semibold text-gray-800 text-sm">Review & Contact</h4>
-          </div>
-          <p class="text-xs text-gray-700">Our team reviews your application and contacts you to arrange drop-off or animal retrieval.</p>
-        </div>
-
-        <!-- Step 4 -->
-        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
-            <h4 class="font-semibold text-gray-800 text-sm">Verification</h4>
-          </div>
-          <p class="text-xs text-gray-700">Bring valid ID and transaction number. We'll verify information and complete the handover.</p>
-        </div>
-
-        <!-- Step 5 -->
-        <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">5</div>
-            <h4 class="font-semibold text-gray-800 text-sm">Complete</h4>
-          </div>
-          <p class="text-xs text-gray-700">Surrender is finalized. You'll receive confirmation and your animal begins care with us.</p>
-        </div>
-
-        <!-- Info Banner -->
-        <div class="md:col-span-2 lg:col-span-5">
-          <div class="bg-pink-500/10 border border-pink-400 rounded-lg p-4">
-            <div class="flex items-center gap-3">
-              <i class="ph-fill ph-heart text-pink-700 text-xl flex-shrink-0"></i>
-              <div>
-                <h4 class="font-semibold text-pink-700 text-sm mb-1">Need Help?</h4>
-                <p class="text-xs text-pink-700">Check your emails carefully, meet all deadlines, and bring required documents for verification. If you have questions at any stage, contact us.</p>
-              </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- Step 1 -->
+            <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
+                    <h4 class="font-semibold text-gray-800 text-sm">Submit Form</h4>
+                </div>
+                <p class="text-xs text-gray-700">Complete the surrender application with animal type and all required information.</p>
             </div>
-          </div>
+
+            <!-- Step 2 -->
+            <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
+                    <h4 class="font-semibold text-gray-800 text-sm">Confirm (24h)</h4>
+                </div>
+                <p class="text-xs text-gray-700">Check your email and confirm within <strong>24 hours</strong> or application auto-cancels.</p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
+                    <h4 class="font-semibold text-gray-800 text-sm">Review & Contact</h4>
+                </div>
+                <p class="text-xs text-gray-700">
+                    Our team reviews your application and contacts you for:<br>
+                    • Domestic: Office drop-off instructions<br>
+                    • Wild/Other: Retrieval arrangement
+                </p>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
+                    <h4 class="font-semibold text-gray-800 text-sm">Handover</h4>
+                </div>
+                <p class="text-xs text-gray-700">
+                    <strong>Domestic:</strong> Bring animal to office with ID<br>
+                    <strong>Wild/Other:</strong> Our team retrieves from your location
+                </p>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">5</div>
+                    <h4 class="font-semibold text-gray-800 text-sm">Complete</h4>
+                </div>
+                <p class="text-xs text-gray-700">Surrender is finalized. You'll receive confirmation and your animal begins care with us.</p>
+            </div>
+
+            <!-- Info Banner -->
+            <div class="md:col-span-2 lg:col-span-5">
+                <div class="bg-pink-500/10 border border-pink-400 rounded-lg p-4">
+                    <div class="flex items-center gap-3">
+                        <i class="ph-fill ph-heart text-pink-700 text-xl flex-shrink-0"></i>
+                        <div>
+                            <h4 class="font-semibold text-pink-700 text-sm mb-1">Process Depends on Animal Type</h4>
+                            <p class="text-xs text-pink-700">
+                                <strong>Domestic Animals (Cats/Dogs):</strong> You bring to our office<br>
+                                <strong>Wild/Endangered/Other Animals:</strong> Our team retrieves from your location - No need transport yourself
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
 
     <!-- Global Alerts -->
@@ -133,7 +143,7 @@
     </div>
     @endif
 
-    <!-- Status Tabs Section - Replace the existing status tabs in surrender.blade.php -->
+    <!-- Status Tabs Section -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
       <div class="border-b border-gray-200">
         <nav class="flex overflow-x-auto scrollbar-hidden" aria-label="Tabs">
@@ -256,14 +266,14 @@
     <!-- Applications Grid -->
     <div class="space-y-4">
       @foreach($applications as $application)
-      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow" data-application-id="{{ $application->id }}">
         <div class="p-4">
           <div class="flex flex-col lg:flex-row gap-4">
             <!-- Animal Image + Details -->
             <div class="flex gap-4 lg:flex-1">
               <!-- Animal Image -->
-              <a href="{{ $application->animal_photos ? asset('storage/' . json_decode($application->animal_photos)[0]) : '#' }}" target="_blank"
-                class="flex-shrink-0 w-24 h-24 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
+              <div class="flex-shrink-0 w-24 h-24 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group cursor-zoom-in"
+                   onclick="openFullSize('{{ $application->animal_photos ? asset('storage/' . json_decode($application->animal_photos)[0]) : '#' }}', {{ $application->id }})">
                 @if($application->animal_photos)
                 <img src="{{ asset('storage/' . json_decode($application->animal_photos)[0]) }}" alt="{{ $application->pet_name ?? 'Animal' }}"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
@@ -272,7 +282,7 @@
                   <i class="ph-fill ph-paw-print text-4xl text-gray-400"></i>
                 </div>
                 @endif
-              </a>
+              </div>
 
               <!-- Animal Details -->
               <div class="flex-1 min-w-0 space-y-2">
@@ -301,6 +311,16 @@
                   <div>
                     <span class="text-gray-500">Name:</span>
                     <span class="text-gray-900 font-medium ml-1">{{ ucfirst($application->pet_name ?? 'Unnamed') }}</span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Animal Type:</span>
+                    <span class="text-gray-900 ml-1">
+                        @if($application->animal_type === 'domestic')
+                            Domestic Animal (Bring to Office)
+                        @else
+                            Wild/Endangered/Other (We Retrieve)
+                        @endif
+                    </span>
                   </div>
                   <div>
                     <span class="text-gray-500">Species:</span>
@@ -405,11 +425,11 @@
                   </button>
                   <div id="photos-{{ $application->id }}" class="hidden mt-2 flex flex-wrap gap-2">
                     @foreach(json_decode($application->animal_photos) as $index => $photo)
-                    <a href="{{ asset('storage/' . $photo) }}" target="_blank"
-                      class="w-16 h-16 rounded-lg overflow-hidden border border-gray-300 hover:border-blue-500 transition">
+                    <div class="w-16 h-16 rounded-lg overflow-hidden border border-gray-300 hover:border-blue-500 transition shadow-sm cursor-zoom-in"
+                         onclick="openFullSize('{{ asset('storage/' . $photo) }}', {{ $application->id }})">
                       <img src="{{ asset('storage/' . $photo) }}" alt="Animal photo {{ $index + 1 }}"
-                        class="w-full h-full object-cover">
-                    </a>
+                        class="w-full h-full object-cover hover:scale-105 transition-transform duration-200">
+                    </div>
                     @endforeach
                   </div>
                 </div>
@@ -427,10 +447,10 @@
             </button>
             @endif
 
-            <a href="{{ asset('storage/' . $application->valid_id_path) }}" target="_blank"
+            <button type="button" onclick="openFullSize('{{ asset('storage/' . $application->valid_id_path) }}', {{ $application->id }})"
               class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-center">
               <i class="ph-fill ph-image mr-1"></i>View ID
-            </a>
+            </button>
           </div>
 
           @if($application->status === 'completed')
@@ -466,6 +486,43 @@
     <span class="whitespace-nowrap">Transaction number copied!</span>
   </div>
 
+  <!-- Full Size Image Modal -->
+  <div id="fullSizeModal" class="fixed inset-0 bg-black/90 z-50 hidden flex-col items-center justify-center p-4">
+    <!-- Image Container -->
+    <div class="relative flex-1 flex items-center justify-center w-full max-h-full pt-12">
+      <div class="relative group">
+        <img id="fullSizeImage" src="" alt="Full size view" 
+          class="max-w-[90vw] max-h-[calc(100vh-16rem)] object-contain rounded-lg">
+        
+        <!-- Previous Button -->
+        <button onclick="navigateFullSize(-1)"
+          class="absolute left-2 top-1/2 -translate-y-1/2 z-10 text-white hover:text-blue-400 transition-all bg-black/50 hover:bg-black/70 rounded-full p-3 opacity-0 group-hover:opacity-100">
+          <i class="ph ph-caret-left text-2xl"></i>
+        </button>
+        
+        <!-- Next Button -->
+        <button onclick="navigateFullSize(1)"
+          class="absolute right-2 top-1/2 -translate-y-1/2 z-10 text-white hover:text-blue-400 transition-all bg-black/50 hover:bg-black/70 rounded-full p-3 opacity-0 group-hover:opacity-100">
+          <i class="ph ph-caret-right text-2xl"></i>
+        </button>
+        
+        <!-- Close Button - Top Right of Image -->
+        <button onclick="closeFullSize()"
+          class="absolute top-2 right-2 w-8 h-8 flex items-center justify-center text-white hover:text-blue-400 transition-colors bg-black/80 hover:bg-black rounded-full shadow-lg border border-white/20">
+          <i class="ph ph-x text-base"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Bottom Info - Centered -->
+    <div class="flex flex-col items-center justify-center gap-2 py-6 w-full">
+      <div class="bg-black/70 text-white px-4 py-2 rounded-full text-sm backdrop-blur-sm">
+        <span id="imageCounter">1 / 1</span>
+      </div>
+      <div id="imageType" class="bg-black/70 text-white px-3 py-1 rounded-full text-xs backdrop-blur-sm"></div>
+    </div>
+  </div>
+
   <!-- Resend Confirmation Modal -->
   <div id="resendModal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
     <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
@@ -487,6 +544,10 @@
   </div>
 
   <script>
+    let currentFullSizeIndex = 0;
+    let fullSizeImages = [];
+    let currentApplicationId = null;
+
     function copyToClipboard(text, element) {
       navigator.clipboard.writeText(text).then(function() {
         // Show toast notification
@@ -561,11 +622,114 @@
       }
     }
 
+    function openFullSize(imageSrc, applicationId) {
+      const modal = document.getElementById('fullSizeModal');
+      const fullSizeImage = document.getElementById('fullSizeImage');
+      
+      currentApplicationId = applicationId;
+      
+      // Get the specific application element using the data attribute
+      const applicationElement = document.querySelector(`[data-application-id="${applicationId}"]`);
+      if (!applicationElement) return;
+      
+      // Collect all images from THIS SPECIFIC application only
+      fullSizeImages = [];
+      const imageTypes = [];
+      
+      // Get animal photos from the photos section within this application
+      const photosContainer = applicationElement.querySelector(`#photos-${applicationId}`);
+      if (photosContainer) {
+        const animalPhotos = photosContainer.querySelectorAll('img[alt^="Animal photo"]');
+        animalPhotos.forEach(img => {
+          fullSizeImages.push(img.src);
+          imageTypes.push('Animal Photo');
+        });
+      }
+      
+      // Find the clicked image index
+      currentFullSizeIndex = fullSizeImages.findIndex(src => src === imageSrc);
+      
+      // If it's the valid ID (not found in animal photos)
+      if (currentFullSizeIndex === -1) {
+        fullSizeImages.push(imageSrc);
+        imageTypes.push('Valid ID');
+        currentFullSizeIndex = fullSizeImages.length - 1;
+      }
+      
+      // Store image types for display
+      window.imageTypes = imageTypes;
+      
+      fullSizeImage.src = imageSrc;
+      updateImageInfo();
+      
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeFullSize() {
+      const modal = document.getElementById('fullSizeModal');
+      modal.classList.remove('flex');
+      modal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+
+    function navigateFullSize(direction) {
+      currentFullSizeIndex += direction;
+      
+      // Loop around
+      if (currentFullSizeIndex < 0) {
+        currentFullSizeIndex = fullSizeImages.length - 1;
+      } else if (currentFullSizeIndex >= fullSizeImages.length) {
+        currentFullSizeIndex = 0;
+      }
+      
+      const fullSizeImage = document.getElementById('fullSizeImage');
+      fullSizeImage.src = fullSizeImages[currentFullSizeIndex];
+      updateImageInfo();
+    }
+
+    function updateImageInfo() {
+      const counter = document.getElementById('imageCounter');
+      const typeLabel = document.getElementById('imageType');
+      
+      counter.textContent = `${currentFullSizeIndex + 1} / ${fullSizeImages.length}`;
+      
+      if (window.imageTypes && window.imageTypes[currentFullSizeIndex]) {
+        typeLabel.textContent = window.imageTypes[currentFullSizeIndex];
+        typeLabel.style.display = 'block';
+      } else {
+        typeLabel.style.display = 'none';
+      }
+    }
+
     function openResendModal(appId) {
       const form = document.getElementById('resendForm');
       form.action = `/transactions/${appId}/resend-surrender-email`;
       document.getElementById('resendModal').classList.remove('hidden');
     }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function(event) {
+      const modal = document.getElementById('fullSizeModal');
+      if (!modal.classList.contains('hidden')) {
+        if (event.key === 'Escape') {
+          closeFullSize();
+        } else if (event.key === 'ArrowLeft') {
+          navigateFullSize(-1);
+        } else if (event.key === 'ArrowRight') {
+          navigateFullSize(1);
+        }
+      }
+
+      // Close resend modal with escape
+      if (event.key === 'Escape') {
+        const resendModal = document.getElementById('resendModal');
+        if (resendModal && !resendModal.classList.contains('hidden')) {
+          resendModal.classList.add('hidden');
+        }
+      }
+    });
 
     // Handle all form submissions and auto-disable buttons
     document.addEventListener('DOMContentLoaded', function() {
@@ -604,18 +768,22 @@
         document.getElementById('resendModal').classList.add('hidden');
       });
 
-      // Close modals on escape key
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          document.getElementById('resendModal')?.classList.add('hidden');
-        }
-      });
-
       // Close modals on background click
       document.getElementById('resendModal')?.addEventListener('click', (e) => {
         if (e.target === e.currentTarget) {
           e.currentTarget.classList.add('hidden');
         }
+      });
+
+      document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
+          // Get the image and its container
+          const fullSizeImage = document.getElementById('fullSizeImage');
+          const imageContainer = fullSizeImage?.parentElement;
+          
+          // Close if click is NOT on the image or its direct container
+          if (fullSizeImage && imageContainer && !imageContainer.contains(event.target)) {
+              closeFullSize();
+          }
       });
     });
   </script>
