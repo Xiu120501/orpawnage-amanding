@@ -1174,7 +1174,7 @@
                       <x-form-error name="settings_delete_current_password" />
                     </div>
                     <div class="pt-3 flex justify-end">
-                      <button type="submit"
+                      <button type="button" onclick="showDeleteConfirmation(event)"
                         class="px-5 py-2.5 bg-red-500 text-white text-sm font-medium rounded-lg hover:bg-red-600 transition duration-300 flex items-center justify-center shadow">
                         <i class="ph-fill ph-warning-circle mr-2"></i>Delete Account Permanently
                       </button>
@@ -1193,6 +1193,76 @@
             <!-- End Tab content -->
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Account Confirmation Modal -->
+  <div id="deleteConfirmationModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <!-- Background overlay -->
+    <div class="fixed inset-0 bg-gray-900 opacity-75" aria-hidden="true"></div>
+
+    <!-- Modal content -->
+    <div class="relative bg-white rounded-lg shadow-xl transform transition-all max-w-md w-full">
+      <!-- Modal header -->
+      <div class="bg-red-50 px-6 py-4 border-b border-red-200 rounded-t-lg">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+            <i class="ph-fill ph-warning text-red-600 text-2xl"></i>
+          </div>
+          <div class="ml-4">
+            <h3 class="text-lg font-semibold text-red-900">Delete Account?</h3>
+            <p class="text-sm text-red-700">This action cannot be undone</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal body -->
+      <div class="px-6 py-4">
+        <div class="space-y-3">
+          <p class="text-sm text-gray-700">
+            Are you absolutely sure you want to delete your account? This will:
+          </p>
+          <ul class="text-sm text-gray-600 space-y-2 ml-4">
+            <li class="flex items-start">
+              <i class="ph-fill ph-x-circle text-red-500 mt-0.5 mr-2"></i>
+              <span>Permanently delete all your data</span>
+            </li>
+            <li class="flex items-start">
+              <i class="ph-fill ph-x-circle text-red-500 mt-0.5 mr-2"></i>
+              <span>Remove all your adoption applications</span>
+            </li>
+            <li class="flex items-start">
+              <i class="ph-fill ph-x-circle text-red-500 mt-0.5 mr-2"></i>
+              <span>Cancel any pending transactions</span>
+            </li>
+            <li class="flex items-start">
+              <i class="ph-fill ph-x-circle text-red-500 mt-0.5 mr-2"></i>
+              <span>This action is <strong>irreversible</strong></span>
+            </li>
+          </ul>
+          
+          <div class="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded-r-lg mt-4">
+            <div class="flex items-center">
+              <i class="ph-fill ph-warning text-yellow-500 text-lg mr-2"></i>
+              <p class="text-sm text-yellow-800">
+                Make sure you've saved any important information before proceeding.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal footer -->
+      <div class="bg-gray-50 px-6 py-4 rounded-b-lg flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+        <button type="button" onclick="closeDeleteConfirmation()" 
+          class="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-4 focus:ring-gray-200 transition-colors">
+          <i class="ph-fill ph-arrow-left mr-2"></i>Cancel
+        </button>
+        <button type="button" onclick="confirmAccountDeletion()" id="confirmDeleteButton"
+          class="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:ring-4 focus:ring-red-300 transition-colors">
+          <i class="ph-fill ph-trash mr-2"></i>Yes, Delete My Account
+        </button>
       </div>
     </div>
   </div>
@@ -1388,16 +1458,6 @@
       this.submit();
     });
 
-    document.getElementById('deleteAccountForm')?.addEventListener('submit', function(e) {
-      e.preventDefault();
-
-      const submitButton = this.querySelector('button[type="submit"]');
-      submitButton.disabled = true;
-      submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i> Processing...';
-
-      this.submit();
-    });
-
     document.getElementById('passwordSetupForm')?.addEventListener('submit', function(e) {
       e.preventDefault();
 
@@ -1483,6 +1543,37 @@
         });
       }
     });
+
+    // Show delete confirmation modal
+    function showDeleteConfirmation(event) {
+      event.preventDefault();
+      document.getElementById('deleteConfirmationModal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    // Close delete confirmation modal
+    function closeDeleteConfirmation() {
+      document.getElementById('deleteConfirmationModal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    // Confirm and submit the delete form
+    function confirmAccountDeletion() {
+      const confirmButton = document.getElementById('confirmDeleteButton');
+      const deleteForm = document.getElementById('deleteAccountForm');
+      const submitButton = deleteForm.querySelector('button[type="submit"]');
+      
+      // Disable the confirmation button
+      confirmButton.disabled = true;
+      confirmButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Deleting...';
+      
+      // Disable the original submit button  
+      submitButton.disabled = true;
+      submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Processing...';
+      
+      // Submit the form
+      deleteForm.submit();
+    }
   </script>
 
   <!-- Bug Report Button - Only show on non-admin pages -->

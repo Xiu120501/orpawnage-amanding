@@ -1,6 +1,6 @@
 <div
   class="relative bg-white w-full mx-auto rounded-xl shadow-sm overflow-hidden group hover:shadow-md transition-all duration-200 border border-gray-200"
-  wire:poll.20s>
+  wire:poll.1s>
 
   <!-- Mobile: Link to view page -->
   <a href="/services/{{ $pet->slug }}/adoption-form" class="block relative md:hidden">
@@ -26,7 +26,7 @@
     <div class="absolute top-2 right-2">
       <span class="bg-black/60 text-white text-[10px] px-2 py-1 rounded flex items-center">
         <i class="ph-fill ph-clock mr-1"></i>
-        {{ \Carbon\Carbon::parse($pet->created_at)->diffForHumans() }}
+        {{ \Carbon\Carbon::parse($pet->created_at)->diffForHumans(['short' => true]) }}
       </span>
     </div>
   </a>

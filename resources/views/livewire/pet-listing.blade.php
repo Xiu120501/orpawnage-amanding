@@ -33,7 +33,7 @@
 
   <div class="flex gap-6">
     <!-- LEFT SIDEBAR FILTERS -->
-    <aside id="filterSidebar" class="fixed lg:static inset-0 z-50 lg:z-0 w-full lg:w-64 bg-white lg:bg-transparent -translate-x-full lg:translate-x-0 transition-transform duration-300">
+    <aside wire:ignore id="filterSidebar" class="fixed lg:static inset-0 z-50 lg:z-0 w-full lg:w-64 bg-white lg:bg-transparent -translate-x-full lg:translate-x-0 transition-transform duration-300">
       <!-- Mobile Overlay -->
       <div onclick="toggleMobileFilters()" class="lg:hidden absolute inset-0 bg-black/50 -z-10"></div>
       
@@ -218,22 +218,24 @@
         {{ $pets->appends(request()->except('page'))->links() }}
       </div>
 
-      <!-- Pet Cards Grid Container -->
-      @if ($pets->count() > 0)
-      <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-        @foreach ($pets as $pet)
-        @include('partials.pet-card', ['pet' => $pet])
-        @endforeach
+      <!-- Pet Cards Grid Container with polling -->
+      <div wire:poll.5s>
+        @if ($pets->count() > 0)
+        <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+          @foreach ($pets as $pet)
+          @include('partials.pet-card', ['pet' => $pet])
+          @endforeach
+        </div>
+        @else
+        <!-- No Pets Found Message -->
+        <div class="text-center text-black mt-10">
+          <p class="text-lg font-semibold">
+            No pets found matching your filters.
+          </p>
+          <p class="text-xl">Try adjusting your search criteria.</p>
+        </div>
+        @endif
       </div>
-      @else
-      <!-- No Pets Found Message -->
-      <div class="text-center text-black mt-10">
-        <p class="text-lg font-semibold">
-          No pets found matching your filters.
-        </p>
-        <p class="text-xl">Try adjusting your search criteria.</p>
-      </div>
-      @endif
     </div>
   </div>
 </div>
