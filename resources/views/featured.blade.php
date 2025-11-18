@@ -61,7 +61,7 @@
       </div>
 
       @if ($featuredPets->count() > 0)
-      <div class="container mx-auto px-4 pb-8">
+      <div class="container mx-auto px-2 pb-8">
 
         <!-- Info Banner -->
         <div class="mb-8 p-4 bg-white border border-orange-200 rounded-xl shadow-sm" id="pets">

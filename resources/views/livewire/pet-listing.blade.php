@@ -33,7 +33,7 @@
 
   <div class="flex gap-6">
     <!-- LEFT SIDEBAR FILTERS -->
-    <aside wire:ignore id="filterSidebar" class="fixed lg:static inset-0 z-50 lg:z-0 w-full lg:w-64 bg-white lg:bg-transparent -translate-x-full lg:translate-x-0 transition-transform duration-300">
+    <aside wire:ignore id="filterSidebar" class="fixed lg:static inset-0 z-50 lg:z-0 w-full lg:w-52 bg-white lg:bg-transparent -translate-x-full lg:translate-x-0 transition-transform duration-300">
       <!-- Mobile Overlay -->
       <div onclick="toggleMobileFilters()" class="lg:hidden absolute inset-0 bg-black/50 -z-10"></div>
       

@@ -45,12 +45,10 @@ class UserController extends Controller
                 $query->whereNull('email_verified_at');
                 break;
             case 'banned':
-                $query->where('is_banned', true)
-                    ->where('isAdmin', false);
+                $query->where('is_banned', true);
                 break;
             case 'temporarily_banned':
-                $query->where('is_temporarily_banned', true)
-                    ->where('isAdmin', false);
+                $query->where('is_temporarily_banned', true);
                 break;
             case 'all':
                 // No additional filters for 'all'
@@ -68,7 +66,8 @@ class UserController extends Controller
         // Apply sorting
         $query->orderBy('created_at', $direction);
 
-        $users = $query->paginate(15);
+        $perPage = request()->get('per_page', 12);
+        $users = $query->paginate($perPage);
 
         // Get audit trails for superadmin (only if user is superadmin)
         $auditTrails = collect();

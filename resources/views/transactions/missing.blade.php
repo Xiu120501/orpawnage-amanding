@@ -1,8 +1,19 @@
 <x-transactions-layout>
   <div class="max-w-[1600px] mx-auto">
-    <div class="mb-6">
-      <h1 class="text-2xl font-bold text-gray-900">My Missing Pet Reports</h1>
-      <p class="text-sm text-gray-600 mt-1">Track and manage your missing pet reports</p>
+    <div class="mb-6 flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">My Missing Pet Reports</h1>
+        <p class="text-sm text-gray-600 mt-1">Track and manage your missing pet reports</p>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <button id="adoptions-refresh-btn" onclick="window.location.reload()"
+          class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 active:scale-95 transition-shadow shadow-sm"
+          title="Refresh page">
+          <i class="ph ph-arrows-clockwise text-lg"></i>
+          <span class="hidden sm:inline">Refresh</span>
+        </button>
+      </div>
     </div>
 
     <!-- Missing Pet Process Steps - Card Layout -->
@@ -248,17 +259,20 @@
                     {{ $report->report_number }}
                     <i class="ph-fill ph-copy text-sm ml-1 opacity-0 group-hover:opacity-100 transition-opacity"></i>
                   </h2>
-                  <span class="px-2.5 py-1 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0
-                    {{ $report->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : '' }}
-                    {{ $report->status === 'approved' ? 'bg-green-100 text-green-700' : '' }}
-                    {{ $report->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}
-                    {{ $report->status === 'found' ? 'bg-blue-100 text-blue-700' : '' }}">
-                    @switch($report->status)
-                      @case('pending') <i class="ph-fill ph-clock"></i> Pending @break
-                      @case('approved') <i class="ph-fill ph-check-circle"></i> Approved @break
-                      @case('rejected') <i class="ph-fill ph-x-circle"></i> Rejected @break
-                      @case('found') <i class="ph-fill ph-check-square"></i> Found @break
-                    @endswitch
+                  <span
+                    data-report-id="{{ $report->id }}"
+                    data-report-status="{{ $report->status }}"
+                    class="transaction-status px-2.5 py-1 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0
+                      {{ $report->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : '' }}
+                      {{ $report->status === 'approved' ? 'bg-green-100 text-green-700' : '' }}
+                      {{ $report->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}
+                      {{ $report->status === 'found' ? 'bg-blue-100 text-blue-700' : '' }}">
+                      @switch($report->status)
+                        @case('pending') <i class="ph-fill ph-clock"></i> Pending @break
+                        @case('approved') <i class="ph-fill ph-check-circle"></i> Approved @break
+                        @case('rejected') <i class="ph-fill ph-x-circle"></i> Rejected @break
+                        @case('found') <i class="ph-fill ph-check-square"></i> Found @break
+                      @endswitch
                   </span>
                 </div>
 
@@ -289,7 +303,7 @@
                   </div>
                 </div>
 
-                @if($report->status === 'rejected' && $report->reject_reason)
+                @if(($report->status === 'rejected' || $report->previous_status === 'rejected') && $report->reject_reason)
                 <div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs">
                   <div>
                     <span class="text-red-800 font-medium">Reason:</span>

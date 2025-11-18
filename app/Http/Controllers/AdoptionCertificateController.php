@@ -55,6 +55,14 @@ class AdoptionCertificateController extends Controller
       $request
     );
 
+    // Notify only the adopter (site notification + email depending on channels configured)
+    // This ensures a notification is created for the specific user on that record.
+    try {
+      $application->user->notify(new PetCardNotification($application));
+    } catch (\Exception $e) {
+      // Log or handle notification failure silently; admin still gets the success message
+    }
+
     return redirect()->back()->with('success', 'Pet card attached successfully!');
   }
 

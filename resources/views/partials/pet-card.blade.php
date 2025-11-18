@@ -1,6 +1,6 @@
 <div
   class="relative bg-white w-full mx-auto rounded-xl shadow-sm overflow-hidden group hover:shadow-md transition-all duration-200 border border-gray-200"
-  wire:poll.1s>
+  wire:poll.3s>
 
   <!-- Mobile: Link to view page -->
   <a href="/services/{{ $pet->slug }}/adoption-form" class="block relative md:hidden">

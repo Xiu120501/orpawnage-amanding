@@ -1,8 +1,19 @@
 <x-transactions-layout>
   <div class="max-w-[1600px] mx-auto">
-    <div class="mb-6">
-      <h1 class="text-2xl font-bold text-gray-900">My Adoption Applications</h1>
-      <p class="text-sm text-gray-600 mt-1">Track and manage your adoption applications</p>
+    <div class="mb-6 flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">My Adoption Applications</h1>
+        <p class="text-sm text-gray-600 mt-1">Track and manage your adoption applications</p>
+      </div>
+
+        <div class="flex items-center gap-3">
+    <button id="adoptions-refresh-btn" onclick="window.location.reload()"
+      class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 active:scale-95 transition-shadow shadow-sm"
+      title="Refresh page">
+      <i class="ph ph-arrows-clockwise text-lg"></i>
+      <span class="hidden sm:inline">Refresh</span>
+    </button>
+  </div>
     </div>
 
     <!-- Adoption Process Steps - Card Layout -->
@@ -357,23 +368,26 @@
                     {{ $application->transaction_number }}
                     <i class="ph-fill ph-copy text-sm ml-1 opacity-0 group-hover:opacity-100 transition-opacity"></i>
                   </h2>
-                  <span class="px-2.5 py-1 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0
-                    {{ $application->status === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : '' }}
-                    {{ $application->status === 'confirmed' ? 'bg-blue-100 text-blue-700' : '' }}
-                    {{ $application->status === 'to be scheduled' ? 'bg-yellow-100 text-yellow-700' : '' }}
-                    {{ $application->status === 'adoption on-going' ? 'bg-indigo-100 text-indigo-700' : '' }}
-                    {{ $application->status === 'picked up' ? 'bg-green-100 text-green-700' : '' }}
-                    {{ $application->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}
-                    {{ $application->status === 'cancelled' ? 'bg-gray-100 text-gray-700' : '' }}">
-                    @switch($application->status)
-                      @case('to be confirmed') <i class="ph-fill ph-clock"></i> Waiting @break
-                      @case('confirmed') <i class="ph-fill ph-check-circle"></i> Confirmed @break
-                      @case('to be scheduled') <i class="ph-fill ph-calendar"></i> Schedule @break
-                      @case('adoption on-going') <i class="ph-fill ph-hourglass"></i> On-going @break
-                      @case('picked up') <i class="ph-fill ph-check-square"></i> Adopted @break
-                      @case('rejected') <i class="ph-fill ph-x-circle"></i> Rejected @break
-                      @case('cancelled') <i class="ph-fill ph-prohibit"></i> Cancelled @break
-                    @endswitch
+                  <span
+                    data-transaction-id="{{ $application->id }}"
+                    data-transaction-status="{{ $application->status }}"
+                    class="transaction-status px-2.5 py-1 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0
+                      {{ $application->status === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : '' }}
+                      {{ $application->status === 'confirmed' ? 'bg-blue-100 text-blue-700' : '' }}
+                      {{ $application->status === 'to be scheduled' ? 'bg-yellow-100 text-yellow-700' : '' }}
+                      {{ $application->status === 'adoption on-going' ? 'bg-indigo-100 text-indigo-700' : '' }}
+                      {{ $application->status === 'picked up' ? 'bg-green-100 text-green-700' : '' }}
+                      {{ $application->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}
+                      {{ $application->status === 'cancelled' ? 'bg-gray-100 text-gray-700' : '' }}">
+                      @switch($application->status)
+                        @case('to be confirmed') <i class="ph-fill ph-clock"></i> Waiting @break
+                        @case('confirmed') <i class="ph-fill ph-check-circle"></i> Confirmed @break
+                        @case('to be scheduled') <i class="ph-fill ph-calendar"></i> Schedule @break
+                        @case('adoption on-going') <i class="ph-fill ph-hourglass"></i> On-going @break
+                        @case('picked up') <i class="ph-fill ph-check-square"></i> Adopted @break
+                        @case('rejected') <i class="ph-fill ph-x-circle"></i> Rejected @break
+                        @case('cancelled') <i class="ph-fill ph-prohibit"></i> Cancelled @break
+                      @endswitch
                   </span>
                 </div>
 
@@ -426,7 +440,7 @@
                 </div>
                 @endif
 
-                @if($application->status === 'rejected' && $application->reject_reason)
+                @if(($application->status === 'rejected' || $application->previous_status === 'rejected') && $application->reject_reason)
                 <div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs">
                   <div>
                     <span class="text-red-800 font-medium">Reason:</span>
@@ -435,7 +449,7 @@
                 </div>
                 @endif
 
-                @if($application->status === 'cancelled' && $application->reject_reason)
+                @if(($application->status === 'cancelled' || $application->previous_status === 'cancelled') && $application->reject_reason)
                 <div class="mt-2 p-2 bg-gray-50 border border-gray-200 rounded text-xs">
                   <div>
                     <span class="text-gray-800 font-medium">Cancellation Reason:</span>
@@ -552,6 +566,7 @@
             </button>
             @endif
           </div>
+        </div>
       </div>
       @endforeach
     </div>

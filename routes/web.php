@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminUpdatesController;
 use App\Http\Controllers\AdoptionApplicationController;
 use App\Http\Controllers\AdoptionCertificateController;
 use App\Http\Controllers\AnimalAbuseReportController;
@@ -213,6 +214,20 @@ Route::middleware(['auth', 'verified', 'check.banned'])->group(function () {
         // Resend emails
         Route::post('/{id}/resend-email', [AdoptionApplicationController::class, 'resendEmail']);
         Route::post('/{id}/resend-surrender-email', [SurrenderApplicationController::class, 'resendEmail']);
+
+        // Polling endpoint for client-side AJAX to detect status changes (1s polling)
+        Route::get('/updates', [TransactionController::class, 'pollUpdates'])->name('transactions.updates');
+        // Notification API endpoints
+        Route::get('/notifications', [TransactionController::class, 'getNotifications'])
+            ->name('transactions.notifications');
+        Route::patch('/notifications/{id}/read', [TransactionController::class, 'markNotificationRead'])
+            ->name('transactions.notifications.read');
+        Route::post('/notifications/mark-all-read', [TransactionController::class, 'markAllNotificationsRead'])
+            ->name('transactions.notifications.mark-all-read');
+        Route::post('/notifications/clear-all', [TransactionController::class, 'clearAllNotifications'])
+            ->name('transactions.notifications.clear-all');
+        Route::delete('/notifications/{id}', [TransactionController::class, 'deleteNotification'])
+            ->name('transactions.notifications.delete');
     });
 
     // User: Download pet card

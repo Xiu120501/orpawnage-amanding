@@ -96,7 +96,7 @@
                     <i class="ph-fill ph-prohibit mr-2"></i>
                     Banned
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'banned' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\User::where('isAdmin', false)->where('is_banned', true)->count() }}
+                        {{ \App\Models\User::where('is_banned', true)->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'temporarily_banned']) }}"
@@ -105,7 +105,7 @@
                     <i class="ph-fill ph-clock mr-2"></i>
                     Temporarily Banned
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'temporarily_banned' ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\User::where('isAdmin', false)->where('is_temporarily_banned', true)->count() }}
+                        {{ \App\Models\User::where('is_temporarily_banned', true)->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'all']) }}"

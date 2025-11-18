@@ -1,5 +1,5 @@
 <x-layout>
-  <div class="min-h-screen flex flex-col items-center justify-center text-center p-4">
+  <div class="min-h-screen flex flex-col items-center justify-center text-center px-2">
     <div class="bg-white p-8 rounded-lg shadow-lg max-w-md w-full">
       <div class="text-red-500 mb-6">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto" fill="none" viewBox="0 0 24 24"

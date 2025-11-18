@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         User::factory()->admin()->create([
-            'username' => 'orpawnage_team',
+            'username' => 'orpawnage_superadmin',
             'email' => 'orpawnagedevelopers@gmail.com',
             'contact_number' => '09944318413',
             'password' => 'Admin25!',

@@ -51,7 +51,7 @@ class PetAdoptionAnnouncement extends Notification implements ShouldQueue
         $mail = (new MailMessage)
             ->subject("{$speciesLabel} #{$petNumber} Has Found a Loving Home!")
             ->greeting('🎉 Great News!')
-            ->line("We're thrilled to announce that our {$ageDescription} {$speciesLabel}, **{$petName}**, has been successfully adopted!")
+            ->line("We're thrilled to announce that this pet has been successfully adopted!")
             ->line("This sweet {$speciesLabel} found their forever home on **{$adoptionDate}**.")
             ->line("Thank you to everyone who supported this {$speciesLabel}'s journey and considered giving them a home.")
             ->line("Stay tuned for more adoption success stories!")

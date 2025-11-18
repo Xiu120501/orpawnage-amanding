@@ -7,8 +7,7 @@
         <i class="ph-fill ph-bug text-lg"></i>
         <div
             class="absolute p-1 overflow-hidden bg-white text-red-500 right-14 w-28 h-auto text-sm rounded-md shadow-md">
-            Report
-            an Issue?</div>
+            Report a Bug?</div>
     </button>
 
     <!-- Bug Report Chatbox -->
@@ -16,7 +15,7 @@
         class="hidden fixed bottom-24 right-8 w-80 bg-white rounded-lg shadow-2xl border border-gray-200 z-40 max-h-96 flex flex-col">
         <div class="bg-orange-500 text-white p-4 rounded-t-lg shrink-0">
             <div class="flex justify-between items-center">
-                <h3 class="font-semibold">Report an Issue</h3>
+                <h3 class="font-semibold">Report a Bug</h3>
                 <button id="close-bug-chatbox" class="text-white hover:text-gray-200">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
@@ -30,11 +29,11 @@
             <div class="flex-1 overflow-y-auto p-4">
                 <div class="mb-4">
                     <label for="bug-description" class="block text-sm font-medium text-gray-700 mb-2">
-                        Describe the issue you encountered:
+                        Describe the bug you encountered:
                     </label>
                     <textarea id="bug-description" name="description" rows="4"
                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                        placeholder="Please describe what happened, what you expected to happen, and any error messages you saw..."
+                        placeholder="Please describe what happened while you were on the page, what you expected to happen, and any error messages you saw..."
                         required></textarea>
                 </div>
 
