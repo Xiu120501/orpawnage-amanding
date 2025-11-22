@@ -5,7 +5,6 @@
       <div class="max-w-[1800px] mx-auto">
         <div class="flex items-center justify-between py-4">
           <h2 class="text-lg sm:text-xl font-semibold">Manage Transactions</h2>
-          <!-- Bell placeholder; initTransactionBell will render the actual bell here -->
           <span id="txn-bell-transactions" class="inline-block" aria-hidden="true"></span>
         </div>
       </div>
@@ -14,14 +13,11 @@
     <!-- Initialize bell on page load -->
     <script>
       document.addEventListener('DOMContentLoaded', function () {
-        // Mount the bell (the initTransactionBell implementation in transactions-layout will create
-        // the button, the badge (.txn-bell-badge) and the dropdown)
         let api = null;
         if (window.initTransactionBell) {
           api = window.initTransactionBell('#txn-bell-transactions', 'adoption');
         }
 
-        // Ensure the visible badge count stays in sync across tabs and updates when localStorage changes.
         const STORAGE_KEY = 'transactions_notifications_v1';
         const mountSelector = '#txn-bell-transactions';
 
@@ -31,17 +27,13 @@
             if (!raw) return [];
             const arr = JSON.parse(raw);
             return Array.isArray(arr) ? arr : [];
-          } catch (e) {
-            return [];
-          }
+          } catch (e) { return []; }
         }
 
         function updateBadge() {
           const root = document.querySelector(mountSelector);
           if (!root) return;
-          // initTransactionBell uses class 'txn-bell-badge' for the unread badge
           let badge = root.querySelector('.txn-bell-badge');
-          // If the bell implementation hasn't created the badge yet, create a minimal one so UX is consistent.
           if (!badge) {
             badge = document.createElement('span');
             badge.className = 'txn-bell-badge hidden inline-flex items-center justify-center bg-red-600 text-white text-xs font-semibold px-2 py-0.5 rounded-full -ml-3 -mt-2 shadow-sm';
@@ -61,28 +53,17 @@
           }
         }
 
-        // Initial badge sync
         updateBadge();
-
-        // Update badge when localStorage changes (other tabs)
         window.addEventListener('storage', function (e) {
-          if (e.key === STORAGE_KEY) {
-            updateBadge();
-          }
+          if (e.key === STORAGE_KEY) updateBadge();
         });
-
-        // Also listen for a custom event (useful if other page scripts call persistNotification)
         window.addEventListener('transactions:notifications-updated', updateBadge);
 
-        // Some initTransactionBell implementations return an API object with renderCount() – call it when available
         if (api && typeof api.renderCount === 'function') {
-          api.renderCount(); // ensure the internal bell UI syncs immediately
-          // keep our badge in sync after the bell renders its own content
-          // call updateBadge again shortly after mount to reconcile both
+          api.renderCount();
           setTimeout(updateBadge, 60);
         }
 
-        // Optional: poll fallback to catch updates if other mechanisms aren't available (lightweight)
         const pollInterval = setInterval(updateBadge, 5000);
         window.addEventListener('pagehide', () => clearInterval(pollInterval), { once: true });
       });
@@ -92,31 +73,24 @@
     <div class="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
       <div class="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8">
         <nav class="flex overflow-x-auto hide-scrollbar -mb-px" aria-label="Transaction tabs">
-          <!-- Adoption Applications Tab -->
           <a href="/transactions/adoption-status"
             class="{{ request()->is('transactions/adoption-status') || request()->is('transactions') ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} whitespace-nowrap flex items-center gap-2 py-4 px-3 sm:px-4 border-b-2 font-medium text-sm transition-colors">
             <i class="ph-fill ph-paw-print text-lg"></i>
             <span class="hidden xs:inline">Adoption</span>
             <span class="xs:hidden">Adopt</span>
           </a>
-
-          <!-- Surrender Applications Tab -->
           <a href="/transactions/surrender-status"
             class="{{ request()->is('transactions/surrender-status') ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} whitespace-nowrap flex items-center gap-2 py-4 px-3 sm:px-4 border-b-2 font-medium text-sm transition-colors">
             <i class="ph-fill ph-hand-arrow-up text-lg"></i>
             <span class="hidden xs:inline">Surrender</span>
             <span class="xs:hidden">Surr.</span>
           </a>
-
-          <!-- Missing Pet Reports Tab -->
           <a href="/transactions/missing-status"
             class="{{ request()->is('transactions/missing-status') ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} whitespace-nowrap flex items-center gap-2 py-4 px-3 sm:px-4 border-b-2 font-medium text-sm transition-colors">
             <i class="ph-fill ph-magnifying-glass text-lg"></i>
             <span class="hidden xs:inline">Missing</span>
             <span class="xs:hidden">Miss.</span>
           </a>
-
-          <!-- Abused/Stray Reports Tab -->
           <a href="/transactions/abused-status"
             class="{{ request()->is('transactions/abused-status') ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} whitespace-nowrap flex items-center gap-2 py-4 px-3 sm:px-4 border-b-2 font-medium text-sm transition-colors">
             <i class="ph-fill ph-warning-circle text-lg"></i>
@@ -135,56 +109,33 @@
     </div>
   </div>
 
-  <!-- Toast container (top-right) -->
   <div id="transaction-alerts" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none" style="width: min(92vw, 520px);"></div>
 
-  <!-- Hide scrollbar for tab navigation -->
   <style>
-    .hide-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .hide-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media (min-width: 400px) {
-      .xs\:inline {
-        display: inline;
-      }
-      .xs\:hidden {
-        display: none;
-      }
+      .xs\:inline { display: inline; }
+      .xs\:hidden { display: none; }
     }
   </style>
 
-  <!-- Server-provided time and current user id -->
   <script>
     window.SERVER_TIME_ISO = {!! json_encode(\Carbon\Carbon::now()->toIso8601String()) !!};
     window.SERVER_TIME_MS = {!! json_encode(\Carbon\Carbon::now()->timestamp * 1000) !!};
-    // Current authenticated user id (null if guest)
     window.CURRENT_USER_ID = {!! json_encode(optional(auth()->user())->id) !!};
   </script>
 
   <script>
-  /*
-    Fixed transactions-layout client JS
-    - Properly syncs notification removal with localStorage
-    - Clears notifications from both localStorage and database
-    - Fixes persistence issues on page reload
-  */
-
   (function () {
-    // Use server-supplied baseline if present else fallback to client now
     const SERVER_TIME_ISO = (window.SERVER_TIME_ISO && typeof window.SERVER_TIME_ISO === 'string') ? window.SERVER_TIME_ISO : new Date().toISOString();
     const pageLoadTimeMs = Date.now();
     let lastChecked = SERVER_TIME_ISO;
     const CURRENT_USER_ID = (typeof window.CURRENT_USER_ID !== 'undefined') ? Number(window.CURRENT_USER_ID) : null;
 
-    // Storage keys
     const SHOWN_KEYS_STORAGE_KEY = 'transactions_shown_keys_v1';
     const NOTIFICATIONS_STORAGE_KEY = 'transactions_notifications_v1';
 
-    // sessionStorage helpers
     function restoreShownKeys() {
       try {
         const raw = sessionStorage.getItem(SHOWN_KEYS_STORAGE_KEY);
@@ -198,7 +149,6 @@
     }
     const shownKeys = restoreShownKeys();
 
-    // localStorage helpers
     function loadNotifications() {
       try {
         const raw = localStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
@@ -210,12 +160,10 @@
     function saveNotifications(list) {
       try { 
         localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(list)); 
-        // Trigger storage event manually for same-tab updates
         window.dispatchEvent(new Event('transactions:notifications-updated'));
       } catch (e) {}
     }
 
-    // Helper: canonical update timestamp in ms
     function updateTsMs(update) {
       if (!update) return null;
       if (Object.prototype.hasOwnProperty.call(update, 'updated_at_ms') && Number.isFinite(Number(update.updated_at_ms))) {
@@ -228,7 +176,6 @@
       return null;
     }
 
-    // Defensive helper: ignore pet-card removal events
     function isPetCardRemoval(update) {
       return update &&
             Object.prototype.hasOwnProperty.call(update, 'pet_card_available') &&
@@ -236,24 +183,72 @@
             !update.pet_card_url;
     }
 
-    // Ensure update is targeted to this user
     function isForCurrentUser(update) {
       if (!update) return false;
       if (CURRENT_USER_ID === null) return false;
-      if (!Object.prototype.hasOwnProperty.call(update, 'user_id')) {
-        return false;
-      }
+      if (!Object.prototype.hasOwnProperty.call(update, 'user_id')) return false;
       return Number(update.user_id) === Number(CURRENT_USER_ID);
     }
 
-    // Build dedupe key
     function makeShownKey(update) {
       const ts = updateTsMs(update) || Date.now();
       const status = (update.status || '').replace(/\s+/g, '_');
-      return `${update.type}:${update.id}:${ts}:${status}`;
+      const action = update.action || (isRepost(update) ? 'repost' : '');
+      return `${update.type}:${update.id}:${ts}:${status}:${action}`;
     }
 
-    // --- Toast UI (top-right) ---
+    // Generate notification title based on update type and status
+    // Check if this is a repost (created_at was updated but status unchanged)
+    function isRepost(update) {
+      return update && 
+             update.is_repost === true || 
+             update.reposted === true ||
+             (update.type === 'missing' && update.action === 'repost');
+    }
+
+    function generateNotificationTitle(update) {
+      const type = (update.type || '').toLowerCase();
+      const status = (update.status || '').toLowerCase();
+      const number = update.number || update.id || '';
+
+      // Handle reposted missing pet
+      if (isRepost(update)) {
+        if (type === 'missing') {
+          return `Missing pet report ${number} has been reposted`;
+        }
+        return `Report ${number} has been reposted`;
+      }
+
+      // Handle pet card attachment
+      if (update.pet_card_available) {
+        return `Pet card attached to application ${number}`;
+      }
+
+      // Default title format
+      const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
+      const statusLabel = (update.status || '').replace(/_/g, ' ');
+      return `${typeLabel} ${number} updated: ${statusLabel}`;
+    }
+
+    // Get toast border color based on status
+    function getToastBorderColor(update) {
+      // Check for repost first
+      if (isRepost(update)) return '#8B5CF6'; // Purple for reposted
+      
+      const s = (update.status || '').toLowerCase();
+      const colors = {
+        'found': '#3B82F6',          // Blue
+        'picked up': '#10B981',      // Green
+        'approved': '#10B981',       // Green
+        'action taken': '#10B981',   // Green
+        'rejected': '#EF4444',       // Red
+        'cancelled': '#6B7280',      // Gray
+        'pending': '#F59E0B',        // Yellow/Amber
+        'to be scheduled': '#F59E0B' // Yellow/Amber
+      };
+      return colors[s] || '#4F46E5'; // Default indigo
+    }
+
     function showToast(update) {
       try {
         if (isPetCardRemoval(update)) return;
@@ -274,23 +269,25 @@
 
         const el = document.createElement('div');
         el.className = 'pointer-events-auto w-full max-w-md bg-white border rounded-lg shadow-lg flex items-start gap-3 px-4 py-3';
-        el.style.borderLeft = '4px solid #4F46E5';
+        el.style.borderLeft = `4px solid ${getToastBorderColor(update)}`;
 
         const icon = document.createElement('div');
         icon.className = 'flex-shrink-0 mt-0.5';
-        icon.innerHTML = '<svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0 1 18 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5" stroke="#4F46E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        
+        // Use different icon for reposted
+        const isReposted = isRepost(update);
+        let iconSvg = '<svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0 1 18 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5" stroke="#4F46E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        
+        if (isReposted) {
+          iconSvg = '<svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke="#8B5CF6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        }
+        icon.innerHTML = iconSvg;
 
         const content = document.createElement('div');
         content.className = 'flex-1 min-w-0';
         const title = document.createElement('div');
         title.className = 'text-sm font-semibold text-gray-900';
-
-        if (update.pet_card_available) {
-          const identifier = update.number || update.id || '';
-          title.textContent = `Pet card attached to application ${identifier}`;
-        } else {
-          title.textContent = `${(update.type || '').charAt(0).toUpperCase() + (update.type || '').slice(1)} ${update.number || ''} updated: ${(update.status||'').replace(/_/g,' ')}`;
-        }
+        title.textContent = generateNotificationTitle(update);
 
         const meta = document.createElement('div');
         meta.className = 'text-xs text-gray-500';
@@ -320,14 +317,12 @@
         el.appendChild(icon);
         el.appendChild(content);
         el.appendChild(actions);
-
         container.appendChild(el);
 
         setTimeout(() => { try { el.remove(); } catch (e) {} }, 10000);
-      } catch (e) { /* silent */ }
+      } catch (e) {}
     }
 
-    // --- Persistent notifications (localStorage) ---
     function persistNotification(update, extra = {}) {
       try {
         if (isPetCardRemoval(update)) return;
@@ -338,13 +333,7 @@
         const list = loadNotifications();
         if (list.some(n => n.key === key)) return;
 
-        let title;
-        if (update.pet_card_available) {
-          const identifier = update.number || update.id || '';
-          title = `Pet card attached to application ${identifier}`;
-        } else {
-          title = `${(update.type || '').charAt(0).toUpperCase() + (update.type || '').slice(1)} ${update.number || ''} updated: ${(update.status||'').replace(/_/g,' ')}`;
-        }
+        const title = generateNotificationTitle(update);
 
         const item = {
           key,
@@ -352,6 +341,8 @@
           id: update.id || null,
           number: update.number || '',
           status: update.status || '',
+          action: update.action || (isRepost(update) ? 'repost' : ''),
+          is_repost: isRepost(update),
           updated_at: update.updated_at || new Date().toISOString(),
           updated_at_ms: update.updated_at_ms || updateTsMs(update) || Date.now(),
           title,
@@ -361,10 +352,9 @@
 
         list.unshift(item);
         saveNotifications(list);
-      } catch (e) { /* noop */ }
+      } catch (e) {}
     }
 
-    // --- Merge server-side persisted notifications into localStorage ---
     async function seedNotificationsFromServer() {
       if (CURRENT_USER_ID === null) return;
       try {
@@ -379,7 +369,6 @@
 
         const serverList = data.notifications;
         let list = loadNotifications();
-
         const existingKeys = new Set(list.map(i => i.key));
 
         serverList.forEach(sn => {
@@ -387,10 +376,8 @@
 
           if (existingKeys.has(serverNotifKey)) {
             const idx = list.findIndex(x => x.key === serverNotifKey);
-            if (idx !== -1) {
-              if (sn.read && list[idx].seen === false) {
-                list[idx].seen = true;
-              }
+            if (idx !== -1 && sn.read && list[idx].seen === false) {
+              list[idx].seen = true;
             }
             return;
           }
@@ -403,9 +390,9 @@
             status: sn.status || '',
             updated_at: sn.created_at || new Date().toISOString(),
             updated_at_ms: sn.created_at_ms || (sn.created_at ? Date.parse(sn.created_at) : Date.now()),
-            title: sn.title || ((sn.type || '').charAt(0).toUpperCase() + (sn.type || '').slice(1) + ' update'),
+            title: sn.title || generateNotificationTitle({ type: sn.type, status: sn.status, number: sn.number, id: sn.record_id }),
             seen: !!sn.read,
-            notification_id: sn.notification_id // Store DB notification ID for deletion
+            notification_id: sn.notification_id
           };
 
           list.unshift(mapped);
@@ -413,14 +400,10 @@
         });
 
         if (list.length > 250) list = list.slice(0, 250);
-
         saveNotifications(list);
-      } catch (e) {
-        // ignore network errors
-      }
+      } catch (e) {}
     }
 
-    // --- In-place card update ---
     function applyUpdateToCard(update) {
       try {
         if (!isForCurrentUser(update)) return;
@@ -445,6 +428,7 @@
           }
         } catch (e) {}
 
+        // Status mapping (removed 'reposted' since it's not a status)
         const map = {
           'to be confirmed': { text: 'Waiting', classes: 'bg-orange-100 text-orange-700' },
           'confirmed': { text: 'Confirmed', classes: 'bg-blue-100 text-blue-700' },
@@ -480,7 +464,6 @@
       } catch (e) {}
     }
 
-    // --- Delete notification from server ---
     async function deleteNotificationFromServer(notificationId) {
       if (!notificationId) return;
       try {
@@ -493,12 +476,9 @@
           },
           credentials: 'same-origin'
         });
-      } catch (e) {
-        console.error('Failed to delete notification from server:', e);
-      }
+      } catch (e) { console.error('Failed to delete notification from server:', e); }
     }
 
-    // --- Clear all notifications from server ---
     async function clearAllNotificationsFromServer() {
       try {
         await fetch('/transactions/notifications/clear-all', {
@@ -510,12 +490,33 @@
           },
           credentials: 'same-origin'
         });
-      } catch (e) {
-        console.error('Failed to clear notifications from server:', e);
-      }
+      } catch (e) { console.error('Failed to clear notifications from server:', e); }
     }
 
-    // --- initTransactionBell (responsive Tailwind) ---
+    // Get icon for notification based on type/status
+    function getNotificationIcon(notif) {
+      // Check for repost
+      if (notif.is_repost || notif.reposted || notif.action === 'repost') {
+        return '<i class="ph ph-arrows-clockwise text-purple-600"></i>';
+      }
+      
+      const type = (notif.type || '').toLowerCase();
+      
+      if (type === 'missing') {
+        return '<i class="ph ph-magnifying-glass text-gray-600"></i>';
+      }
+      if (type === 'adoption') {
+        return '<i class="ph ph-paw-print text-gray-600"></i>';
+      }
+      if (type === 'surrender') {
+        return '<i class="ph ph-hand-arrow-up text-gray-600"></i>';
+      }
+      if (type === 'abuse') {
+        return '<i class="ph ph-warning-circle text-gray-600"></i>';
+      }
+      return '<i class="ph ph-bell text-gray-600"></i>';
+    }
+
     window.initTransactionBell = function (selectorOrEl, type = 'adoption') {
       try {
         const mountEl = (typeof selectorOrEl === 'string') ? document.querySelector(selectorOrEl) : selectorOrEl;
@@ -606,12 +607,14 @@
 
           list.forEach((n, idx) => {
             const node = document.createElement('div');
-            node.className = 'txn-notification flex items-start gap-3 p-3 rounded-md hover:bg-gray-50';
+            node.className = 'txn-notification flex items-start gap-3 p-3 rounded-md hover:bg-gray-50 cursor-pointer';
             node.setAttribute('data-notif-key', n.key);
+
+            const iconHtml = getNotificationIcon(n);
 
             node.innerHTML = `
               <div class="flex-shrink-0 w-10 h-10 bg-gray-100 rounded-md flex items-center justify-center">
-                <i class="ph ph-bell text-gray-600"></i>
+                ${iconHtml}
               </div>
               <div class="flex-1 min-w-0">
                 <div class="text-sm font-medium text-gray-900 whitespace-normal break-words">${escapeHtml(n.title)}</div>
@@ -632,17 +635,14 @@
               const key = b.getAttribute('data-key');
               const notificationId = b.getAttribute('data-notification-id');
               
-              // Delete from server if notification_id exists
               if (notificationId) {
                 await deleteNotificationFromServer(notificationId);
               }
               
-              // Remove from localStorage
               let list = loadNotifications();
               list = list.filter(x => x.key !== key);
               saveNotifications(list);
               
-              // Re-render
               renderList();
               renderCount();
             });
@@ -682,14 +682,8 @@
 
         clearAllBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          
-          // Clear from server
           await clearAllNotificationsFromServer();
-          
-          // Clear from localStorage
           saveNotifications([]);
-          
-          // Re-render
           renderList();
           renderCount();
         });
@@ -703,12 +697,9 @@
 
         renderCount();
         return { root, btn, badge, dropdown, renderCount, renderList };
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     };
 
-    // Polling loop
     async function poll() {
       try {
         const url = `/transactions/updates?since=${encodeURIComponent(lastChecked)}`;
@@ -734,8 +725,7 @@
               if (isPetCardRemoval(u)) return;
 
               showToast(u);
-              const extra = {};
-              persistNotification(u, extra);
+              persistNotification(u, {});
               applyUpdateToCard(u);
             } catch (e) {
               if (!isPetCardRemoval(u) && (u.status || '').toLowerCase() !== 'archived') {
@@ -754,17 +744,13 @@
         } else {
           lastChecked = new Date().toISOString();
         }
-      } catch (err) {
-        // ignore network errors
-      }
+      } catch (err) {}
     }
 
     (async function init() {
       await seedNotificationsFromServer();
-
       const pollInterval = setInterval(poll, 1000);
       setTimeout(poll, 250);
-
       window.addEventListener('pagehide', function () { clearInterval(pollInterval); }, { once: true });
     })();
 

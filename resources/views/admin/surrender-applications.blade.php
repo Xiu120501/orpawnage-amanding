@@ -405,10 +405,6 @@
           <!-- Action Buttons -->
           <div class="mt-3 pt-3 border-t border-gray-200 flex flex-wrap gap-2">
             @if($application->status === 'to be confirmed')
-            <button type="button" onclick="openConfirmWithNotesModal('{{ $application->id }}')"
-              class="px-3 py-1.5 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition">
-              <i class="ph-fill ph-check-circle mr-1"></i>Confirm with Notes
-            </button>
             <button type="button" onclick="openResendModal('{{ $application->id }}')"
               class="px-3 py-1.5 text-xs border border-orange-300 text-orange-600 rounded hover:bg-orange-50 transition">
               <i class="ph-fill ph-envelope-simple-open mr-1"></i>Resend Confirmation
@@ -434,7 +430,7 @@
               <i class="ph-fill ph-image mr-1"></i>View ID
             </button>
 
-            @if(in_array($application->status, ['confirmed']))
+            @if(in_array($application->status, ['confirmed', 'completed']))
             <button type="button" onclick="openAddNoteModal('{{ $application->id }}')"
               class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition">
               <i class="ph-fill ph-note-pencil mr-1"></i>Add Note
@@ -556,36 +552,6 @@
         <span id="imageCounter">1 / 1</span>
       </div>
       <div id="imageType" class="bg-black/70 text-white px-3 py-1 rounded-full text-xs backdrop-blur-sm"></div>
-    </div>
-  </div>
-
-  <!-- Confirm with Notes Modal -->
-  <div id="confirmWithNotesModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
-    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
-        <button onclick="closeModal('confirmWithNotesModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
-            <i class="ph-fill ph-x text-xl"></i>
-        </button>
-        <h2 class="text-lg font-semibold text-gray-800 mb-4">Confirm Application with Notes</h2>
-        <p class="text-sm text-gray-700 mb-4">Add a note to document the confirmation details and next steps.</p>
-        <form id="confirmWithNotesForm" method="POST" action="{{ route('admin.surrender.confirm-with-notes') }}">
-            @csrf
-            <input type="hidden" name="application_id" id="confirmWithNotesId">
-            <div class="mb-4">
-                <label for="confirmNote" class="block text-sm font-medium text-gray-700 mb-2">
-                    Confirmation Note <span class="text-red-600">*</span>
-                </label>
-                <textarea id="confirmNote" name="note" rows="4" required maxlength="1000"
-                    class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Document confirmation details, contact information, or next steps..."></textarea>
-                <p class="text-xs text-gray-500 mt-1">Maximum 1000 characters</p>
-            </div>
-            <div class="flex justify-end gap-3">
-                <button type="button" onclick="closeModal('confirmWithNotesModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
-                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
-                    Confirm Application
-                </button>
-            </div>
-        </form>
     </div>
   </div>
 

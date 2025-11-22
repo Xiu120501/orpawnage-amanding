@@ -328,7 +328,7 @@
                 <div class="space-y-2 text-sm">
                   <div class="flex items-start">
                     <span class="text-gray-500 w-24 flex-shrink-0">Message:</span>
-                    <span class="text-gray-900 whitespace-pre">{{ $report->pet_description }}</span>
+                    <span class="text-gray-900 whitespace-normal">{{ $report->pet_description }}</span>
                   </div>
                   
                   @if($report->pet_photos)

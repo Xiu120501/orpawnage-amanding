@@ -428,17 +428,6 @@
                 <x-form-error name="email" />
               </div>
 
-              <!-- Contact Number -->
-              <div class="space-y-2">
-                <label class="block text-sm font-medium text-gray-700">
-                  Contact Number
-                </label>
-                <input type="tel" id="contactno" name="contact_number" placeholder="Format: 09XXXXXXXXX (11 digits)"
-                  class="block w-full px-4 py-3 text-sm transition-all duration-200 border border-gray-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
-                  value="{{ old('contact_number') }}" pattern="^09\d{9}$" maxlength="11" required />
-                <x-form-error name="contact_number" />
-              </div>
-
               <!-- Password -->
               <div class="space-y-2">
                 <label class="block text-sm font-medium text-gray-700">

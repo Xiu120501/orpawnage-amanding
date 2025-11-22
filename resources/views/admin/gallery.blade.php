@@ -317,10 +317,10 @@
                     
                     <!-- Add Images Button -->
                     <button type="button" id="addImagesBtn" class="px-3 py-2 bg-orange-100 text-orange-700 text-xs font-medium rounded border border-orange-300 hover:bg-orange-200 transition w-50 flex items-center justify-center gap-1">
-                      <i class="ph-fill ph-plus-circle"></i> Add Images (Max: 5)
+                      <i class="ph-fill ph-plus-circle"></i> Add Images
                     </button>
                     
-                    <p class="text-xs text-gray-500 mt-1">Upload up to 5 images per post. Each image will be optimized to under 200KB.</p>
+                    <p class="text-xs text-gray-500 mt-1">Max 5 images per post. Max 15MB each.</p>
                     <x-form-error name="images" />
                     <div id="images-error" class="text-red-600 text-xs mt-1 hidden">Please select at least one image.</div>
                   </div>
@@ -522,7 +522,9 @@
   </div>
 
   <script>
-    // Image upload preview
+    // ====================================================================
+    // GLOBAL VARIABLES
+    // ====================================================================
     const imagesInput = document.getElementById('images_input');
     const imagesPreviews = document.getElementById('imagesPreviews');
     const addImagesBtn = document.getElementById('addImagesBtn');
@@ -535,8 +537,283 @@
     let currentPostId = null;
     let selectedPosts = new Set();
 
-    // Bulk selection functionality
+    // ====================================================================
+    // IMAGE COMPRESSOR CLASS
+    // ====================================================================
+    class ImageCompressor {
+        constructor(options = {}) {
+            this.maxFileSize = options.maxFileSize || 15 * 1024 * 1024; // 15MB
+            this.targetSize = options.targetSize || 200 * 1024; // 200KB
+            this.maxWidth = options.maxWidth || 1200;
+            this.maxHeight = options.maxHeight || 1200;
+            this.initialQuality = options.initialQuality || 0.85;
+            this.minQuality = options.minQuality || 0.1;
+        }
+
+        validateFileSize(file) {
+            if (file.size > this.maxFileSize) {
+                throw new Error(
+                    `File "${file.name}" is too large (${this.formatFileSize(file.size)}). Maximum allowed size is ${this.formatFileSize(this.maxFileSize)}.`
+                );
+            }
+            return true;
+        }
+
+        validateFileType(file) {
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
+            if (!validTypes.includes(file.type)) {
+                throw new Error(`File "${file.name}" has an invalid type. Only JPEG, PNG, GIF, WebP, and SVG are allowed.`);
+            }
+            return true;
+        }
+
+        async compressImage(file) {
+            try {
+                this.validateFileSize(file);
+                this.validateFileType(file);
+
+                if (file.type === 'image/svg+xml') {
+                    return file;
+                }
+
+                const img = await this.loadImage(file);
+                const dimensions = this.calculateDimensions(img.width, img.height);
+                const compressedBlob = await this.compressToTarget(img, dimensions, file.type);
+                
+                const compressedFile = new File(
+                    [compressedBlob],
+                    file.name.replace(/\.[^/.]+$/, '.webp'),
+                    { type: 'image/webp' }
+                );
+
+                return compressedFile;
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        loadImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.onerror = () => reject(new Error('Failed to load image'));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error('Failed to read file'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        calculateDimensions(width, height) {
+            let newWidth = width;
+            let newHeight = height;
+
+            if (width > this.maxWidth || height > this.maxHeight) {
+                const aspectRatio = width / height;
+                
+                if (width > height) {
+                    newWidth = this.maxWidth;
+                    newHeight = this.maxWidth / aspectRatio;
+                } else {
+                    newHeight = this.maxHeight;
+                    newWidth = this.maxHeight * aspectRatio;
+                }
+            }
+
+            return { width: Math.round(newWidth), height: Math.round(newHeight) };
+        }
+
+        async compressToTarget(img, dimensions, originalType) {
+            const canvas = document.createElement('canvas');
+            canvas.width = dimensions.width;
+            canvas.height = dimensions.height;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, dimensions.width, dimensions.height);
+
+            let quality = this.initialQuality;
+            let blob = await this.canvasToBlob(canvas, quality);
+
+            if (blob.size <= this.targetSize) {
+                return blob;
+            }
+
+            let minQ = this.minQuality;
+            let maxQ = quality;
+            let iterations = 0;
+            const maxIterations = 10;
+
+            while (iterations < maxIterations && Math.abs(blob.size - this.targetSize) > this.targetSize * 0.1) {
+                quality = (minQ + maxQ) / 2;
+                blob = await this.canvasToBlob(canvas, quality);
+
+                if (blob.size > this.targetSize) {
+                    maxQ = quality;
+                } else {
+                    minQ = quality;
+                }
+
+                iterations++;
+            }
+
+            return blob;
+        }
+
+        canvasToBlob(canvas, quality) {
+            return new Promise((resolve) => {
+                canvas.toBlob(
+                    (blob) => resolve(blob),
+                    'image/webp',
+                    quality
+                );
+            });
+        }
+
+        formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        async compressFiles(files) {
+            const results = [];
+            const errors = [];
+
+            for (let i = 0; i < files.length; i++) {
+                try {
+                    const compressed = await this.compressImage(files[i]);
+                    results.push({
+                        original: files[i],
+                        compressed: compressed,
+                        originalSize: files[i].size,
+                        compressedSize: compressed.size,
+                        reduction: ((1 - compressed.size / files[i].size) * 100).toFixed(1)
+                    });
+                } catch (error) {
+                    errors.push({
+                        file: files[i],
+                        error: error.message
+                    });
+                }
+            }
+
+            return { results, errors };
+        }
+    }
+
+    // ====================================================================
+    // GALLERY IMAGE COMPRESSION INITIALIZATION
+    // ====================================================================
+    function initGalleryImageCompression() {
+        const compressor = new ImageCompressor({
+            maxFileSize: 15 * 1024 * 1024,
+            targetSize: 200 * 1024,
+            maxWidth: 1200,
+            maxHeight: 1200
+        });
+
+        const imagesInputOriginal = document.getElementById('images_input');
+        const imagesPreviews = document.getElementById('imagesPreviews');
+        const imagesError = document.getElementById('images-error');
+        const addImagesBtn = document.getElementById('addImagesBtn');
+        
+        if (!imagesInputOriginal || !imagesPreviews || !addImagesBtn) return;
+
+        // Clone input to remove old event listeners
+        const newImagesInput = imagesInputOriginal.cloneNode(true);
+        imagesInputOriginal.parentNode.replaceChild(newImagesInput, imagesInputOriginal);
+
+        // Update button to use new input
+        addImagesBtn.onclick = () => {
+            newImagesInput.click();
+        };
+
+        // Add compression-enabled handler
+        newImagesInput.addEventListener('change', async function(e) {
+            const files = Array.from(e.target.files);
+            
+            if (files.length === 0) return;
+            
+            if (selectedFiles.length + files.length > 5) {
+                alert('You can only upload up to 5 images at a time.');
+                e.target.value = '';
+                return;
+            }
+
+            // Remove existing status
+            const existingStatus = document.getElementById('compression-status');
+            if (existingStatus) existingStatus.remove();
+
+            // Show compression status
+            const statusDiv = document.createElement('div');
+            statusDiv.id = 'compression-status';
+            statusDiv.className = 'text-sm text-blue-600 mb-2 flex items-center gap-2';
+            statusDiv.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin"></i>Compressing images...';
+            
+            addImagesBtn.parentElement.insertBefore(statusDiv, addImagesBtn);
+
+            try {
+                const { results, errors } = await compressor.compressFiles(files);
+
+                if (errors.length > 0) {
+                    statusDiv.className = 'text-sm text-red-600 mb-2 flex items-start gap-2';
+                    statusDiv.innerHTML = '<i class="ph-fill ph-warning flex-shrink-0 mt-0.5"></i><span>' + errors.map(e => e.error).join('<br>') + '</span>';
+                    e.target.value = '';
+                    setTimeout(() => statusDiv.remove(), 5000);
+                    return;
+                }
+
+                results.forEach(result => {
+                    if (selectedFiles.length >= 5) return;
+                    selectedFiles.push(result.compressed);
+
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const previewDiv = document.createElement('div');
+                        previewDiv.className = 'relative group';
+                        previewDiv.innerHTML = `
+                            <div class="relative aspect-square overflow-hidden rounded border border-gray-300 bg-gray-100">
+                                <img src="${e.target.result}" class="w-full h-full object-cover cursor-zoom-in" onclick="openFullSizeFromPreview(this)">
+                                <button type="button" class="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition opacity-0 group-hover:opacity-100" onclick="removeImagePreview(this)">
+                                    <i class="ph-fill ph-x text-xs"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs text-gray-600 mt-1 truncate">${result.compressed.name}</p>
+                        `;
+                        imagesPreviews.appendChild(previewDiv);
+                    };
+                    reader.readAsDataURL(result.compressed);
+                });
+
+                statusDiv.className = 'text-sm text-green-600 mb-2 flex items-center gap-2';
+                statusDiv.innerHTML = `<i class="ph-fill ph-check-circle"></i>✓ ${results.length} image(s) compressed successfully`;
+                setTimeout(() => statusDiv.remove(), 3000);
+
+                e.target.value = '';
+                if (imagesError) {
+                    imagesError.classList.add('hidden');
+                }
+
+            } catch (error) {
+                statusDiv.className = 'text-sm text-red-600 mb-2 flex items-center gap-2';
+                statusDiv.innerHTML = `<i class="ph-fill ph-warning"></i>❌ ${error.message}`;
+                e.target.value = '';
+                setTimeout(() => statusDiv.remove(), 5000);
+            }
+        });
+    }
+
+    // ====================================================================
+    // DOM READY EVENT LISTENERS
+    // ====================================================================
     document.addEventListener('DOMContentLoaded', function() {
+        // Initialize compression
+        initGalleryImageCompression();
+
         // Select All checkbox
         const selectAllCheckbox = document.getElementById('selectAll');
         if (selectAllCheckbox) {
@@ -554,14 +831,13 @@
             });
         }
 
-        // Individual post checkboxes (event delegation)
+        // Individual post checkboxes
         document.addEventListener('change', function(e) {
             if (e.target.classList.contains('post-checkbox')) {
                 if (e.target.checked) {
                     selectedPosts.add(e.target.value);
                 } else {
                     selectedPosts.delete(e.target.value);
-                    // Uncheck select all if any checkbox is unchecked
                     const selectAll = document.getElementById('selectAll');
                     if (selectAll) {
                         selectAll.checked = false;
@@ -571,14 +847,12 @@
             }
         });
 
-        // Form submission handlers with button disable for other forms
-        // Edit form submission
+        // Form submission handlers
         const editForm = document.getElementById('editForm');
         if (editForm) {
             editForm.addEventListener('submit', function(e) {
                 const submitButton = this.querySelector('button[type="submit"]');
                 if (submitButton && !submitButton.disabled) {
-                    const originalText = submitButton.innerHTML;
                     submitButton.disabled = true;
                     submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-1"></i>Saving...';
                     submitButton.classList.remove('hover:bg-orange-600');
@@ -587,13 +861,11 @@
             });
         }
 
-        // Delete form submission
         const deleteForm = document.getElementById('deleteForm');
         if (deleteForm) {
             deleteForm.addEventListener('submit', function(e) {
                 const submitButton = this.querySelector('button[type="submit"]');
                 if (submitButton && !submitButton.disabled) {
-                    const originalText = submitButton.innerHTML;
                     submitButton.disabled = true;
                     submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-1"></i>Deleting...';
                     submitButton.classList.remove('hover:bg-red-700');
@@ -602,13 +874,11 @@
             });
         }
 
-        // Bulk delete form submission
         const bulkDeleteForm = document.getElementById('bulkDeleteForm');
         if (bulkDeleteForm) {
             bulkDeleteForm.addEventListener('submit', function(e) {
                 const submitButton = this.querySelector('button[type="submit"]');
                 if (submitButton && !submitButton.disabled) {
-                    const originalText = submitButton.innerHTML;
                     submitButton.disabled = true;
                     submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-1"></i>Deleting...';
                     submitButton.classList.remove('hover:bg-red-700');
@@ -617,13 +887,11 @@
             });
         }
 
-        // Remove image form submission
         const removeImageForm = document.getElementById('removeImageForm');
         if (removeImageForm) {
             removeImageForm.addEventListener('submit', function(e) {
                 const submitButton = this.querySelector('button[type="submit"]');
                 if (submitButton && !submitButton.disabled) {
-                    const originalText = submitButton.innerHTML;
                     submitButton.disabled = true;
                     submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-1"></i>Removing...';
                     submitButton.classList.remove('hover:bg-red-700');
@@ -632,13 +900,15 @@
             });
         }
 
-        // Add click handlers for gallery items to open full size
         const galleryItems = document.querySelectorAll('.gallery-post img');
         galleryItems.forEach((img) => {
             img.style.cursor = 'zoom-in';
         });
     });
 
+    // ====================================================================
+    // BULK ACTIONS
+    // ====================================================================
     function updateBulkActions() {
         const bulkActions = document.getElementById('bulkActions');
         const selectedCount = document.getElementById('selectedCount');
@@ -651,7 +921,6 @@
             bulkActions.classList.add('hidden');
         }
 
-        // Update select all checkbox state
         if (selectAllCheckbox) {
             const totalCheckboxes = document.querySelectorAll('.post-checkbox').length;
             selectAllCheckbox.checked = selectedPosts.size === totalCheckboxes && totalCheckboxes > 0;
@@ -679,68 +948,30 @@
         document.body.style.overflow = 'hidden';
     }
 
-    // Open Create Modal
+    // ====================================================================
+    // MODAL FUNCTIONS
+    // ====================================================================
     window.openCreateModal = function() {
         document.getElementById('createModal').classList.remove('hidden');
         document.getElementById('createModal').classList.add('flex');
         document.body.style.overflow = 'hidden';
     };
 
-    // Close Create Modal
     window.closeCreateModal = function() {
         document.getElementById('createModal').classList.add('hidden');
         document.getElementById('createModal').classList.remove('flex');
         document.body.style.overflow = 'auto';
         
-        // Reset form
         uploadForm.reset();
         selectedFiles = [];
         imagesPreviews.innerHTML = '';
         imagesError.classList.add('hidden');
+        
+        // Remove compression status
+        const statusDiv = document.getElementById('compression-status');
+        if (statusDiv) statusDiv.remove();
     };
 
-    // Add images button click handler
-    addImagesBtn.addEventListener('click', () => {
-        imagesInput.click();
-    });
-
-    // Image input change handler
-    imagesInput.addEventListener('change', function(e) {
-        const files = Array.from(e.target.files);
-        
-        if (selectedFiles.length + files.length > 5) {
-            alert('You can only upload up to 5 images at a time.');
-            return;
-        }
-        
-        files.forEach(file => {
-            if (selectedFiles.length >= 5) return;
-            
-            selectedFiles.push(file);
-            
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const previewDiv = document.createElement('div');
-                previewDiv.className = 'relative group';
-                previewDiv.innerHTML = `
-                    <div class="relative aspect-square overflow-hidden rounded border border-gray-300 bg-gray-100">
-                        <img src="${e.target.result}" class="w-full h-full object-cover cursor-zoom-in" onclick="openFullSizeFromPreview(this)">
-                        <button type="button" class="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition opacity-0 group-hover:opacity-100" onclick="removeImagePreview(this)">
-                            <i class="ph-fill ph-x text-xs"></i>
-                        </button>
-                    </div>
-                    <p class="text-xs text-gray-600 mt-1 truncate">${file.name}</p>
-                `;
-                imagesPreviews.appendChild(previewDiv);
-            };
-            reader.readAsDataURL(file);
-        });
-        
-        imagesInput.value = '';
-        imagesError.classList.add('hidden');
-    });
-
-    // Remove image from preview
     window.removeImagePreview = function(button) {
         const previewDiv = button.closest('.relative.group');
         const index = Array.from(imagesPreviews.children).indexOf(previewDiv);
@@ -748,9 +979,10 @@
         previewDiv.remove();
     };
 
-    // Form submission handler for create form - FIXED
+    // ====================================================================
+    // FORM SUBMISSION
+    // ====================================================================
     uploadForm.addEventListener('submit', function(e) {
-        // Validation - check if files are selected
         if (selectedFiles.length === 0) {
             e.preventDefault();
             imagesError.classList.remove('hidden');
@@ -758,27 +990,27 @@
             return false;
         }
 
-        // Create a DataTransfer object to hold our files
         const dataTransfer = new DataTransfer();
         selectedFiles.forEach(file => {
             dataTransfer.items.add(file);
         });
         
-        // Update the actual file input with our selected files
-        imagesInput.files = dataTransfer.files;
+        // Update the file input with compressed files
+        const actualInput = document.getElementById('images_input');
+        actualInput.files = dataTransfer.files;
 
-        // Add loading state to submit button
         const submitButton = this.querySelector('button[type="submit"]');
         submitButton.disabled = true;
         submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-1"></i>Creating...';
         submitButton.classList.remove('hover:bg-orange-600');
         submitButton.classList.add('bg-orange-400', 'cursor-not-allowed');
 
-        // Let the form submit normally - no preventDefault, no fetch
         return true;
     });
 
-    // Full Size Image Modal Functions
+    // ====================================================================
+    // FULL SIZE IMAGE MODAL
+    // ====================================================================
     function openFullSizeFromPreview(imageElement) {
         const previews = Array.from(imagesPreviews.querySelectorAll('img'));
         currentFullSizeIndex = previews.indexOf(imageElement);
@@ -798,11 +1030,9 @@
         const modal = document.getElementById('fullSizeModal');
         const fullSizeImage = document.getElementById('fullSizeImage');
         
-        // Find all gallery posts
         const allPosts = document.querySelectorAll('.gallery-post');
         let targetPost = null;
         
-        // Find the post that contains the clicked image
         allPosts.forEach(post => {
             const images = Array.from(post.querySelectorAll('img[src*="storage"]'));
             if (images.some(img => img.src === imageSrc)) {
@@ -812,11 +1042,9 @@
         
         if (!targetPost) return;
         
-        // Get all images from ONLY this specific post
         const postImages = targetPost.querySelectorAll('img[src*="storage"]');
         fullSizeImages = Array.from(postImages).map(img => img.src);
         
-        // Find the index of the clicked image
         currentFullSizeIndex = fullSizeImages.findIndex(src => src === imageSrc);
         currentPostId = postId;
         
@@ -837,7 +1065,6 @@
     function navigateFullSize(direction) {
         currentFullSizeIndex += direction;
         
-        // Loop around
         if (currentFullSizeIndex < 0) {
             currentFullSizeIndex = fullSizeImages.length - 1;
         } else if (currentFullSizeIndex >= fullSizeImages.length) {
@@ -854,14 +1081,14 @@
         counter.textContent = `${currentFullSizeIndex + 1} / ${fullSizeImages.length}`;
     }
 
-    // Remove Image Modal Functions
+    // ====================================================================
+    // REMOVE IMAGE MODAL
+    // ====================================================================
     function openRemoveImageModal(postId, imagePath, imageElement) {
-        // Set the form action and image path
         document.getElementById('removeImageForm').action = `/admin/gallery/${postId}/remove-image`;
         document.getElementById('removeImagePath').value = imagePath;
         document.getElementById('removeImagePreview').src = imageElement.src;
         
-        // Open the modal
         document.getElementById('removeImageModal').classList.remove('hidden');
         document.getElementById('removeImageModal').classList.add('flex');
         document.body.style.overflow = 'hidden';
@@ -873,18 +1100,18 @@
         document.body.style.overflow = 'auto';
     }
 
-    // Modal functions
+    // ====================================================================
+    // OTHER MODALS
+    // ====================================================================
     window.closeModal = function(modalId) {
         const modal = document.getElementById(modalId);
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         document.body.style.overflow = 'auto';
         
-        // Reset bulk selection if closing bulk delete modal
         if (modalId === 'bulkDeleteModal') {
             selectedPosts.clear();
             updateBulkActions();
-            // Uncheck all checkboxes
             document.querySelectorAll('.post-checkbox').forEach(checkbox => {
                 checkbox.checked = false;
             });
@@ -892,7 +1119,6 @@
         }
     };
 
-    // Edit modal functions
     window.openEditModal = function(postId) {
         fetch(`/admin/gallery/${postId}`)
             .then(response => response.json())
@@ -909,7 +1135,6 @@
             });
     };
 
-    // Delete modal functions
     window.openDeleteModal = function(postId) {
         document.getElementById('deleteForm').action = `/admin/gallery/${postId}`;
         document.getElementById('deleteModal').classList.remove('hidden');
@@ -917,7 +1142,9 @@
         document.body.style.overflow = 'hidden';
     };
 
-    // Keydown event listeners
+    // ====================================================================
+    // KEYBOARD SHORTCUTS
+    // ====================================================================
     document.addEventListener('keydown', function(event) {
         const modal = document.getElementById('fullSizeModal');
         if (!modal.classList.contains('hidden')) {
@@ -930,7 +1157,6 @@
             }
         }
 
-        // Close other modals with escape
         if (event.key === 'Escape') {
             const openModals = ['createModal', 'editModal', 'deleteModal', 'removeImageModal', 'bulkDeleteModal'];
             openModals.forEach(modalId => {
@@ -948,7 +1174,9 @@
         }
     });
 
-    // Click outside to close modals
+    // ====================================================================
+    // CLICK OUTSIDE TO CLOSE
+    // ====================================================================
     const modals = ['fullSizeModal', 'createModal', 'editModal', 'deleteModal', 'removeImageModal', 'bulkDeleteModal'];
     modals.forEach(modalId => {
         const modal = document.getElementById(modalId);
@@ -968,22 +1196,21 @@
     });
 
     document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
-        // Get the image and its container
         const fullSizeImage = document.getElementById('fullSizeImage');
         const imageContainer = fullSizeImage?.parentElement;
         
-        // Close if click is NOT on the image or its direct container
         if (fullSizeImage && imageContainer && !imageContainer.contains(event.target)) {
             closeFullSize();
         }
     });
 
-    // Clear bulk selection when navigating away or refreshing
+    // ====================================================================
+    // CLEANUP
+    // ====================================================================
     window.addEventListener('beforeunload', function() {
         selectedPosts.clear();
     });
 
-    // Reset bulk selection when category changes
     const categoryLinks = document.querySelectorAll('a[href*="category="]');
     categoryLinks.forEach(link => {
         link.addEventListener('click', function() {
@@ -991,5 +1218,5 @@
             updateBulkActions();
         });
     });
-    </script>
+</script>
 </x-admin-layout>

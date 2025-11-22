@@ -737,14 +737,12 @@
   $activeTab = 'password-tab';
   } elseif ($errors->has('settings_delete_current_password')) {
   $activeTab = 'danger-tab';
-  } elseif ($errors->has('settings_email') || $errors->has('settings_email_current_password') ||
-  $errors->has('settings_contact_number') || $errors->has('settings_contact_current_password')) {
+  } elseif ($errors->has('settings_email') || $errors->has('settings_email_current_password')) {
   $activeTab = 'account-tab';
   }
 
   // Check if modal should be open
   $modalOpen = $errors->has('settings_email') || $errors->has('settings_email_current_password') ||
-  $errors->has('settings_contact_number') || $errors->has('settings_contact_current_password') ||
   $errors->has('settings_current_password') || $errors->has('settings_password') ||
   $errors->has('settings_delete_current_password');
   @endphp
@@ -853,7 +851,7 @@
                 </div>
 
                 <!-- Profile & Contact -->
-                <div class="grid grid-cols-1 {{ auth()->user()->isSuperAdmin || !auth()->user()->isAdmin ? 'md:grid-cols-2' : ''}} gap-6">
+                <div class="grid grid-cols-1 {{ auth()->user()->isSuperAdmin || !auth()->user()->isAdmin ? 'md:grid-cols-1' : ''}} gap-6">
                   @if (auth()->user()->isSuperAdmin || !auth()->user()->isAdmin)
                   <!-- Email Update -->
                   <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 shadow-sm">
@@ -899,51 +897,6 @@
                     </form>
                   </div>
                   @endif
-
-                  <!-- Contact Number Update -->
-                  <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 shadow-sm">
-                    <h3 class="text-base font-semibold text-gray-800 mb-4 flex items-center">
-                      <i class="ph-fill ph-phone mr-2 text-orange-400"></i>Update Contact
-                    </h3>
-                    <form method="POST" action="{{ route('settings.contact.update') }}" id="contactUpdateForm">
-                      @csrf
-                      @method('PATCH')
-                      <div class="space-y-4">
-                        <div>
-                          <label class="block text-sm font-medium text-gray-600 mb-1">Current Number</label>
-                          <input type="tel" value="{{ auth()->user()->contact_number ?: 'Not Set (Please update)' }}"
-                            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm bg-gray-100" readonly>
-                        </div>
-                        <div>
-                          <label class="block text-sm font-medium text-gray-600 mb-1">New Phone Number</label>
-                          <input type="tel" name="settings_contact_number" value="{{ old('settings_contact_number') }}"
-                            pattern="^09\d{9}$" maxlength="11" placeholder="09XXXXXXXXX" required
-                            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
-                          <p class="mt-1 text-xs text-gray-500">Format: 09XXXXXXXXX (11 digits)</p>
-                          <x-form-error name="settings_contact_number" />
-                        </div>
-                        <div>
-                          <label class="block text-sm font-medium text-gray-600 mb-1">Current Password</label>
-                          <div class="relative">
-                            <input type="password" name="settings_contact_current_password" required
-                              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                              placeholder="Enter your current password">
-                            <button type="button" onclick="togglePasswordVisibility(this)"
-                              class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600">
-                              <i class="ph-fill ph-eye text-lg"></i>
-                            </button>
-                          </div>
-                          <x-form-error name="settings_contact_current_password" />
-                        </div>
-                        <div class="pt-1 flex justify-end">
-                          <button type="submit"
-                            class="px-4 py-2 bg-orange-400 text-white text-sm font-medium rounded-lg hover:bg-orange-500 transition duration-300 flex items-center justify-center shadow">
-                            <i class="ph-fill ph-check-circle mr-2"></i>Save
-                          </button>
-                        </div>
-                      </div>
-                    </form>
-                  </div>
                 </div>
                 @else
                 <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
@@ -1429,16 +1382,6 @@
 
     // Prevent default form submission and handle it manually
     document.getElementById('emailUpdateForm')?.addEventListener('submit', function(e) {
-      e.preventDefault();
-
-      const submitButton = this.querySelector('button[type="submit"]');
-      submitButton.disabled = true;
-      submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i> Processing...';
-
-      this.submit();
-    });
-
-    document.getElementById('contactUpdateForm')?.addEventListener('submit', function(e) {
       e.preventDefault();
 
       const submitButton = this.querySelector('button[type="submit"]');

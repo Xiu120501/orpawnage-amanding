@@ -283,7 +283,7 @@
                 <input type="file" name="image" id="imageInput"
                   class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" 
                   accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" required>
-                <p class="text-xs text-gray-500 mt-1">Max 5MB. Recommended: 800x800px. Formats: JPG, PNG, WebP</p>
+                <p class="text-xs text-gray-500 mt-1">Max 15MB. Recommended: 800x800px. Formats: JPG, PNG, WebP</p>
                 <x-form-error name="image" />
               </div>
 
@@ -851,6 +851,297 @@
       setTimeout(() => {
         element.textContent = originalText;
       }, 1500);
+    }
+
+    class ImageCompressor {
+      constructor(options = {}) {
+        this.maxFileSize = options.maxFileSize || 15 * 1024 * 1024; // 15MB
+        this.targetSize = options.targetSize || 200 * 1024; // 200KB
+        this.maxWidth = options.maxWidth || 1200;
+        this.maxHeight = options.maxHeight || 1200;
+        this.initialQuality = options.initialQuality || 0.85;
+        this.minQuality = options.minQuality || 0.1;
+      }
+
+      /**
+      * Validate file size before processing
+      */
+      validateFileSize(file) {
+        if (file.size > this.maxFileSize) {
+          throw new Error(
+            `File "${file.name}" is too large (${this.formatFileSize(file.size)}). Maximum allowed size is ${this.formatFileSize(this.maxFileSize)}.`
+          );
+        }
+        return true;
+      }
+
+      /**
+      * Validate file type
+      */
+      validateFileType(file) {
+        const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
+        if (!validTypes.includes(file.type)) {
+          throw new Error(`File "${file.name}" has an invalid type. Only JPEG, PNG, GIF, WebP, and SVG are allowed.`);
+        }
+        return true;
+      }
+
+      /**
+      * Compress a single image file
+      */
+      async compressImage(file) {
+        try {
+          // Validate file
+          this.validateFileSize(file);
+          this.validateFileType(file);
+
+          // Skip compression for SVG files
+          if (file.type === 'image/svg+xml') {
+            return file;
+          }
+
+          // Load image
+          const img = await this.loadImage(file);
+          
+          // Calculate new dimensions
+          const dimensions = this.calculateDimensions(img.width, img.height);
+          
+          // Compress image
+          const compressedBlob = await this.compressToTarget(img, dimensions, file.type);
+          
+          // Create new file from blob
+          const compressedFile = new File(
+            [compressedBlob],
+            file.name.replace(/\.[^/.]+$/, '.webp'), // Change extension to webp
+            { type: 'image/webp' }
+          );
+
+          return compressedFile;
+        } catch (error) {
+          throw error;
+        }
+      }
+
+      /**
+      * Load image from file
+      */
+      loadImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('Failed to load image'));
+            img.src = e.target.result;
+          };
+          reader.onerror = () => reject(new Error('Failed to read file'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /**
+      * Calculate new dimensions maintaining aspect ratio
+      */
+      calculateDimensions(width, height) {
+        let newWidth = width;
+        let newHeight = height;
+
+        if (width > this.maxWidth || height > this.maxHeight) {
+          const aspectRatio = width / height;
+          
+          if (width > height) {
+            newWidth = this.maxWidth;
+            newHeight = this.maxWidth / aspectRatio;
+          } else {
+            newHeight = this.maxHeight;
+            newWidth = this.maxHeight * aspectRatio;
+          }
+        }
+
+        return { width: Math.round(newWidth), height: Math.round(newHeight) };
+      }
+
+      /**
+      * Compress image to target size using binary search
+      */
+      async compressToTarget(img, dimensions, originalType) {
+        const canvas = document.createElement('canvas');
+        canvas.width = dimensions.width;
+        canvas.height = dimensions.height;
+        
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, dimensions.width, dimensions.height);
+
+        let quality = this.initialQuality;
+        let blob = await this.canvasToBlob(canvas, quality);
+
+        // If already under target, return
+        if (blob.size <= this.targetSize) {
+          return blob;
+        }
+
+        // Binary search for optimal quality
+        let minQ = this.minQuality;
+        let maxQ = quality;
+        let iterations = 0;
+        const maxIterations = 10;
+
+        while (iterations < maxIterations && Math.abs(blob.size - this.targetSize) > this.targetSize * 0.1) {
+          quality = (minQ + maxQ) / 2;
+          blob = await this.canvasToBlob(canvas, quality);
+
+          if (blob.size > this.targetSize) {
+            maxQ = quality;
+          } else {
+            minQ = quality;
+          }
+
+          iterations++;
+        }
+
+        return blob;
+      }
+
+      /**
+      * Convert canvas to blob
+      */
+      canvasToBlob(canvas, quality) {
+        return new Promise((resolve) => {
+          canvas.toBlob(
+            (blob) => resolve(blob),
+            'image/webp',
+            quality
+          );
+        });
+      }
+
+      /**
+      * Format file size for display
+      */
+      formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+      }
+
+      /**
+      * Compress multiple files
+      */
+      async compressFiles(files) {
+        const results = [];
+        const errors = [];
+
+        for (let i = 0; i < files.length; i++) {
+          try {
+            const compressed = await this.compressImage(files[i]);
+            results.push({
+              original: files[i],
+              compressed: compressed,
+              originalSize: files[i].size,
+              compressedSize: compressed.size,
+              reduction: ((1 - compressed.size / files[i].size) * 100).toFixed(1)
+            });
+          } catch (error) {
+            errors.push({
+              file: files[i],
+              error: error.message
+            });
+          }
+        }
+
+        return { results, errors };
+      }
+    }
+
+    function initImageCompression() {
+      const compressor = new ImageCompressor({
+        maxFileSize: 15 * 1024 * 1024, // 15MB
+        targetSize: 200 * 1024, // 200KB
+        maxWidth: 1200,
+        maxHeight: 1200
+      });
+
+      // Find all file inputs that need compression
+      const fileInputs = document.querySelectorAll('input[type="file"][accept*="image"]');
+
+      fileInputs.forEach(input => {
+        // Store original files for reference
+        let originalFiles = null;
+        let compressedFiles = null;
+
+        // Create a hidden container for compression status
+        const statusDiv = document.createElement('div');
+        statusDiv.className = 'compression-status mt-2 text-sm';
+        statusDiv.style.display = 'none';
+        input.parentElement.appendChild(statusDiv);
+
+        input.addEventListener('change', async function(e) {
+          const files = Array.from(e.target.files);
+          
+          if (files.length === 0) {
+            statusDiv.style.display = 'none';
+            return;
+          }
+
+          // Show loading state
+          statusDiv.style.display = 'block';
+          statusDiv.innerHTML = '<p class="text-blue-600">⏳ Compressing images...</p>';
+
+          try {
+            // Compress files
+            const { results, errors } = await compressor.compressFiles(files);
+
+            // Show errors if any
+            if (errors.length > 0) {
+              const errorMessages = errors.map(e => `❌ ${e.error}`).join('<br>');
+              statusDiv.innerHTML = `<div class="text-red-600">${errorMessages}</div>`;
+              
+              // Clear input
+              e.target.value = '';
+              return;
+            }
+
+            // Create DataTransfer to update file input
+            const dataTransfer = new DataTransfer();
+            results.forEach(result => {
+              dataTransfer.items.add(result.compressed);
+            });
+
+            // Update input files
+            e.target.files = dataTransfer.files;
+            compressedFiles = dataTransfer.files;
+
+            // Show success message with compression stats
+            const totalOriginal = results.reduce((sum, r) => sum + r.originalSize, 0);
+            const totalCompressed = results.reduce((sum, r) => sum + r.compressedSize, 0);
+            const avgReduction = ((1 - totalCompressed / totalOriginal) * 100).toFixed(1);
+
+            statusDiv.innerHTML = `
+              <div class="text-green-600">
+                ✓ ${results.length} image(s) compressed successfully<br>
+              </div>
+            `;
+
+          } catch (error) {
+            statusDiv.innerHTML = `<p class="text-red-600">❌ ${error.message}</p>`;
+            e.target.value = '';
+          }
+        });
+      });
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initImageCompression);
+    } else {
+      initImageCompression();
+    }
+
+    // Export for use in modules
+    if (typeof module !== 'undefined' && module.exports) {
+      module.exports = { ImageCompressor, initImageCompression };
     }
   </script>
 </x-admin-layout>

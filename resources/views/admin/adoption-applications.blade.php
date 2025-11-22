@@ -852,6 +852,7 @@
     </div>
   </div>
 
+  <!-- Attach Pet Card Modal -->
   <div id="attachPetCardModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
     <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
       <button onclick="closeModal('attachPetCardModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
@@ -862,7 +863,7 @@
         Attach Pet Card
       </h2>
       <p class="text-sm text-gray-700 mb-4">Upload the official pet card PDF document for this adoption.</p>
-      <form id="attachPetCardForm" method="POST" action="{{ route('adoption.pet-card.attach') }}" enctype="multipart/form-data">
+      <form id="attachPetCardForm" method="POST" action="{{ route('adoption.pet-card.attach') }}" enctype="multipart/form-data" onsubmit="return validatePetCardFile()">
         @csrf
         <input type="hidden" name="application_id" id="attachPetCardApplicationId">
         <div class="mb-4">
@@ -870,13 +871,15 @@
             Pet Card (PDF) <span class="text-red-600">*</span>
           </label>
           <input type="file" name="pet_card" id="petCardFile" accept=".pdf" required
+            onchange="validatePetCardFileSize(this)"
             class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-          <p class="text-xs text-gray-500 mt-1">Maximum file size: 5MB</p>
+          <p class="text-xs text-gray-500 mt-1">Maximum file size: 15MB</p>
+          <p id="petCardFileError" class="text-xs text-red-600 mt-1 hidden"></p>
         </div>
         <div class="flex justify-end gap-3">
           <button type="button" onclick="closeModal('attachPetCardModal')" 
             class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
-          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center gap-2">
+          <button type="submit" id="attachPetCardSubmitBtn" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center gap-2">
             <i class="ph-fill ph-upload"></i>
             Upload Pet Card
           </button>
@@ -1141,5 +1144,70 @@
         });
       });
     });
+
+    const MAX_PET_CARD_SIZE = 15 * 1024 * 1024; // 15MB in bytes
+
+function validatePetCardFileSize(input) {
+    const errorElement = document.getElementById('petCardFileError');
+    const submitBtn = document.getElementById('attachPetCardSubmitBtn');
+    
+    if (input.files && input.files[0]) {
+        const fileSize = input.files[0].size;
+        const fileName = input.files[0].name;
+        const fileExtension = fileName.split('.').pop().toLowerCase();
+        
+        // Check file type
+        if (fileExtension !== 'pdf') {
+            errorElement.textContent = 'Only PDF files are allowed.';
+            errorElement.classList.remove('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            input.value = '';
+            return false;
+        }
+        
+        // Check file size
+        if (fileSize > MAX_PET_CARD_SIZE) {
+            const fileSizeMB = (fileSize / (1024 * 1024)).toFixed(2);
+            errorElement.textContent = `File size (${fileSizeMB}MB) exceeds the maximum allowed size of 15MB.`;
+            errorElement.classList.remove('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            input.value = '';
+            return false;
+        }
+        
+        // Valid file
+        errorElement.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        return true;
+    }
+    return true;
+}
+
+function validatePetCardFile() {
+    const fileInput = document.getElementById('petCardFile');
+    
+    if (!fileInput.files || !fileInput.files[0]) {
+        alert('Please select a PDF file to upload.');
+        return false;
+    }
+    
+    return validatePetCardFileSize(fileInput);
+}
+
+// Reset validation when modal opens
+function openAttachPetCardModal(appId) {
+    document.getElementById('attachPetCardApplicationId').value = appId;
+    document.getElementById('petCardFile').value = '';
+    document.getElementById('petCardFileError').classList.add('hidden');
+    
+    const submitBtn = document.getElementById('attachPetCardSubmitBtn');
+    submitBtn.disabled = false;
+    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    
+    document.getElementById('attachPetCardModal').classList.remove('hidden');
+}
   </script>
 </x-admin-layout>

@@ -14,6 +14,7 @@ class EnsureEmailIsVerifiedExceptSettings
         if ($user && !$user->hasVerifiedEmail()) {
             if (
                 !$request->is('settings*') &&
+                !$request->is('transactions*') &&
                 !$request->routeIs('verification.*') &&
                 !$request->is('logout') // ✅ allow logout
             ) {

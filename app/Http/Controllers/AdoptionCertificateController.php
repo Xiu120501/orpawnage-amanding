@@ -21,7 +21,7 @@ class AdoptionCertificateController extends Controller
   {
     $request->validate([
       'application_id' => 'required|exists:adoption_applications,id',
-      'pet_card' => 'required|file|mimes:pdf|max:5120' // 5MB max
+      'pet_card' => 'required|file|mimes:pdf|max:15360' // 5MB max
     ]);
 
     $application = AdoptionApplication::with(['pet', 'user'])

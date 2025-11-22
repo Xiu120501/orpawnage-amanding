@@ -232,14 +232,20 @@ class TransactionController extends Controller
             ];
         }
 
-        // Missing Pet Reports
+        // Missing Pet Reports - also check for reposts
         $missing = MissingPetReport::where('user_id', $userId)
-            ->where('updated_at', '>', $since)
+            ->where(function ($query) use ($since) {
+                $query->where('updated_at', '>', $since)
+                    ->orWhere('last_reposted_at', '>', $since);
+            })
             ->orderBy('updated_at', 'asc')
             ->limit(50)
-            ->get(['id', 'report_number', 'status', 'updated_at', 'user_id']);
+            ->get(['id', 'report_number', 'status', 'created_at', 'updated_at', 'last_reposted_at', 'user_id']);
 
         foreach ($missing as $m) {
+            // Determine if this is a repost notification
+            $isRepost = $m->last_reposted_at && $m->last_reposted_at->gt($since);
+
             $updates[] = [
                 'type' => 'missing',
                 'id' => $m->id,
@@ -248,6 +254,9 @@ class TransactionController extends Controller
                 'updated_at' => $m->updated_at->toIso8601String(),
                 'updated_at_ms' => $m->updated_at->timestamp * 1000,
                 'user_id' => $m->user_id,
+                'is_repost' => $isRepost,
+                'last_reposted_at' => $m->last_reposted_at ? $m->last_reposted_at->toIso8601String() : null,
+                'last_reposted_at_ms' => $m->last_reposted_at ? $m->last_reposted_at->timestamp * 1000 : null,
             ];
         }
 
@@ -310,6 +319,7 @@ class TransactionController extends Controller
                 'read' => $n->read,
                 'pet_card_available' => $n->pet_card_available,
                 'pet_card_url' => $n->pet_card_url,
+                'is_repost' => $n->is_repost ?? false,
             ];
         });
 

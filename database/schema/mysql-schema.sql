@@ -23,6 +23,7 @@ CREATE TABLE `adoption_applications` (
   `visit_veterinarian` enum('Yes','No','Sometimes') NOT NULL,
   `existing_pets` int(11) NOT NULL,
   `valid_id` varchar(255) NOT NULL,
+  `pet_card_path` varchar(255) DEFAULT NULL,
   `status` enum('to be confirmed','confirmed','to be scheduled','adoption on-going','picked up','rejected','cancelled','archived') NOT NULL,
   `previous_status` varchar(255) DEFAULT NULL,
   `transaction_number` varchar(255) NOT NULL,
@@ -68,6 +69,24 @@ CREATE TABLE `animal_abuse_reports` (
   UNIQUE KEY `animal_abuse_reports_report_number_unique` (`report_number`),
   KEY `animal_abuse_reports_user_id_foreign` (`user_id`),
   CONSTRAINT `animal_abuse_reports_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `audit_trails`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `audit_trails` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `action` varchar(255) NOT NULL,
+  `description` text NOT NULL,
+  `data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`data`)),
+  `ip_address` varchar(255) DEFAULT NULL,
+  `user_agent` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `audit_trails_user_id_foreign` (`user_id`),
+  CONSTRAINT `audit_trails_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `bug_reports`;
@@ -323,6 +342,7 @@ CREATE TABLE `surrender_applications` (
   `address` varchar(255) NOT NULL,
   `civil_status` varchar(255) NOT NULL,
   `citizenship` varchar(255) NOT NULL,
+  `animal_type` enum('domestic','wild_endangered_other') NOT NULL DEFAULT 'domestic',
   `pet_name` varchar(255) DEFAULT NULL,
   `species` varchar(255) NOT NULL,
   `breed` varchar(255) DEFAULT NULL,
@@ -345,6 +365,29 @@ CREATE TABLE `surrender_applications` (
   CONSTRAINT `surrender_applications_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `user_notifications`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `user_notifications` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `type` varchar(255) NOT NULL,
+  `record_id` bigint(20) unsigned NOT NULL,
+  `transaction_number` varchar(255) DEFAULT NULL,
+  `status` varchar(255) NOT NULL,
+  `title` text NOT NULL,
+  `record_updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `read` tinyint(1) NOT NULL DEFAULT 0,
+  `pet_card_available` tinyint(1) NOT NULL DEFAULT 0,
+  `pet_card_url` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `user_notifications_user_id_read_created_at_index` (`user_id`,`read`,`created_at`),
+  KEY `user_notifications_user_id_type_record_id_index` (`user_id`,`type`,`record_id`),
+  CONSTRAINT `user_notifications_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `users`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -354,6 +397,7 @@ CREATE TABLE `users` (
   `email` varchar(255) NOT NULL,
   `contact_number` varchar(255) NOT NULL,
   `isAdmin` tinyint(1) NOT NULL DEFAULT 0,
+  `isSuperAdmin` tinyint(1) NOT NULL DEFAULT 0,
   `email_verified_at` timestamp NULL DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `remember_token` varchar(100) DEFAULT NULL,
@@ -425,3 +469,10 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (42,'2025_10_25_151
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (45,'2025_10_25_000005_add_soft_deletes_to_animal_abuse_reports_table',13);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (46,'2025_10_26_151527_add_soft_deletes_to_users_table',14);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (47,'2025_10_28_001845_add_is_hidden_to_pets_table',15);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (48,'2025_10_31_154155_add_is_superadmin_to_users',16);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (49,'2025_10_31_175313_audit_trails',17);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (50,'2025_11_01_214541_add_admin_notes_to_bug_reports',18);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (51,'2025_11_06_185751_add_pet_card_path_to_adoption_applications',19);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (52,'2025_11_06_203505_add_animal_type_to_surrender_applications_table',20);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (53,'2025_11_16_144028_fix_pet_card_path_nullable_in_adoption_applications',21);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (54,'2025_11_16_175655_user_notifications',22);

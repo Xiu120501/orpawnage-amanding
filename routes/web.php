@@ -115,6 +115,12 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [SessionController::class, 'create'])->name('login');
     Route::post('/login', [SessionController::class, 'store']);
 
+    // CAPTCHA routes
+    Route::get('/captcha/refresh', [SessionController::class, 'refreshCaptcha'])
+        ->name('captcha.refresh');
+    Route::get('/captcha/image', [SessionController::class, 'captchaImage'])
+        ->name('captcha.image');
+
     Route::get('/auth/google', [GoogleController::class, 'redirectToGoogle'])->name('google.login');
     Route::get('/auth/google/callback', [GoogleController::class, 'handleGoogleCallback']);
 
@@ -239,7 +245,6 @@ Route::middleware(['auth', 'verified', 'check.banned'])->group(function () {
         Route::patch('/email', [SettingsController::class, 'updateEmail'])->name('settings.email.update');
         Route::patch('/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
         Route::patch('/password/setup', [SettingsController::class, 'setupPassword'])->name('settings.password.setup');
-        Route::patch('/contact', [SettingsController::class, 'updateContact'])->name('settings.contact.update');
         Route::delete('/', [SettingsController::class, 'deleteAccount'])->name('settings.delete');
     });
 });
@@ -327,7 +332,6 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
         Route::patch('/email', [SettingsController::class, 'adminUpdateEmail'])->name('admin.settings.email.update');
         Route::patch('/password', [SettingsController::class, 'adminUpdatePassword'])->name('admin.settings.password.update');
         Route::patch('/password/setup', [SettingsController::class, 'adminSetupPassword'])->name('admin.settings.password.setup');
-        Route::patch('/contact', [SettingsController::class, 'adminUpdateContact'])->name('admin.settings.contact.update');
     });
 
     // User Management (SuperAdmin only)

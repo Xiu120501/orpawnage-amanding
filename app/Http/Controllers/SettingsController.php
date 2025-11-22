@@ -8,12 +8,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use App\Notifications\AccountDeleted;
 use App\Notifications\PasswordChanged;
-use App\Notifications\ContactNumberChanged;
 use App\Notifications\EmailChanged;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use App\Traits\Auditable;
 
@@ -99,27 +97,6 @@ class SettingsController extends Controller
             ->withFragment('settingsModal?tab=password-tab');
     }
 
-    public function updateContact(Request $request)
-    {
-        $request->validate([
-            'settings_contact_current_password' => ['required', 'current_password'],
-            'settings_contact_number' => ['required', 'string', 'regex:/^09\d{9}$/', 'size:11']
-        ]);
-
-        $user = $request->user();
-        $oldContact = $user->contact_number;
-        $user->update([
-            'contact_number' => $request->settings_contact_number
-        ]);
-
-        // Send contact number change notification
-        $user->notify(new ContactNumberChanged($oldContact));
-
-        return redirect()->back()
-            ->with('settings-success', 'Contact number updated successfully!')
-            ->withFragment('settingsModal?tab=account-tab');
-    }
-
     public function deleteAccount(Request $request)
     {
         $request->validate([
@@ -164,7 +141,6 @@ class SettingsController extends Controller
                     'email'             => $app->email,
                     'age'               => $app->age,
                     'birthdate'         => $app->birthdate,
-                    'contact_number'    => $app->contact_number,
                     'address'           => $app->address,
                     'civil_status'      => $app->civil_status,
                     'citizenship'       => $app->citizenship,
@@ -434,39 +410,6 @@ class SettingsController extends Controller
 
         return redirect()->back()
             ->with('settings-success', 'Password set successfully!')
-            ->withFragment('settingsModal?tab=password-tab');
-    }
-
-    public function adminUpdateContact(Request $request)
-    {
-        $request->validate([
-            'contact_current_password' => ['required', 'current_password'],
-            'contact_number' => ['required', 'string', 'regex:/^09\d{9}$/', 'size:11'],
-        ]);
-
-        $user = $request->user();
-        $oldContact = $user->contact_number;
-        $user->update([
-            'contact_number' => $request->contact_number
-        ]);
-
-        // Record audit trail for admin contact update
-        $this->recordAuditTrail(
-            'admin_update_contact',
-            "Admin updated contact number from {$oldContact} to {$request->contact_number}",
-            [
-                'admin_id' => $user->id,
-                'admin_username' => $user->username,
-                'admin_role' => $user->isSuperAdmin ? 'SuperAdmin' : 'Admin',
-                'old_contact' => $oldContact,
-                'new_contact' => $request->contact_number
-            ],
-            $request
-        );
-
-        $user->notify(new ContactNumberChanged($oldContact));
-
-        return back()->with('settings-success', 'Contact number updated successfully!')
             ->withFragment('settingsModal?tab=password-tab');
     }
 
