@@ -181,7 +181,7 @@
               @php
               $timeAgo = \Carbon\Carbon::parse($pet->created_at)->diffForHumans();
               $applicantCount = \App\Models\AdoptionApplication::where('pet_id', $pet->id)
-              ->whereNotIn('status', ['archived', 'rejected'])
+              ->whereNotIn('status', ['archived', 'rejected', 'cancelled', 'picked up', 'adoption on-going'])
               ->count();
               @endphp
               <span class="bg-black/10 text-gray-700 text-sm px-4 py-2 rounded-full flex items-center">
@@ -1390,11 +1390,6 @@
             statusDiv.innerHTML = `
               <div class="text-green-600">
                 ✓ ${results.length} image(s) compressed successfully<br>
-                <span class="text-xs text-gray-600">
-                  Original: ${compressor.formatFileSize(totalOriginal)} → 
-                  Compressed: ${compressor.formatFileSize(totalCompressed)} 
-                  (${avgReduction}% reduction)
-                </span>
               </div>
             `;
 

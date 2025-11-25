@@ -221,20 +221,20 @@
 
     @foreach($groupedApplications as $petId => $applications)
     @php
-    $pet = $applications->first()->pet;
-    $confirmedApps = $applications->where('status', 'confirmed')->sortByDesc(function($app) {
-        return stripos($app->address, 'angeles') !== false ? 1 : 0;
-    });
-    $priorityApps = $confirmedApps->filter(function($app) {
-        return stripos($app->address, 'angeles') !== false;
-    });
-    $nonPriorityApps = $confirmedApps->filter(function($app) {
-        return stripos($app->address, 'angeles') === false;
-    });
-    $otherApps = $applications->whereNotIn('status', ['confirmed']);
+        $pet = $applications->first()->pet;
+        $confirmedApps = $applications->where('status', 'confirmed')->sortByDesc(function($app) {
+            return \App\Helpers\AngelesAddressMatcher::getPriorityScore($app->address);
+        });
+        $priorityApps = $confirmedApps->filter(function($app) {
+            return \App\Helpers\AngelesAddressMatcher::isAngelesCity($app->address);
+        });
+        $nonPriorityApps = $confirmedApps->filter(function($app) {
+            return !\App\Helpers\AngelesAddressMatcher::isAngelesCity($app->address);
+        });
+        $otherApps = $applications->whereNotIn('status', ['confirmed']);
     @endphp
 
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden" id="pet-group-{{ $petId }}">
+    <div class="bg-white rounded-lg shadow-sm border overflow-hidden mb-6 {{ $applications->contains(fn($a) => $a->isUserDeleted) ? 'border-red-200 bg-red-50/20' : 'border-gray-200' }}" id="pet-group-{{ $petId }}">
       <!-- Pet Info Row -->
       <div class="p-4">
         <div class="flex flex-col lg:flex-row gap-4">
@@ -294,7 +294,7 @@
               @php
               // Sort applications: priority first, then by confirmation date
               $sortedApplications = $applications->sortByDesc(function($app) {
-                  $priority = stripos($app->address, 'angeles') !== false ? 1 : 0;
+                  $priority = \App\Helpers\AngelesAddressMatcher::getPriorityScore($app->address);
                   $dateScore = $app->status === 'confirmed' ? $app->updated_at->timestamp : 0;
                   return [$priority, $dateScore];
               });
@@ -303,7 +303,7 @@
               <div class="grid grid-cols-5 gap-1 max-h-32 overflow-y-auto p-0.5">
                   @foreach($sortedApplications as $app)
                   @php
-                  $isPriority = $app->status === 'confirmed' && stripos($app->address, 'angeles') !== false;
+                  $isPriority = $app->status === 'confirmed' && \App\Helpers\AngelesAddressMatcher::isAngelesCity($app->address);
                   @endphp
                   
                   <button 
@@ -361,6 +361,18 @@
                 <p class="text-sm text-indigo-700">{{ \Carbon\Carbon::parse($application->pickup_date)->format('l, F d, Y') }}</p>
               </div>
               @endif
+
+              @if($application->isUserDeleted ?? false)
+              <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                <div class="flex items-center gap-2 text-red-700">
+                  <i class="ph-fill ph-warning text-lg"></i>
+                  <div>
+                    <div class="font-semibold text-sm">User Account Deleted</div>
+                    <div class="text-xs">This user has deleted their account. You can still process this application, but they won't receive email notifications.</div>
+                  </div>
+                </div>
+              </div>
+              @endif
             
               <div class="bg-white rounded-lg p-4 border border-gray-200">
                 <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
@@ -379,7 +391,14 @@
                   </div>
                   <div class="flex flex-col">
                     <span class="text-gray-500 mb-1">Full Name:</span>
-                    <span class="text-gray-900 break-words">{{ $application->full_name }}</span>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-gray-900 break-words">{{ $application->full_name }}</span>
+                      @if($application->isUserDeleted ?? false)
+                        <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full {{ $application->userDeletedBadge }}">
+                          <i class="ph-fill ph-user-minus mr-1"></i>User Deleted
+                        </span>
+                      @endif
+                    </div>
                   </div>
                   <div class="flex flex-col">
                     <span class="text-gray-500 mb-1">Email:</span>

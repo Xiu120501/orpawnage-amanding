@@ -31,23 +31,28 @@ class AdoptionApplicationController extends Controller
     const MAX_IMAGE_WIDTH = 1200;
     const MAX_IMAGE_HEIGHT = 1200;
 
-    /**
-     * Admin index view - displays applications grouped by pet
-     */
+    // Admin
     public function index()
     {
         $status = request('status');
         $search = request('search');
         $direction = request('direction', 'desc');
 
-        $query = AdoptionApplication::with(['pet', 'user'])
+        // FIXED: Do NOT use withTrashed() on the main model
+        // Only include withTrashed() on the user relationship
+        $query = AdoptionApplication::query()
+            ->with([
+                'pet',
+                'user' => function ($query) {
+                    $query->withTrashed(); // Include soft deleted users
+                }
+            ])
             ->where('status', '!=', 'archived');
 
         // Status filter - default to 'confirmed' when no status is provided
         if ($status && $status !== 'all') {
             $query->where('status', $status);
         } else if (!$status) {
-            // When no status is provided, default to 'confirmed'
             $query->where('status', 'confirmed');
         }
 
@@ -109,6 +114,7 @@ class AdoptionApplicationController extends Controller
             'adoptionApplications' => $paginatedApplications
         ]);
     }
+
 
     public function create(Pet $pet)
     {
@@ -758,6 +764,6 @@ class AdoptionApplicationController extends Controller
 
         $application->delete();
 
-        return redirect()->back()->with('success', 'Surrender request deleted successfully.');
+        return redirect()->back()->with('success', 'Adoption request deleted successfully.');
     }
 }

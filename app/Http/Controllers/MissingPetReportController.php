@@ -108,10 +108,15 @@ class MissingPetReportController extends Controller
         return view('transactions.missing', compact('missingReports'));
     }
 
-    // Admin index
+    // Admin
     public function index(Request $request)
     {
-        $query = MissingPetReport::query();
+        // FIXED: Do NOT use withTrashed() on the main model
+        // Only include withTrashed() on the user relationship
+        $query = MissingPetReport::query()
+            ->with(['user' => function ($query) {
+                $query->withTrashed(); // Include soft deleted users
+            }]);
 
         // Exclude archived reports from admin view
         $query->where('status', '!=', 'archived');
@@ -388,18 +393,28 @@ class MissingPetReportController extends Controller
             ->with('success', 'Your missing pet report has been reposted to the top!');
     }
 
-    public function destroy(MissingPetReport $missingReport)
+    public function destroy($id)
     {
+        $missingReport = MissingPetReport::findOrFail($id);
+
+        // Check if user owns this report
+        if ($missingReport->user_id !== Auth::id()) {
+            return redirect()->back()->with('error', 'Unauthorized action.');
+        }
+
+        // Delete valid ID image
         if ($missingReport->valid_id_path) {
             Storage::disk('public')->delete($missingReport->valid_id_path);
         }
 
+        // Delete pet photos
         if ($missingReport->pet_photos) {
             foreach (json_decode($missingReport->pet_photos) as $photo) {
                 Storage::disk('public')->delete($photo);
             }
         }
 
+        // Delete location photos
         if ($missingReport->location_photos) {
             foreach (json_decode($missingReport->location_photos) as $photo) {
                 Storage::disk('public')->delete($photo);

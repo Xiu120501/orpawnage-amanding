@@ -85,7 +85,7 @@
         @else
         <div class="space-y-6">
             @foreach($bugReports as $bugReport)
-            <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="bg-white rounded-lg shadow-sm border overflow-hidden {{ $bugReport->cardStyle }}">
                 <!-- Report Header -->
                 <div class="bg-gradient-to-r from-orange-50 to-red-50 border-b border-gray-200 p-6">
                     <div class="flex flex-col sm:flex-row items-start gap-4">
@@ -93,12 +93,19 @@
                             <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-4">
                                 <div class="min-w-0 flex-1">
                                     <h2 class="text-xl font-bold text-gray-900 mb-2">
-                                        @if($bugReport->user)
-                                        {{ $bugReport->user->username }}
-                                        @else
-                                        Anonymous Reporter
+                                    @if($bugReport->user)
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                        <span>{{ $bugReport->user->username }}</span>
+                                        @if($bugReport->isUserDeleted ?? false)
+                                            <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full {{ $bugReport->userDeletedBadge }}">
+                                            <i class="ph-fill ph-user-minus mr-1"></i>Deleted
+                                            </span>
                                         @endif
-                                        <span class="text-base text-gray-500">#{{ $bugReport->id }}</span>
+                                        </div>
+                                    @else
+                                        Anonymous Reporter
+                                    @endif
+                                    <span class="text-base text-gray-500">#{{ $bugReport->id }}</span>
                                     </h2>
                                     <div class="flex flex-wrap gap-2 mb-3">
                                         <span class="px-3 py-1 rounded-full text-sm font-semibold
@@ -110,8 +117,13 @@
                                             {{ ucfirst(str_replace('_', ' ', $bugReport->status)) }}
                                         </span>
                                         @if($bugReport->user)
-                                        <span class="px-3 py-1 bg-white border border-gray-300 rounded-full text-sm text-gray-700">
+                                        <span class="px-3 py-1 bg-white border border-gray-300 rounded-full text-sm text-gray-700 inline-flex items-center gap-2 flex-wrap">
+                                            <span class="inline-flex items-center">
                                             <i class="ph-fill ph-envelope mr-1"></i>{{ $bugReport->user->email }}
+                                            </span>
+                                            @if($bugReport->isUserDeleted ?? false)
+                                            <span class="text-xs text-red-600 font-medium">(Deleted)</span>
+                                            @endif
                                         </span>
                                         @elseif($bugReport->email)
                                         <span class="px-3 py-1 bg-white border border-gray-300 rounded-full text-sm text-gray-700">

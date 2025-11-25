@@ -170,11 +170,8 @@
           Your confirmed adoption application (Transaction #<span class="font-medium">{{ $unscheduledApp->transaction_number }}</span>) is ready for scheduling. You have <strong>48 hours</strong> to set a pickup date.
         </p>
         <p class="text-xs text-yellow-600 mb-3">
-          If you don't schedule within 48 hours, your application will be automatically cancelled.
+          If you don't schedule within 48 hours, your application will be automatically cancelled. Go to "To be Schedule" section to schedule it now.
         </p>
-        <button type="button" onclick="scrollToApp('{{ $unscheduledApp->id }}')" class="inline-flex items-center px-3 py-1.5 bg-yellow-600 text-white text-xs rounded hover:bg-yellow-700 transition">
-          <i class="ph-fill ph-calendar mr-1"></i>Schedule Now
-        </button>
       </div>
     </div>
     @endif

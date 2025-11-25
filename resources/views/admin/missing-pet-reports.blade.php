@@ -203,7 +203,7 @@
     <!-- Reports Grid -->
     <div class="space-y-4">
       @foreach($reports as $report)
-      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow" id="report-{{ $report->id }}" data-report-id="{{ $report->id }}">
+      <div class="bg-white rounded-lg shadow-sm border overflow-hidden hover:shadow-md transition-shadow {{ $report->cardStyle }}" id="report-{{ $report->id }}" data-report-id="{{ $report->id }}">
         <div class="p-4">
           <div class="flex flex-col lg:flex-row gap-4">
             <!-- Pet Image + Details (side by side on mobile, left column on desktop) -->
@@ -251,7 +251,14 @@
                   </div>
                   <div>
                     <span class="text-gray-500">Owner:</span>
-                    <span class="text-gray-900 ml-1">{{ ucwords(strtolower($report->owner_name)) }}</span>
+                    <div class="inline-flex items-center gap-2 flex-wrap">
+                      <span class="text-gray-900 ml-1">{{ ucwords(strtolower($report->owner_name)) }}</span>
+                      @if($report->isUserDeleted ?? false)
+                        <span class="inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-full {{ $report->userDeletedBadge }}">
+                          <i class="ph-fill ph-user-minus mr-1"></i>Deleted
+                        </span>
+                      @endif
+                    </div>
                   </div>
                   <div>
                     <span class="text-gray-500">Contact:</span>
@@ -285,6 +292,15 @@
                   </div>
                 </div>
                 @endif
+
+                @if($report->isUserDeleted ?? false)
+                <div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs">
+                  <div class="flex items-center gap-1 text-red-700">
+                    <i class="ph-fill ph-warning"></i>
+                    <span class="font-medium">User account deleted</span>
+                  </div>
+                </div>
+                @endif
               </div>
             </div>
 
@@ -302,7 +318,9 @@
                 <div class="space-y-2 text-sm">
                   <div class="flex items-start">
                     <span class="text-gray-500 w-24 flex-shrink-0">Message:</span>
-                    <span class="text-gray-900 whitespace-pre-line">{{ $report->pet_description }}</span>
+                    <div class="text-gray-900 formatted-content">
+                      {!! \App\Helpers\TextHelper::formatText($report->pet_description) !!}
+                    </div>
                   </div>
                   
                   @if($report->pet_photos)

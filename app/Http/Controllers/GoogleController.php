@@ -80,7 +80,6 @@ class GoogleController extends Controller
                 $user = User::create([
                     'username' => $username,
                     'email' => $googleEmail,
-                    'contact_number' => '',
                     'password' => bcrypt(rand(100000, 999999)), // Generate a random password
                     'email_verified_at' => now(),
                     'signed_up_with_google' => true,
@@ -113,13 +112,14 @@ class GoogleController extends Controller
             // Redirect based on user role
             return redirect($user->isAdmin ? '/admin' : '/');
         } catch (\Exception $e) {
-            // Log the error for debugging
+            // Log the FULL error details
             Log::error('Google Login Error: ' . $e->getMessage());
             Log::error('Stack trace: ' . $e->getTraceAsString());
+            Log::error('Google Email attempted: ' . ($googleEmail ?? 'unknown'));
 
             return redirect('/login')->with(
                 'error',
-                'Google login failed. Please try again later.'
+                'Google login failed: ' . $e->getMessage() // Show actual error in development
             );
         }
     }

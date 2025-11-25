@@ -77,12 +77,6 @@ class RegisteredUserController extends Controller
                     }
                 },
             ],
-            'contact_number' => [
-                'required',
-                'string',
-                'regex:/^09\d{9}$/',
-                'size:11'
-            ],
             'password' => [
                 'required',
                 'confirmed',
@@ -102,7 +96,6 @@ class RegisteredUserController extends Controller
         $user = User::create([
             'username' => $username,
             'email' => $email,
-            'contact_number' => $userAttributes['contact_number'],
             'password' => $userAttributes['password'], // Will be hashed automatically
         ]);
 

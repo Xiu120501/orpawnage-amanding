@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\MissingPetReport;
+use App\Helpers\TextHelper;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -43,6 +44,9 @@ class MissingPetAlert extends Notification implements ShouldQueue
       $petPhotos = json_decode($this->report->pet_photos, true) ?? [];
       $locationPhotos = json_decode($this->report->location_photos, true) ?? [];
 
+      // Convert HTML description to plain text for email
+      $description = TextHelper::htmlToPlainText($this->report->pet_description);
+
       // Build the email message
       $mailMessage = (new MailMessage)
         ->subject('MISSING PET ALERT: ' . $this->report->pet_name)
@@ -50,7 +54,9 @@ class MissingPetAlert extends Notification implements ShouldQueue
         ->line('**Pet Name:** ' . $this->report->pet_name)
         ->line('**Last Seen Date:** ' . date('F j, Y', strtotime($this->report->last_seen_date)))
         ->line('**Last Seen Location:** ' . $this->report->last_seen_location)
-        ->line('**Message/Description:** ' . $this->report->pet_description)
+        ->line('')
+        ->line('**Description:**')
+        ->line($description)
         ->line('')
         ->line('**Please check the attached images of the missing pet and location photos.**')
         ->line('')

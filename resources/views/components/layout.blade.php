@@ -1487,9 +1487,21 @@
       }
     });
 
+    
     // Show delete confirmation modal
     function showDeleteConfirmation(event) {
       event.preventDefault();
+      
+      // First check if password is entered BEFORE showing modal
+      const deleteForm = document.getElementById('deleteAccountForm');
+      const passwordField = deleteForm.querySelector('input[name="settings_delete_current_password"]');
+      
+      if (!passwordField || !passwordField.value.trim()) {
+        alert('Please enter your current password first.');
+        passwordField?.focus();
+        return;
+      }
+      
       document.getElementById('deleteConfirmationModal').classList.remove('hidden');
       document.body.classList.add('overflow-hidden');
     }
@@ -1504,15 +1516,25 @@
     function confirmAccountDeletion() {
       const confirmButton = document.getElementById('confirmDeleteButton');
       const deleteForm = document.getElementById('deleteAccountForm');
-      const submitButton = deleteForm.querySelector('button[type="submit"]');
       
-      // Disable the confirmation button
+      if (!deleteForm) {
+        console.error('Delete form not found');
+        alert('Error: Could not find the delete form. Please refresh and try again.');
+        return;
+      }
+      
+      // Double-check password field has value
+      const passwordField = deleteForm.querySelector('input[name="settings_delete_current_password"]');
+      if (!passwordField || !passwordField.value.trim()) {
+        closeDeleteConfirmation();
+        alert('Please enter your current password first.');
+        passwordField?.focus();
+        return;
+      }
+      
+      // Disable the confirmation button to prevent double-clicks
       confirmButton.disabled = true;
       confirmButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Deleting...';
-      
-      // Disable the original submit button  
-      submitButton.disabled = true;
-      submitButton.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Processing...';
       
       // Submit the form
       deleteForm.submit();

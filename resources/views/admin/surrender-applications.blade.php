@@ -197,7 +197,7 @@
     <!-- Applications Grid -->
     <div class="space-y-6">
       @foreach($surrenderApplications as $application)
-      <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden" id="application-{{ $application->id }}" data-application-id="{{ $application->id }}">
+      <div class="bg-white rounded-lg shadow-sm border overflow-hidden mb-6 {{ $application->cardStyle }}" id="application-{{ $application->id }}" data-application-id="{{ $application->id }}">
         <!-- Application Header -->
         <div class="p-4">
           <div class="flex flex-col lg:flex-row gap-4">
@@ -282,6 +282,18 @@
                 </div>
                 @endif
 
+                @if($application->isUserDeleted ?? false)
+                <div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs">
+                  <div class="flex items-center gap-2 text-red-700">
+                    <i class="ph-fill ph-warning text-base"></i>
+                    <div>
+                      <div class="font-semibold">User Account Deleted</div>
+                      <div>This user has deleted their account. Email notifications will not be sent.</div>
+                    </div>
+                  </div>
+                </div>
+                @endif
+
                 @if($application->status === 'rejected' && $application->reject_reason)
                 <div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs">
                   <div>
@@ -307,7 +319,14 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-2 gap-y-1.5 text-sm">
                   <div class="flex items-start">
                     <span class="text-gray-500 w-20 flex-shrink-0">Name:</span>
-                    <span class="text-gray-900 font-medium">{{ ucwords(strtolower($application->full_name)) }}</span>
+                    <div class="flex flex-col gap-1">
+                      <span class="text-gray-900 font-medium">{{ ucwords(strtolower($application->full_name)) }}</span>
+                      @if($application->isUserDeleted ?? false)
+                        <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full {{ $application->userDeletedBadge }} self-start">
+                          <i class="ph-fill ph-user-minus mr-1"></i>User Deleted
+                        </span>
+                      @endif
+                    </div>
                   </div>
                   <div class="flex items-start">
                     <span class="text-gray-500 w-20 flex-shrink-0">Age:</span>

@@ -338,7 +338,7 @@
                         </div>
 
                         <!-- Additional Data -->
-                        @if($audit->data && !empty($audit->data))
+                        {{-- @if($audit->data && !empty($audit->data))
                         <div class="mt-1">
                             <details class="group">
                                 <summary class="cursor-pointer font-medium text-gray-700 text-sm hover:text-gray-900 flex items-center gap-1">
@@ -348,7 +348,7 @@
                                 <pre class="mt-2 p-2 bg-gray-100 rounded text-xs overflow-x-auto">{{ json_encode($audit->data, JSON_PRETTY_PRINT) }}</pre>
                             </details>
                         </div>
-                        @endif
+                        @endif --}}
                     </div>
                 </div>
                 @endforeach

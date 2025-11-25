@@ -194,7 +194,7 @@
     <!-- Reports Grid -->
     <div class="space-y-4">
       @foreach($reports as $report)
-      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow" id="report-{{ $report->id }}" data-report-id="{{ $report->id }}">
+      <div class="bg-white rounded-lg shadow-sm border overflow-hidden hover:shadow-md transition-shadow {{ $report->cardStyle }}" id="report-{{ $report->id }}" data-report-id="{{ $report->id }}">
         <div class="p-4">
           <div class="flex flex-col lg:flex-row gap-4">
             <!-- Incident Image + Details -->
@@ -236,7 +236,14 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
                   <div>
                     <span class="text-gray-500">Reporter:</span>
-                    <span class="text-gray-900 font-medium ml-1">{{ ucwords(strtolower($report->full_name ?: 'Anonymous')) }}</span>
+                    <div class="inline-flex items-center gap-2 flex-wrap">
+                      <span class="text-gray-900 font-medium ml-1">{{ ucwords(strtolower($report->full_name ?: 'Anonymous')) }}</span>
+                      @if($report->isUserDeleted ?? false)
+                        <span class="inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-full {{ $report->userDeletedBadge }}">
+                          <i class="ph-fill ph-user-minus mr-1"></i>Deleted
+                        </span>
+                      @endif
+                    </div>
                   </div>
                   <div>
                     <span class="text-gray-500">Contact:</span>
@@ -244,7 +251,12 @@
                   </div>
                   <div>
                     <span class="text-gray-500">Email:</span>
-                    <span class="text-gray-900 ml-1 break-all">{{ $report->user->email }}</span>
+                    <div class="inline-flex items-center gap-2 flex-wrap">
+                      <span class="text-gray-900 ml-1 break-all">{{ $report->user ? $report->user->email : 'N/A' }}</span>
+                      @if($report->isUserDeleted ?? false)
+                        <span class="text-xs text-red-600 font-medium">(Deleted)</span>
+                      @endif
+                    </div>
                   </div>
                   <div>
                     <span class="text-gray-500">Species:</span>
@@ -273,6 +285,15 @@
                   <div>
                     <span class="text-red-800 font-medium">Rejection Reason:</span>
                     <p class="text-red-700 mt-1">{{ $report->reject_reason }}</p>
+                  </div>
+                </div>
+                @endif
+
+                @if($report->isUserDeleted ?? false)
+                <div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs">
+                  <div class="flex items-center gap-1 text-red-700">
+                    <i class="ph-fill ph-warning"></i>
+                    <span class="font-medium">User account deleted</span>
                   </div>
                 </div>
                 @endif

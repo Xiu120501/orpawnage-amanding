@@ -244,10 +244,13 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">
                   Message/Description <span class="text-red-500">*</span>
                 </label>
-                <textarea name="pet_description" rows="5" required
+                <div id="pet_description_toolbar"></div>
+                <textarea name="pet_description" id="pet_description" rows="8" required
                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400"
-                  placeholder="Describe your pet (breed, color, distinctive features, etc.). You may also include reward information or any other relevant details that might help in finding your pet.">{{ old('pet_description') }}</textarea>
-                <p class="text-xs text-gray-500 mt-1">Include details like breed, color, size, distinctive markings, behavior, reward offered (if any), or any other information that can help identify your pet.</p>
+                  placeholder="Describe your pet (sex, breed, color, distinctive features, etc.). You may also include reward information or any other relevant details that might help in finding your pet.">{{ old('pet_description') }}</textarea>
+                <p class="text-xs text-gray-500 mt-1">
+                  <i class="ph-fill ph-info mr-1"></i>Use the formatting toolbar above to format your text with <strong>bold</strong>, <em>italic</em>, bullet points, etc.
+                </p>
                 <x-form-error name="pet_description" />
               </div>
             </div>
@@ -413,6 +416,10 @@
   </div>
 
   <script>
+    // ========================================
+    // MODAL FUNCTIONS
+    // ========================================
+
     function openValidIdModal() {
       document.getElementById('validIdModal').classList.remove('hidden');
     }
@@ -421,321 +428,93 @@
       document.getElementById('validIdModal').classList.add('hidden');
     }
 
-    // ADAPTED IMAGE UPLOAD FUNCTIONALITY FROM ABUSED-STRAY-FORM
+    // ========================================
+    // IMAGE UPLOAD FUNCTIONALITY
+    // ========================================
+
     function setupImageUpload(inputId, previewContainerId, addButtonId, maxFiles = 5) {
-        const input = document.getElementById(inputId);
-        const previewContainer = document.getElementById(previewContainerId);
-        const addMoreBtn = document.getElementById(addButtonId);
-        const dataTransfer = new DataTransfer();
+      const input = document.getElementById(inputId);
+      const previewContainer = document.getElementById(previewContainerId);
+      const addMoreBtn = document.getElementById(addButtonId);
+      const dataTransfer = new DataTransfer();
 
-        addMoreBtn.addEventListener('click', () => input.click());
+      if (!input || !previewContainer || !addMoreBtn) return;
 
-        input.addEventListener('change', (event) => {
-            const newFiles = Array.from(event.target.files);
+      addMoreBtn.addEventListener('click', () => input.click());
 
-            if (dataTransfer.files.length + newFiles.length > maxFiles) {
-                alert(`You can upload a maximum of ${maxFiles} images.`);
-                return;
-            }
+      input.addEventListener('change', (event) => {
+        const newFiles = Array.from(event.target.files);
 
-            newFiles.forEach((file, index) => {
-                if (!file.type.match('image.*')) {
-                    alert(`File ${file.name} is not an image. Please select image files only.`);
-                    return;
-                }
-
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    const previewDiv = document.createElement('div');
-                    previewDiv.className = 'relative';
-
-                    const img = document.createElement('img');
-                    img.src = e.target.result;
-                    img.className = 'h-24 w-full object-cover rounded-lg border border-gray-300';
-
-                    const removeBtn = document.createElement('i');
-                    removeBtn.className = 'absolute top-[-3px] right-[-1px] text-white rounded-full p-1 text-sm ph-fill ph-x-circle hover:text-red-400 cursor-pointer bg-black bg-opacity-50';
-                    removeBtn.title = 'Remove this image';
-                    removeBtn.onclick = function () {
-                        previewDiv.remove();
-
-                        const updated = new DataTransfer();
-                        for (let i = 0; i < dataTransfer.items.length; i++) {
-                            if (dataTransfer.items[i].getAsFile() !== file) {
-                                updated.items.add(dataTransfer.items[i].getAsFile());
-                            }
-                        }
-
-                        dataTransfer.items.clear();
-                        for (let i = 0; i < updated.items.length; i++) {
-                            dataTransfer.items.add(updated.items[i].getAsFile());
-                        }
-
-                        input.files = dataTransfer.files;
-                        
-                        // Update button text
-                        if (dataTransfer.files.length === 0) {
-                            addMoreBtn.innerHTML = `<i class="ph-fill ph-plus-circle"></i> Add ${previewContainerId.includes('pet') ? 'Pet' : 'Location'} Photos`;
-                        } else {
-                            addMoreBtn.innerHTML = `<i class="ph-fill ph-plus-circle"></i> Add ${previewContainerId.includes('pet') ? 'Pet' : 'Location'} Photos (${dataTransfer.files.length}/${maxFiles})`;
-                        }
-                    };
-
-                    previewDiv.appendChild(img);
-                    previewDiv.appendChild(removeBtn);
-                    previewContainer.appendChild(previewDiv);
-                };
-                reader.readAsDataURL(file);
-
-                dataTransfer.items.add(file);
-            });
-
-            input.files = dataTransfer.files;
-            
-            // Update button text
-            if (dataTransfer.files.length > 0) {
-                addMoreBtn.innerHTML = `<i class="ph-fill ph-plus-circle"></i> Add ${previewContainerId.includes('pet') ? 'Pet' : 'Location'} Photos (${dataTransfer.files.length}/${maxFiles})`;
-            }
-        });
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-      // Initialize image upload functionality for both pet photos and location photos
-      setupImageUpload('pet_photos_input', 'petPhotosPreviews', 'addPetPhotosBtn');
-      setupImageUpload('location_photos_input', 'locationPhotosPreviews', 'addLocationPhotosBtn');
-
-      // Enable/disable submit button based on both checkboxes
-      const termsCheckbox = document.getElementById('terms_agreement');
-      const submitBtn = document.getElementById('missingSubmit');
-
-      if (termsCheckbox && submitBtn) {
-        const updateSubmitButton = () => {
-          submitBtn.disabled = !(termsCheckbox.checked);
-        };
-
-        updateSubmitButton();
-
-        termsCheckbox.addEventListener('change', updateSubmitButton);
-      }
-    });
-
-    // Smooth scroll to form when clicking "Post a Missing Pet"
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
-
-    // PREVIEW
-    document.addEventListener('DOMContentLoaded', function() {
-      const form = document.querySelector('form[data-preview-enabled]');
-      if (!form) return;
-
-      // Create preview modal HTML
-      const modalHTML = `
-        <div id="previewModal" class="fixed inset-0 bg-black bg-opacity-75 z-[60] hidden flex items-center justify-center p-4">
-          <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-            <!-- Modal Header -->
-            <div class="bg-orange-500 text-white px-6 py-4 flex items-center justify-between">
-              <h2 class="text-xl font-bold flex items-center">
-                <i class="ph-fill ph-eye mr-2"></i>Review Your Submission
-              </h2>
-              <button type="button" onclick="closePreviewModal()" class="text-white hover:text-gray-200 transition">
-                <i class="ph-fill ph-x text-2xl"></i>
-              </button>
-            </div>
-
-            <!-- Important Notice -->
-            <div class="px-6 py-4 bg-yellow-50 border-b border-yellow-200">
-              <div class="flex items-start gap-3">
-                <i class="ph-fill ph-warning text-yellow-600 text-2xl flex-shrink-0 mt-1"></i>
-                <div>
-                  <h3 class="font-semibold text-yellow-800 mb-1">Please Review Carefully</h3>
-                  <p class="text-sm text-yellow-700 leading-relaxed">
-                    Once submitted, you <strong>cannot edit</strong> this information. Please verify all details are correct. 
-                    If you need to make changes after submission, you'll need to cancel and resubmit your application.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Modal Body with Preview Content -->
-            <div id="previewContent" class="flex-1 overflow-y-auto px-6 py-4">
-              <!-- Content will be dynamically inserted here -->
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-4">
-              <button type="button" onclick="closePreviewModal()" 
-                class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium flex items-center gap-2">
-                <i class="ph-fill ph-arrow-left"></i>
-                Go Back & Edit
-              </button>
-              <button type="button" onclick="confirmAndSubmit()" 
-                class="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-yellow-400 hover:text-black transition font-medium flex items-center gap-2 shadow-md hover:shadow-lg">
-                <i class="ph-fill ph-check-circle"></i>
-                Confirm & Submit
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      // Insert modal into body
-      document.body.insertAdjacentHTML('beforeend', modalHTML);
-
-      // Override form submission
-      const originalSubmitButton = form.querySelector('button[type="submit"]');
-      if (!originalSubmitButton) return;
-
-      originalSubmitButton.addEventListener('click', function(e) {
-        e.preventDefault();
-        
-        // Validate form first
-        if (!form.checkValidity()) {
-          form.reportValidity();
+        if (dataTransfer.files.length + newFiles.length > maxFiles) {
+          alert(`You can upload a maximum of ${maxFiles} images.`);
           return;
         }
 
-        // Show preview modal
-        openPreviewModal();
+        newFiles.forEach((file) => {
+          if (!file.type.match('image.*')) {
+            alert(`File ${file.name} is not an image. Please select image files only.`);
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            const previewDiv = document.createElement('div');
+            previewDiv.className = 'relative';
+
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.className = 'h-24 w-full object-cover rounded-lg border border-gray-300';
+
+            const removeBtn = document.createElement('i');
+            removeBtn.className = 'absolute top-[-3px] right-[-1px] text-white rounded-full p-1 text-sm ph-fill ph-x-circle hover:text-red-400 cursor-pointer bg-black bg-opacity-50';
+            removeBtn.title = 'Remove this image';
+            removeBtn.onclick = function () {
+              previewDiv.remove();
+
+              const updated = new DataTransfer();
+              for (let i = 0; i < dataTransfer.items.length; i++) {
+                if (dataTransfer.items[i].getAsFile() !== file) {
+                  updated.items.add(dataTransfer.items[i].getAsFile());
+                }
+              }
+
+              dataTransfer.items.clear();
+              for (let i = 0; i < updated.items.length; i++) {
+                dataTransfer.items.add(updated.items[i].getAsFile());
+              }
+
+              input.files = dataTransfer.files;
+
+              // Update button text
+              updateButtonText();
+            };
+
+            previewDiv.appendChild(img);
+            previewDiv.appendChild(removeBtn);
+            previewContainer.appendChild(previewDiv);
+          };
+          reader.readAsDataURL(file);
+
+          dataTransfer.items.add(file);
+        });
+
+        input.files = dataTransfer.files;
+        updateButtonText();
       });
-    });
 
-    function openPreviewModal() {
-      const form = document.querySelector('form[data-preview-enabled]');
-      const modal = document.getElementById('previewModal');
-      const content = document.getElementById('previewContent');
-      
-      if (!form || !modal || !content) return;
-
-      // Generate preview content based on form type
-      const formType = form.getAttribute('data-form-type');
-      let previewHTML = '';
-
-      switch(formType) {
-        case 'adoption':
-          previewHTML = generateAdoptionPreview(form);
-          break;
-        case 'surrender':
-          previewHTML = generateSurrenderPreview(form);
-          break;
-        case 'missing':
-          previewHTML = generateMissingPreview(form);
-          break;
-        case 'abuse':
-          previewHTML = generateAbusePreview(form);
-          break;
-      }
-
-      content.innerHTML = previewHTML;
-      modal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closePreviewModal() {
-      const modal = document.getElementById('previewModal');
-      modal.classList.add('hidden');
-      document.body.style.overflow = 'auto';
-    }
-
-    function confirmAndSubmit() {
-      const form = document.querySelector('form[data-preview-enabled]');
-      if (form) {
-        form.submit();
+      function updateButtonText() {
+        const photoType = previewContainerId.includes('pet') ? 'Pet' : 'Location';
+        if (dataTransfer.files.length === 0) {
+          addMoreBtn.innerHTML = `<i class="ph-fill ph-plus-circle"></i> Add ${photoType} Photos`;
+        } else {
+          addMoreBtn.innerHTML = `<i class="ph-fill ph-plus-circle"></i> Add ${photoType} Photos (${dataTransfer.files.length}/${maxFiles})`;
+        }
       }
     }
 
-    function generateMissingPreview(form) {
-      const formData = new FormData(form);
-      
-      return `
-        <div class="space-y-6">
-          <!-- Owner Information -->
-          <div>
-            <h3 class="text-lg font-semibold text-gray-800 mb-3 pb-2 border-b border-gray-200 flex items-center">
-              <i class="ph-fill ph-user-circle mr-2 text-orange-500"></i>Your Information
-            </h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <p class="text-sm text-gray-600 mb-1">Your Name</p>
-                <p class="font-medium">${formData.get('owner_name') || 'Not provided'}</p>
-              </div>
-              <div>
-                <p class="text-sm text-gray-600 mb-1">Contact Number</p>
-                <p class="font-medium">${formData.get('contact_no') || 'Not provided'}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Pet Information -->
-          <div>
-            <h3 class="text-lg font-semibold text-gray-800 mb-3 pb-2 border-b border-gray-200 flex items-center">
-              <i class="ph-fill ph-paw-print mr-2 text-orange-500"></i>Pet Information
-            </h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <p class="text-sm text-gray-600 mb-1">Pet's Name</p>
-                <p class="font-medium">${formData.get('pet_name') || 'Not provided'}</p>
-              </div>
-              <div>
-                <p class="text-sm text-gray-600 mb-1">Last Seen Date</p>
-                <p class="font-medium">${formData.get('last_seen_date') || 'Not provided'}</p>
-              </div>
-              <div class="md:col-span-2">
-                <p class="text-sm text-gray-600 mb-1">Last Seen Location</p>
-                <p class="font-medium">${formData.get('last_seen_location') || 'Not provided'}</p>
-              </div>
-              <div class="md:col-span-2">
-                <p class="text-sm text-gray-600 mb-1">Description</p>
-                <p class="font-medium whitespace-pre-line">${formData.get('pet_description') || 'Not provided'}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Documentation -->
-          <div>
-            <h3 class="text-lg font-semibold text-gray-800 mb-3 pb-2 border-b border-gray-200 flex items-center">
-              <i class="ph-fill ph-file mr-2 text-orange-500"></i>Documentation
-            </h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <p class="text-sm text-gray-600 mb-1">Valid ID</p>
-                <p class="font-medium text-green-600">✓ Uploaded</p>
-              </div>
-              <div>
-                <p class="text-sm text-gray-600 mb-1">Pet Photos</p>
-                <p class="font-medium text-green-600">✓ Uploaded</p>
-              </div>
-              <div class="md:col-span-2">
-                <p class="text-sm text-gray-600 mb-1">Location Photos</p>
-                <p class="font-medium">${formData.get('location_photos[]') ? '✓ Uploaded' : 'Not provided'}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Agreements -->
-          <div>
-            <h3 class="text-lg font-semibold text-gray-800 mb-3 pb-2 border-b border-gray-200 flex items-center">
-              <i class="ph-fill ph-hand-palm mr-2 text-orange-500"></i>Agreements
-            </h3>
-            <div class="space-y-3">
-              <div class="flex items-start gap-3">
-                <i class="ph-fill ph-check-circle text-green-500 text-xl mt-1"></i>
-                <div>
-                  <p class="font-medium text-gray-800">Terms and Conditions Agreement</p>
-                  <p class="text-sm text-gray-600">You have agreed to our Terms and Conditions and Privacy Policy</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
+    // ========================================
+    // IMAGE COMPRESSION CLASS
+    // ========================================
 
     class ImageCompressor {
       constructor(options = {}) {
@@ -747,9 +526,6 @@
         this.minQuality = options.minQuality || 0.1;
       }
 
-      /**
-      * Validate file size before processing
-      */
       validateFileSize(file) {
         if (file.size > this.maxFileSize) {
           throw new Error(
@@ -759,9 +535,6 @@
         return true;
       }
 
-      /**
-      * Validate file type
-      */
       validateFileType(file) {
         const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
         if (!validTypes.includes(file.type)) {
@@ -770,33 +543,22 @@
         return true;
       }
 
-      /**
-      * Compress a single image file
-      */
       async compressImage(file) {
         try {
-          // Validate file
           this.validateFileSize(file);
           this.validateFileType(file);
 
-          // Skip compression for SVG files
           if (file.type === 'image/svg+xml') {
             return file;
           }
 
-          // Load image
           const img = await this.loadImage(file);
-          
-          // Calculate new dimensions
           const dimensions = this.calculateDimensions(img.width, img.height);
-          
-          // Compress image
           const compressedBlob = await this.compressToTarget(img, dimensions, file.type);
           
-          // Create new file from blob
           const compressedFile = new File(
             [compressedBlob],
-            file.name.replace(/\.[^/.]+$/, '.webp'), // Change extension to webp
+            file.name.replace(/\.[^/.]+$/, '.webp'),
             { type: 'image/webp' }
           );
 
@@ -806,9 +568,6 @@
         }
       }
 
-      /**
-      * Load image from file
-      */
       loadImage(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -823,9 +582,6 @@
         });
       }
 
-      /**
-      * Calculate new dimensions maintaining aspect ratio
-      */
       calculateDimensions(width, height) {
         let newWidth = width;
         let newHeight = height;
@@ -845,9 +601,6 @@
         return { width: Math.round(newWidth), height: Math.round(newHeight) };
       }
 
-      /**
-      * Compress image to target size using binary search
-      */
       async compressToTarget(img, dimensions, originalType) {
         const canvas = document.createElement('canvas');
         canvas.width = dimensions.width;
@@ -859,12 +612,10 @@
         let quality = this.initialQuality;
         let blob = await this.canvasToBlob(canvas, quality);
 
-        // If already under target, return
         if (blob.size <= this.targetSize) {
           return blob;
         }
 
-        // Binary search for optimal quality
         let minQ = this.minQuality;
         let maxQ = quality;
         let iterations = 0;
@@ -886,9 +637,6 @@
         return blob;
       }
 
-      /**
-      * Convert canvas to blob
-      */
       canvasToBlob(canvas, quality) {
         return new Promise((resolve) => {
           canvas.toBlob(
@@ -899,9 +647,6 @@
         });
       }
 
-      /**
-      * Format file size for display
-      */
       formatFileSize(bytes) {
         if (bytes === 0) return '0 Bytes';
         const k = 1024;
@@ -910,9 +655,6 @@
         return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
       }
 
-      /**
-      * Compress multiple files
-      */
       async compressFiles(files) {
         const results = [];
         const errors = [];
@@ -941,21 +683,15 @@
 
     function initImageCompression() {
       const compressor = new ImageCompressor({
-        maxFileSize: 15 * 1024 * 1024, // 15MB
-        targetSize: 200 * 1024, // 200KB
+        maxFileSize: 15 * 1024 * 1024,
+        targetSize: 200 * 1024,
         maxWidth: 1200,
         maxHeight: 1200
       });
 
-      // Find all file inputs that need compression
       const fileInputs = document.querySelectorAll('input[type="file"][accept*="image"]');
 
       fileInputs.forEach(input => {
-        // Store original files for reference
-        let originalFiles = null;
-        let compressedFiles = null;
-
-        // Create a hidden container for compression status
         const statusDiv = document.createElement('div');
         statusDiv.className = 'compression-status mt-2 text-sm';
         statusDiv.style.display = 'none';
@@ -969,38 +705,25 @@
             return;
           }
 
-          // Show loading state
           statusDiv.style.display = 'block';
           statusDiv.innerHTML = '<p class="text-blue-600">⏳ Compressing images...</p>';
 
           try {
-            // Compress files
             const { results, errors } = await compressor.compressFiles(files);
 
-            // Show errors if any
             if (errors.length > 0) {
               const errorMessages = errors.map(e => `❌ ${e.error}`).join('<br>');
               statusDiv.innerHTML = `<div class="text-red-600">${errorMessages}</div>`;
-              
-              // Clear input
               e.target.value = '';
               return;
             }
 
-            // Create DataTransfer to update file input
             const dataTransfer = new DataTransfer();
             results.forEach(result => {
               dataTransfer.items.add(result.compressed);
             });
 
-            // Update input files
             e.target.files = dataTransfer.files;
-            compressedFiles = dataTransfer.files;
-
-            // Show success message with compression stats
-            const totalOriginal = results.reduce((sum, r) => sum + r.originalSize, 0);
-            const totalCompressed = results.reduce((sum, r) => sum + r.compressedSize, 0);
-            const avgReduction = ((1 - totalCompressed / totalOriginal) * 100).toFixed(1);
 
             statusDiv.innerHTML = `
               <div class="text-green-600">
@@ -1016,16 +739,645 @@
       });
     }
 
-    // Initialize when DOM is ready
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initImageCompression);
-    } else {
-      initImageCompression();
+    // ========================================
+    // PREVIEW MODAL FUNCTIONS
+    // ========================================
+
+    function createFilePreview(label, inputName, maxPreview = 5) {
+      const input = document.querySelector(`input[name="${inputName}"], input[name="${inputName}[]"]`);
+      if (!input || !input.files || input.files.length === 0) {
+        return `
+          <div class="mb-4">
+            <p class="text-sm font-medium text-gray-600 mb-2">${label}</p>
+            <p class="text-sm text-gray-500 italic">No files uploaded</p>
+          </div>
+        `;
+      }
+
+      let html = `
+        <div class="mb-4">
+          <p class="text-sm font-medium text-gray-600 mb-2">${label} (${input.files.length} file${input.files.length > 1 ? 's' : ''})</p>
+          <div class="grid grid-cols-3 gap-2">
+      `;
+
+      const filesToShow = Math.min(input.files.length, maxPreview);
+      for (let i = 0; i < filesToShow; i++) {
+        const file = input.files[i];
+        if (file.type.startsWith('image/')) {
+          const url = URL.createObjectURL(file);
+          html += `
+            <div class="relative">
+              <img src="${url}" class="w-full h-24 object-cover rounded border border-gray-300" />
+              <span class="absolute bottom-1 right-1 bg-black bg-opacity-50 text-white text-xs px-1 rounded">${i + 1}</span>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="flex items-center justify-center h-24 bg-gray-100 rounded border border-gray-300">
+              <i class="ph-fill ph-file text-gray-400 text-3xl"></i>
+            </div>
+          `;
+        }
+      }
+
+      if (input.files.length > maxPreview) {
+        html += `
+          <div class="flex items-center justify-center h-24 bg-gray-100 rounded border border-gray-300">
+            <span class="text-sm text-gray-600">+${input.files.length - maxPreview} more</span>
+          </div>
+        `;
+      }
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      return html;
     }
 
-    // Export for use in modules
+    function createPreviewSection(title, icon, fields) {
+        let html = `...`;
+        
+        fields.forEach(field => {
+          const fullWidth = field.fullWidth ? 'md:col-span-2' : '';
+          const value = field.value || 'Not provided';
+          const displayValue = field.isHTML ? value : (field.multiline ? `<span class="whitespace-pre-line">${value}</span>` : value);
+        
+        html += `
+          <div class="${fullWidth}">
+            <p class="text-sm font-medium text-gray-600 mb-1">${field.label}</p>
+            <p class="text-base text-gray-900 bg-gray-50 px-3 py-2 rounded border border-gray-200">${displayValue}</p>
+          </div>
+        `;
+      });
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      return html;
+    }
+
+    function generateMissingPreview(form) {
+      const formData = new FormData(form);
+      
+      let html = createPreviewSection('Your Information', 'user-circle', [
+        { label: 'Your Name', value: formData.get('owner_name') },
+        { label: 'Contact Number', value: formData.get('contact_no') }
+      ]);
+
+      html += createPreviewSection('Pet Information', 'paw-print', [
+        { label: 'Pet\'s Name', value: formData.get('pet_name') },
+        { label: 'Last Seen Date', value: formData.get('last_seen_date') },
+        { label: 'Last Seen Location', value: formData.get('last_seen_location'), fullWidth: true },
+        { 
+          label: 'Description', 
+          value: convertToFormattedHTML(formData.get('pet_description')), 
+          fullWidth: true, 
+          multiline: true,
+          isHTML: true  // Add this flag
+        }
+      ]);
+
+      // Add this function
+      function convertToFormattedHTML(text) {
+        if (!text) return 'Not provided';
+        
+        let html = text;
+        
+        // Apply same formatting as RichTextEditor
+        html = html.replace(/^# (.+)$/gm, '<h3 class="text-lg font-bold mb-2 mt-4">$1</h3>');
+        html = html.replace(/^## (.+)$/gm, '<h4 class="text-base font-bold mb-2 mt-3">$1</h4>');
+        html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold">$1</strong>');
+        html = html.replace(/\*(.+?)\*/g, '<em class="italic">$1</em>');
+        html = html.replace(/^• (.+)$/gm, '<li class="ml-4">$1</li>');
+        html = html.replace(/(<li class="ml-4">.*<\/li>\n?)+/g, '<ul class="list-disc list-inside space-y-1 my-2">$&</ul>');
+        html = html.replace(/^\d+\. (.+)$/gm, '<li class="ml-4">$1</li>');
+        html = html.replace(/(<li class="ml-4">.*<\/li>\n?)+/g, '<ol class="list-decimal list-inside space-y-1 my-2">$&</ol>');
+        html = html.replace(/^---$/gm, '<hr class="my-4 border-gray-300" />');
+        html = html.replace(/\n/g, '<br>');
+        
+        return html;
+      }
+
+      html += '<div class="mb-6"><h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200 flex items-center"><i class="ph-fill ph-file mr-2 text-orange-500"></i>Documentation</h3>';
+      html += createFilePreview('Valid ID', 'valid_id', 1);
+      html += createFilePreview('Pet Photos', 'pet_photos[]', 5);
+      html += createFilePreview('Location Photos', 'location_photos[]', 5);
+      html += '</div>';
+
+      html += `
+        <div class="mb-6">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200 flex items-center">
+            <i class="ph-fill ph-hand-palm mr-2 text-orange-500"></i>Agreements
+          </h3>
+          <div class="flex items-start gap-3">
+            <i class="ph-fill ph-check-circle text-green-500 text-xl mt-1 flex-shrink-0"></i>
+            <div>
+              <p class="font-medium text-gray-800">Terms and Conditions Agreement</p>
+              <p class="text-sm text-gray-600">You have agreed to our Terms and Conditions and Privacy Policy</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      return html;
+    }
+
+    function openPreviewModal() {
+      const form = document.querySelector('form[data-preview-enabled]');
+      const modal = document.getElementById('previewModal');
+      const content = document.getElementById('previewContent');
+      
+      if (!form || !modal || !content) return;
+
+      const formType = form.getAttribute('data-form-type');
+      let previewHTML = '';
+
+      if (formType === 'missing') {
+        previewHTML = generateMissingPreview(form);
+      }
+
+      content.innerHTML = previewHTML;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById('previewModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function confirmAndSubmit() {
+      const form = document.querySelector('form[data-preview-enabled]');
+      const confirmButton = document.querySelector('#previewModal button[onclick="confirmAndSubmit()"]');
+      const backButton = document.querySelector('#previewModal button[onclick="closePreviewModal()"]');
+      
+      if (!form) return;
+
+      // Disable both buttons
+      if (confirmButton) {
+        confirmButton.disabled = true;
+        confirmButton.classList.add('opacity-50', 'cursor-not-allowed');
+        confirmButton.innerHTML = `
+          <svg class="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Submitting...
+        `;
+      }
+
+      if (backButton) {
+        backButton.disabled = true;
+        backButton.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+
+      // Remove preview attribute and submit
+      form.removeAttribute('data-preview-enabled');
+      form.submit();
+    }
+
+    // ========================================
+    // SMOOTH SCROLLING
+    // ========================================
+
+    function initSmoothScrolling() {
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    }
+
+    // ========================================
+    // INITIALIZATION
+    // ========================================
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize image uploads
+      setupImageUpload('pet_photos_input', 'petPhotosPreviews', 'addPetPhotosBtn', 5);
+      setupImageUpload('location_photos_input', 'locationPhotosPreviews', 'addLocationPhotosBtn', 5);
+
+      // Initialize image compression
+      initImageCompression();
+
+      // Initialize smooth scrolling
+      initSmoothScrolling();
+
+      // Terms checkbox validation
+      const termsCheckbox = document.getElementById('terms_agreement');
+      const submitBtn = document.getElementById('missingSubmit');
+
+      if (termsCheckbox && submitBtn) {
+        const updateSubmitButton = () => {
+          submitBtn.disabled = !termsCheckbox.checked;
+        };
+
+        updateSubmitButton();
+        termsCheckbox.addEventListener('change', updateSubmitButton);
+      }
+
+      // Setup preview modal
+      const form = document.querySelector('form[data-preview-enabled]');
+      if (!form) return;
+
+      // Create preview modal HTML
+      const modalHTML = `
+        <div id="previewModal" class="fixed inset-0 bg-black bg-opacity-75 z-[60] hidden flex items-center justify-center p-4">
+          <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <div class="bg-orange-500 text-white px-6 py-4 flex items-center justify-between">
+              <h2 class="text-xl font-bold flex items-center">
+                <i class="ph-fill ph-eye mr-2"></i>Review Your Submission
+              </h2>
+              <button type="button" onclick="closePreviewModal()" class="text-white hover:text-gray-200 transition">
+                <i class="ph-fill ph-x text-2xl"></i>
+              </button>
+            </div>
+
+            <div class="px-6 py-4 bg-yellow-50 border-b border-yellow-200">
+              <div class="flex items-start gap-3">
+                <i class="ph-fill ph-warning text-yellow-600 text-2xl flex-shrink-0 mt-1"></i>
+                <div>
+                  <h3 class="font-semibold text-yellow-800 mb-1">Please Review Carefully</h3>
+                  <p class="text-sm text-yellow-700 leading-relaxed">
+                    Once submitted, you <strong>cannot edit</strong> this information. Please verify all details are correct. 
+                    If you need to make changes after submission, you'll need to cancel and resubmit your application.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div id="previewContent" class="flex-1 overflow-y-auto px-6 py-4">
+              <!-- Content will be dynamically inserted here -->
+            </div>
+
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-4">
+              <button type="button" onclick="closePreviewModal()" 
+                class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium flex items-center gap-2">
+                <i class="ph-fill ph-arrow-left"></i>
+                Go Back & Edit
+              </button>
+              <button type="button" onclick="confirmAndSubmit()" 
+                class="px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-yellow-400 hover:text-black transition font-medium flex items-center gap-2 shadow-md hover:shadow-lg">
+                <i class="ph-fill ph-check-circle"></i>
+                Confirm & Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+      // Override form submission
+      const originalSubmitButton = form.querySelector('button[type="submit"]');
+      if (originalSubmitButton) {
+        originalSubmitButton.addEventListener('click', function(e) {
+          e.preventDefault();
+          
+          if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+          }
+
+          openPreviewModal();
+        });
+      }
+
+      // Close modal when clicking outside
+      document.addEventListener('click', function(e) {
+        const modal = document.getElementById('previewModal');
+        if (e.target === modal) {
+          closePreviewModal();
+        }
+      });
+    });
+
+    // Export for modules (if needed)
     if (typeof module !== 'undefined' && module.exports) {
-      module.exports = { ImageCompressor, initImageCompression };
+      module.exports = { 
+        ImageCompressor, 
+        initImageCompression,
+        openPreviewModal,
+        closePreviewModal,
+        confirmAndSubmit
+      };
     }
   </script>
+
+<script>
+// ========================================
+// LIVE WYSIWYG RICH TEXT EDITOR
+// Fixed horizontal toolbar layout
+// ========================================
+
+class LiveRichTextEditor {
+    constructor(textareaId, toolbarId) {
+        this.textarea = document.getElementById(textareaId);
+        this.toolbar = document.getElementById(toolbarId);
+        
+        if (!this.textarea) {
+            console.error(`Textarea with id "${textareaId}" not found`);
+            return;
+        }
+        
+        this.init();
+    }
+    
+    init() {
+        // Hide original textarea but keep it for form submission
+        this.textarea.style.display = 'none';
+        
+        // Create WYSIWYG editor
+        this.createEditor();
+        this.createToolbar();
+        this.attachEventListeners();
+        
+        // Load existing content
+        if (this.textarea.value) {
+            this.editor.innerHTML = this.convertMarkdownToHTML(this.textarea.value);
+        }
+    }
+    
+    createEditor() {
+        this.editor = document.createElement('div');
+        this.editor.className = 'wysiwyg-editor border border-gray-300 rounded-lg px-4 py-3 min-h-[200px] max-h-[400px] overflow-y-auto focus:ring-2 focus:ring-orange-300 focus:border-orange-400 bg-white';
+        this.editor.contentEditable = true;
+        this.editor.setAttribute('placeholder', 'Describe your pet (sex, breed, color, distinctive features, etc.). You may also include reward information...');
+        
+        // Add custom styles for placeholder and editor
+        const style = document.createElement('style');
+        style.textContent = `
+            .wysiwyg-editor:empty:before {
+                content: attr(placeholder);
+                color: #9CA3AF;
+                pointer-events: none;
+            }
+            .wysiwyg-editor:focus {
+                outline: none;
+            }
+            .wysiwyg-editor h3 {
+                font-size: 1.125rem;
+                font-weight: bold;
+                margin-top: 1rem;
+                margin-bottom: 0.5rem;
+            }
+            .wysiwyg-editor h4 {
+                font-size: 1rem;
+                font-weight: bold;
+                margin-top: 0.75rem;
+                margin-bottom: 0.5rem;
+            }
+            .wysiwyg-editor strong {
+                font-weight: bold;
+            }
+            .wysiwyg-editor em {
+                font-style: italic;
+            }
+            .wysiwyg-editor ul, .wysiwyg-editor ol {
+                margin: 0.5rem 0;
+                padding-left: 1.5rem;
+            }
+            .wysiwyg-editor ul {
+                list-style-type: disc;
+            }
+            .wysiwyg-editor ol {
+                list-style-type: decimal;
+            }
+            .wysiwyg-editor li {
+                margin: 0.25rem 0;
+            }
+            .wysiwyg-editor hr {
+                margin: 1rem 0;
+                border: none;
+                border-top: 1px solid #D1D5DB;
+            }
+            
+            /* Toolbar styling */
+            .rich-text-toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                align-items: center;
+            }
+        `;
+        document.head.appendChild(style);
+        
+        this.textarea.parentNode.insertBefore(this.editor, this.textarea);
+        
+        // Update hidden textarea on content change
+        this.editor.addEventListener('input', () => {
+            this.updateTextarea();
+        });
+    }
+    
+    createToolbar() {
+        if (!this.toolbar) {
+            this.toolbar = document.createElement('div');
+            this.toolbar.id = 'pet_description_toolbar';
+            this.editor.parentNode.insertBefore(this.toolbar, this.editor);
+        }
+        
+        // Clear and set toolbar classes
+        this.toolbar.className = 'rich-text-toolbar bg-gray-50 border border-gray-300 rounded-t-lg p-2 mb-0';
+        this.toolbar.style.display = 'flex';
+        this.toolbar.style.flexWrap = 'wrap';
+        this.toolbar.style.gap = '0.5rem';
+        this.toolbar.style.alignItems = 'center';
+        
+        const buttons = [
+            { icon: 'ph-text-bolder', title: 'Bold', command: 'bold', shortcut: 'Ctrl+B' },
+            { icon: 'ph-text-italic', title: 'Italic', command: 'italic', shortcut: 'Ctrl+I' },
+            { icon: 'ph-text-underline', title: 'Underline', command: 'underline', shortcut: 'Ctrl+U' },
+            { icon: 'ph-list-bullets', title: 'Bullet List', command: 'insertUnorderedList' },
+            { icon: 'ph-list-numbers', title: 'Numbered List', command: 'insertOrderedList' },
+            { icon: 'ph-text-h-one', title: 'Heading 1', command: 'formatBlock', value: 'H3' },
+            { icon: 'ph-text-h-two', title: 'Heading 2', command: 'formatBlock', value: 'H4' },
+            { icon: 'ph-minus', title: 'Divider', command: 'insertHorizontalRule' },
+            { icon: 'ph-arrow-counter-clockwise', title: 'Undo', command: 'undo', shortcut: 'Ctrl+Z' },
+            { icon: 'ph-arrow-clockwise', title: 'Redo', command: 'redo', shortcut: 'Ctrl+Y' },
+        ];
+        
+        // Create buttons container
+        const buttonsHTML = buttons.map(btn => `
+            <button type="button" 
+                class="toolbar-btn px-3 py-1.5 bg-white border border-gray-300 rounded hover:bg-gray-100 active:bg-gray-200 transition text-gray-700 text-sm"
+                data-command="${btn.command}"
+                ${btn.value ? `data-value="${btn.value}"` : ''}
+                title="${btn.title}${btn.shortcut ? ' (' + btn.shortcut + ')' : ''}"
+                style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                <i class="ph-fill ${btn.icon}"></i>
+                <span class="hidden sm:inline">${btn.title}</span>
+            </button>
+        `).join('');
+        
+        // Add clear button to the buttons array
+        const clearBtnHTML = `
+            <button type="button" 
+                class="toolbar-btn px-3 py-1.5 bg-white border border-gray-300 rounded hover:bg-gray-100 transition text-gray-700 text-sm"
+                id="clearFormatBtn"
+                title="Remove all formatting"
+                style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                <i class="ph-fill ph-eraser"></i>
+                <span class="hidden sm:inline">Clear Format</span>
+            </button>
+        `;
+        
+        this.toolbar.innerHTML = buttonsHTML + clearBtnHTML;
+        
+        // Attach clear button event listener
+        const clearBtn = document.getElementById('clearFormatBtn');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.clearFormatting();
+            });
+        }
+        
+        // Update editor border radius
+        this.editor.classList.remove('rounded-lg');
+        this.editor.classList.add('rounded-b-lg', 'rounded-t-none', 'border-t-0');
+    }
+    
+    attachEventListeners() {
+        // Toolbar buttons
+        this.toolbar.querySelectorAll('.toolbar-btn[data-command]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const command = btn.dataset.command;
+                const value = btn.dataset.value || null;
+                this.execCommand(command, value);
+            });
+        });
+        
+        // Keyboard shortcuts
+        this.editor.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key.toLowerCase()) {
+                    case 'b':
+                        e.preventDefault();
+                        this.execCommand('bold');
+                        break;
+                    case 'i':
+                        e.preventDefault();
+                        this.execCommand('italic');
+                        break;
+                    case 'u':
+                        e.preventDefault();
+                        this.execCommand('underline');
+                        break;
+                    case 'z':
+                        if (e.shiftKey) {
+                            e.preventDefault();
+                            this.execCommand('redo');
+                        } else {
+                            e.preventDefault();
+                            this.execCommand('undo');
+                        }
+                        break;
+                    case 'y':
+                        e.preventDefault();
+                        this.execCommand('redo');
+                        break;
+                }
+            }
+        });
+        
+        // Prevent default paste behavior and clean up pasted content
+        this.editor.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const text = e.clipboardData.getData('text/plain');
+            document.execCommand('insertText', false, text);
+        });
+    }
+    
+    execCommand(command, value = null) {
+        this.editor.focus();
+        document.execCommand(command, false, value);
+        this.updateTextarea();
+    }
+    
+    clearFormatting() {
+        if (window.getSelection) {
+            const selection = window.getSelection();
+            if (!selection.rangeCount) return;
+            
+            const range = selection.getRangeAt(0);
+            const selectedText = range.toString();
+            
+            if (selectedText) {
+                document.execCommand('removeFormat', false, null);
+                document.execCommand('formatBlock', false, 'P');
+            } else {
+                // Clear all formatting in editor
+                const text = this.editor.innerText;
+                this.editor.innerHTML = text.replace(/\n/g, '<br>');
+            }
+            this.updateTextarea();
+        }
+    }
+    
+    updateTextarea() {
+        // Store HTML directly
+        this.textarea.value = this.editor.innerHTML;
+        
+        // Trigger change event for any listeners
+        const event = new Event("change", { bubbles: true });
+        this.textarea.dispatchEvent(event);
+    }
+    
+    convertMarkdownToHTML(markdown) {
+        let html = markdown;
+        
+        // Convert headings
+        html = html.replace(/^# (.+)$/gm, '<h3>$1</h3>');
+        html = html.replace(/^## (.+)$/gm, '<h4>$1</h4>');
+        
+        // Convert bold
+        html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        
+        // Convert italic
+        html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+        
+        // Convert bullet lists
+        html = html.replace(/^• (.+)$/gm, '<li>$1</li>');
+        html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+        
+        // Convert numbered lists
+        html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+        html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ol>$&</ol>');
+        
+        // Convert dividers
+        html = html.replace(/^---$/gm, '<hr>');
+        
+        // Convert line breaks
+        html = html.replace(/\n/g, '<br>');
+        
+        return html;
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.querySelector('textarea[name="pet_description"]');
+    if (textarea) {
+        new LiveRichTextEditor('pet_description', 'pet_description_toolbar');
+    }
+});
+
+// Export for use in other modules
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { LiveRichTextEditor };
+}
+</script>
 </x-layout>

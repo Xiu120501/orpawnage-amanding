@@ -45,8 +45,8 @@ class DashboardController extends Controller
         // Total adopted pets (all time)
         $totalAdoptedPets = AdoptionApplication::where('status', 'picked up')->count();
 
-        $totalIncompleteAdoptionApplications = AdoptionApplication::whereIn('status', ['to be confirmed', 'confirmed', 'adoption on-going', 'to be scheduled'])->count();
-        $pendingSurrenders = \App\Models\SurrenderApplication::whereIn('status', ['to be confirmed', 'confirmed'])->count();
+        $totalIncompleteAdoptionApplications = AdoptionApplication::whereIn('status', ['confirmed', 'adoption on-going', 'to be scheduled'])->count();
+        $pendingSurrenders = \App\Models\SurrenderApplication::whereIn('status', ['confirmed'])->count();
         $pendingMissingReports = \App\Models\MissingPetReport::where('status', 'pending')->count();
         $pendingAbuseReports = \App\Models\AnimalAbuseReport::where('status', 'pending')->count();
         $pendingBugReports = \App\Models\BugReport::whereIn('status', ['pending', 'in_progress'])->count();

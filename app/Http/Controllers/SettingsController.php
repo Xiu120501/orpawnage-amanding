@@ -27,6 +27,15 @@ class SettingsController extends Controller
 
     public function updateEmail(Request $request)
     {
+        $user = $request->user();
+
+        // Check if user has set up a password first
+        if (!$user->has_set_password || empty($user->password)) {
+            return back()->withErrors([
+                'settings_email' => 'You must set up a password before you can change your email address.',
+            ])->withFragment('settingsModal?tab=account-tab');
+        }
+
         $request->validate([
             'settings_email_current_password' => ['required', 'current_password'],
             'settings_email' => ['required', 'email']
@@ -54,7 +63,6 @@ class SettingsController extends Controller
             ])->withFragment('settingsModal?tab=account-tab');
         }
 
-        $user = $request->user();
         $oldEmail = $user->email;
         $user->email = $newEmail;
         $user->email_verified_at = null;
@@ -123,35 +131,6 @@ class SettingsController extends Controller
             $bugReportCount = \App\Models\BugReport::where('user_id', $userId)->count();
 
             Log::info("User {$userId} has: {$adoptionCount} adoptions, {$surrenderCount} surrenders, {$abuseCount} abuse reports, {$missingCount} missing reports, {$bugReportCount} bug reports");
-
-            /**
-             * ==============================
-             * ARCHIVE PICKED-UP ADOPTION APPLICATIONS
-             * ==============================
-             */
-            $pickedUpApps = \App\Models\AdoptionApplication::where('user_id', $userId)
-                ->where('status', 'picked up')
-                ->get();
-
-            foreach ($pickedUpApps as $app) {
-                DB::table('archived_adoption_applications')->insert([
-                    'original_id'        => $app->id,
-                    'pet_id'            => $app->pet_id,
-                    'full_name'         => $app->full_name,
-                    'email'             => $app->email,
-                    'age'               => $app->age,
-                    'birthdate'         => $app->birthdate,
-                    'address'           => $app->address,
-                    'civil_status'      => $app->civil_status,
-                    'citizenship'       => $app->citizenship,
-                    'transaction_number' => $app->transaction_number,
-                    'adopted_at'        => $app->updated_at,
-                    'created_at'        => now(),
-                    'updated_at'        => now(),
-                ]);
-            }
-
-            Log::info("Archived {$pickedUpApps->count()} picked-up adoption applications");
 
             /**
              * ==============================
@@ -282,9 +261,17 @@ class SettingsController extends Controller
     }
 
     // ADMIN SPECIFIC SETTINGS METHODS
-
     public function adminUpdateEmail(Request $request)
     {
+        $user = $request->user();
+
+        // Check if user has set up a password first
+        if (!$user->has_set_password || empty($user->password)) {
+            return back()->withErrors([
+                'email' => 'You must set up a password before you can change your email address.',
+            ])->withFragment('settingsModal?tab=account-tab');
+        }
+
         $request->validate([
             'email_current_password' => ['required', 'current_password'],
             'email' => ['required', 'email'],
@@ -312,7 +299,6 @@ class SettingsController extends Controller
             ])->withFragment('settingsModal?tab=account-tab');
         }
 
-        $user = $request->user();
         $oldEmail = $user->email;
         $user->email = $newEmail;
         $user->email_verified_at = null;

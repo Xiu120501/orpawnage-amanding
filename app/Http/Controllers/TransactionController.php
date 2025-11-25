@@ -244,7 +244,10 @@ class TransactionController extends Controller
 
         foreach ($missing as $m) {
             // Determine if this is a repost notification
-            $isRepost = $m->last_reposted_at && $m->last_reposted_at->gt($since);
+            // A repost should have last_reposted_at AFTER created_at and greater than $since
+            $isRepost = $m->last_reposted_at &&
+                $m->last_reposted_at->gt($since) &&
+                $m->last_reposted_at->gt($m->created_at->addSeconds(5)); // Allow 5 second buffer for initial creation
 
             $updates[] = [
                 'type' => 'missing',

@@ -58,4 +58,34 @@ class AdoptionApplication extends Model
             event(new AdoptionApplicationDeleted($application));
         });
     }
+
+    /**
+     * Check if the user who created this application has been deleted
+     */
+    public function getIsUserDeletedAttribute(): bool
+    {
+        return $this->user && $this->user->trashed();
+    }
+
+    /**
+     * Get a badge class for styling based on user deletion status
+     */
+    public function getUserDeletedBadgeAttribute(): string
+    {
+        if ($this->isUserDeleted) {
+            return 'bg-red-100 text-red-800 border-red-200';
+        }
+        return '';
+    }
+
+    /**
+     * Get card styling class based on user deletion status
+     */
+    public function getCardStyleAttribute(): string
+    {
+        if ($this->isUserDeleted) {
+            return 'border-red-200 bg-red-50/20';
+        }
+        return 'border-gray-200';
+    }
 }

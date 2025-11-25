@@ -214,7 +214,7 @@ Route::middleware(['auth', 'verified', 'check.banned'])->group(function () {
         Route::post('/missing-status/repost', [MissingPetReportController::class, 'repost'])->name('missing.repost');
         Route::get('/abused-status', [TransactionController::class, 'abused'])->name('Abused/Stray Reports Status');
 
-        Route::delete('/missing-status/{missingReport}', [MissingPetReportController::class, 'destroy']);
+        Route::delete('/missing-status/{id}', [MissingPetReportController::class, 'destroy'])->name('missing.destroy');
         Route::post('/adoption-status/{application}', [AdoptionApplicationController::class, 'cancel'])->name('adoption-applications.cancel');
 
         // Resend emails

@@ -23,9 +23,15 @@ class AnimalAbuseReportController extends Controller
     const MAX_IMAGE_WIDTH = 1200;
     const MAX_IMAGE_HEIGHT = 1200;
 
+    // Admin
     public function index(Request $request)
     {
-        $query = AnimalAbuseReport::query();
+        // FIXED: Do NOT use withTrashed() on the main model
+        // Only include withTrashed() on the user relationship
+        $query = AnimalAbuseReport::query()
+            ->with(['user' => function ($query) {
+                $query->withTrashed(); // Include soft deleted users
+            }]);
 
         // Exclude archived reports by default
         if ($request->status !== 'archived') {

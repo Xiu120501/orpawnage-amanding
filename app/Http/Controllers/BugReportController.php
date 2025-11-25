@@ -50,9 +50,15 @@ class BugReportController extends Controller
         ]);
     }
 
+    // Admin
     public function index(Request $request)
     {
-        $query = BugReport::with('user')
+        // FIXED: Do NOT use withTrashed() on the main model
+        // Only include withTrashed() on the user relationship
+        $query = BugReport::query()
+            ->with(['user' => function ($query) {
+                $query->withTrashed(); // Include soft deleted users
+            }])
             ->orderBy('created_at', 'desc');
 
         // Status filter - only apply if a specific status is selected (not empty and not "all")
@@ -69,7 +75,8 @@ class BugReportController extends Controller
                     ->orWhere('id', 'like', "%{$searchTerm}%")
                     ->orWhere('admin_notes', 'like', "%{$searchTerm}%")
                     ->orWhereHas('user', function ($userQuery) use ($searchTerm) {
-                        $userQuery->where('username', 'like', "%{$searchTerm}%");
+                        $userQuery->withTrashed()
+                            ->where('username', 'like', "%{$searchTerm}%");
                     })
                     ->orWhere('email', 'like', "%{$searchTerm}%");
             });

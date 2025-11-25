@@ -24,6 +24,7 @@ class SurrenderApplicationController extends Controller
   const MAX_IMAGE_WIDTH = 1200;
   const MAX_IMAGE_HEIGHT = 1200;
 
+  // Admin
   public function index()
   {
     $sort = request('sort', 'created_at');
@@ -36,7 +37,12 @@ class SurrenderApplicationController extends Controller
       $sort = 'created_at';
     }
 
-    $query = SurrenderApplication::with(['user'])
+    // FIXED: Do NOT use withTrashed() on the main model
+    // Only include withTrashed() on the user relationship
+    $query = SurrenderApplication::query()
+      ->with(['user' => function ($query) {
+        $query->withTrashed(); // Include soft deleted users
+      }])
       ->where('status', '!=', 'archived')
       ->orderBy($sort, $direction);
 
