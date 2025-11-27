@@ -21,11 +21,11 @@
             <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
-                    <h4 class="font-semibold text-blue-800 text-sm">Contact & Arrange</h4>
+                    <h4 class="font-semibold text-blue-800 text-sm">Process by Type</h4>
                 </div>
                 <p class="text-xs text-blue-700">
-                    <strong>Domestic:</strong> Inform to bring animal to office<br>
-                    <strong>Wild/Other:</strong> Arrange retrieval from location
+                    <strong>Domestic:</strong> Move to scheduling<br>
+                    <strong>Wild/Other:</strong> Contact & arrange retrieval
                 </p>
             </div>
 
@@ -33,11 +33,11 @@
             <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
-                    <h4 class="font-semibold text-blue-800 text-sm">Handover Process</h4>
+                    <h4 class="font-semibold text-blue-800 text-sm">Schedule/Approve</h4>
                 </div>
                 <p class="text-xs text-blue-700">
-                    <strong>Domestic:</strong> Office surrender with ID verification<br>
-                    <strong>Wild/Other:</strong> On-site retrieval by trained staff
+                    <strong>Domestic:</strong> User schedules within 48h<br>
+                    <strong>Wild/Other:</strong> Approve after contact
                 </p>
             </div>
 
@@ -107,16 +107,25 @@
                     <i class="ph-fill ph-check-circle mr-2"></i>
                     Confirmed
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'confirmed' || !request('status') ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\SurrenderApplication::where('status', 'confirmed')->count() }}
+                        {{ \App\Models\SurrenderApplication::withTrashed()->where('status', 'confirmed')->count() }}
                     </span>
                 </a>
-                <a href="{{ request()->fullUrlWithQuery(['status' => 'to be confirmed']) }}"
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'to be scheduled']) }}"
                     class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-                      {{ request('status') === 'to be confirmed' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    <i class="ph-fill ph-clock mr-2"></i>
-                    Waiting Confirmation
-                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\SurrenderApplication::where('status', 'to be confirmed')->count() }}
+                      {{ request('status') === 'to be scheduled' ? 'border-yellow-500 text-yellow-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-calendar mr-2"></i>
+                    To Be Scheduled
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'to be scheduled' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\SurrenderApplication::withTrashed()->where('status', 'to be scheduled')->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'surrender on-going']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'surrender on-going' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-hourglass mr-2"></i>
+                    On-going
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'surrender on-going' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\SurrenderApplication::withTrashed()->where('status', 'surrender on-going')->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'completed']) }}"
@@ -125,7 +134,16 @@
                     <i class="ph-fill ph-check-square mr-2"></i>
                     Completed
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'completed' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\SurrenderApplication::where('status', 'completed')->count() }}
+                        {{ \App\Models\SurrenderApplication::withTrashed()->where('status', 'completed')->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'to be confirmed']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'to be confirmed' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-clock mr-2"></i>
+                    Waiting Confirmation
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\SurrenderApplication::withTrashed()->where('status', 'to be confirmed')->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'rejected']) }}"
@@ -134,7 +152,7 @@
                     <i class="ph-fill ph-x-circle mr-2"></i>
                     Rejected
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\SurrenderApplication::where('status', 'rejected')->count() }}
+                        {{ \App\Models\SurrenderApplication::withTrashed()->where('status', 'rejected')->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'all']) }}"
@@ -143,7 +161,7 @@
                     <i class="ph-fill ph-files mr-2"></i>
                     All Applications
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'all' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\SurrenderApplication::where('status', '!=', 'archived')->count() }}
+                        {{ \App\Models\SurrenderApplication::withTrashed()->where('status', '!=', 'archived')->count() }}
                     </span>
                 </a>
             </nav>
@@ -228,11 +246,15 @@
                   <span class="px-2.5 py-1 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0
                     {{ $application->status === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : '' }}
                     {{ $application->status === 'confirmed' ? 'bg-blue-100 text-blue-700' : '' }}
+                    {{ $application->status === 'to be scheduled' ? 'bg-yellow-100 text-yellow-700' : '' }}
+                    {{ $application->status === 'surrender on-going' ? 'bg-indigo-100 text-indigo-700' : '' }}
                     {{ $application->status === 'completed' ? 'bg-green-100 text-green-700' : '' }}
                     {{ $application->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}">
                     @switch($application->status)
                       @case('to be confirmed') <i class="ph-fill ph-clock"></i> Waiting @break
                       @case('confirmed') <i class="ph-fill ph-check-circle"></i> Confirmed @break
+                      @case('to be scheduled') <i class="ph-fill ph-calendar"></i> To Be Scheduled @break
+                      @case('surrender on-going') <i class="ph-fill ph-hourglass"></i> On-going @break
                       @case('completed') <i class="ph-fill ph-check-square"></i> Completed @break
                       @case('rejected') <i class="ph-fill ph-x-circle"></i> Rejected @break
                     @endswitch
@@ -248,9 +270,13 @@
                     <span class="text-gray-500">Animal Type:</span>
                     <span class="text-gray-900 ml-1">
                         @if($application->animal_type === 'domestic')
-                            Domestic Animal (Bring to Office)
+                            <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
+                                <i class="ph-fill ph-house-simple mr-1"></i>Domestic Animal
+                            </span>
                         @else
-                            Wild/Endangered/Other (We Retrieve)
+                            <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-800">
+                                <i class="ph-fill ph-tree mr-1"></i>Wild/Endangered/Other
+                            </span>
                         @endif
                     </span>
                   </div>
@@ -288,7 +314,7 @@
                     <i class="ph-fill ph-warning text-base"></i>
                     <div>
                       <div class="font-semibold">User Account Deleted</div>
-                      <div>This user has deleted their account. Email notifications will not be sent.</div>
+                      <div>This user has deleted their account.</div>
                     </div>
                   </div>
                 </div>
@@ -387,38 +413,6 @@
                 @endif
               </div>
             </div>
-
-            @if(in_array($application->status, ['adoption on-going', 'picked up']))
-              <div class="bg-white rounded-lg p-4 border border-gray-200">
-                <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                  <i class="ph-fill ph-note-pencil"></i>
-                  Admin Notes
-                </h4>
-                
-                @php
-                $adminNotes = $application->admin_notes ? json_decode($application->admin_notes, true) : [];
-                $adminNotes = array_reverse($adminNotes);
-                @endphp
-
-                @if(count($adminNotes) > 0)
-                <div class="space-y-3 mb-4 max-h-40 overflow-y-auto">
-                  @foreach($adminNotes as $note)
-                  <div class="bg-gray-50 border border-gray-200 rounded-lg p-3">
-                    <div class="flex items-start justify-between gap-2 mb-1">
-                      <span class="text-xs font-medium text-gray-700 break-words">{{ $note['admin_name'] ?? 'Admin' }}</span>
-                      <span class="text-xs text-gray-500 whitespace-nowrap">{{ \Carbon\Carbon::parse($note['created_at'])->format('M d, Y h:i A') }}</span>
-                    </div>
-                    <p class="text-sm text-gray-700 break-words">{{ $note['note'] }}</p>
-                  </div>
-                  @endforeach
-                </div>
-                @else
-                <p class="text-sm text-gray-500 mb-4 italic">No notes added yet.</p>
-                @endif
-
-                
-              </div>
-              @endif
           </div>
 
           <!-- Action Buttons -->
@@ -431,13 +425,27 @@
             @endif
 
             @if($application->status === 'confirmed')
+              @if($application->animal_type === 'domestic')
+              <button type="button" onclick="openMoveToScheduleModal('{{ $application->id }}')"
+                class="px-3 py-1.5 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition">
+                <i class="ph-fill ph-arrow-right mr-1"></i>Move to Scheduling
+              </button>
+              @else
+              <button type="button" onclick="openApproveWildModal('{{ $application->id }}')"
+                class="px-3 py-1.5 text-xs bg-green-600 text-white rounded hover:bg-green-700 transition">
+                <i class="ph-fill ph-check-circle mr-1"></i>Approve Wild Animal
+              </button>
+              @endif
+            @endif
+
+            @if($application->status === 'surrender on-going')
             <button type="button" onclick="openCompleteModal('{{ $application->id }}')"
               class="px-3 py-1.5 text-xs bg-green-600 text-white rounded hover:bg-green-700 transition">
               <i class="ph-fill ph-check-square mr-1"></i>Mark as Completed
             </button>
             @endif
 
-            @if(in_array($application->status, ['to be confirmed', 'confirmed']))
+            @if(in_array($application->status, ['to be confirmed', 'confirmed', 'to be scheduled']))
             <button type="button" onclick="openRejectModal('{{ $application->id }}')"
               class="px-3 py-1.5 text-xs border border-red-300 text-red-600 rounded hover:bg-red-50 transition">
               <i class="ph-fill ph-x-circle mr-1"></i>Reject
@@ -449,7 +457,7 @@
               <i class="ph-fill ph-image mr-1"></i>View ID
             </button>
 
-            @if(in_array($application->status, ['confirmed', 'completed']))
+            @if(in_array($application->status, ['confirmed', 'surrender on-going', 'completed']))
             <button type="button" onclick="openAddNoteModal('{{ $application->id }}')"
               class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition">
               <i class="ph-fill ph-note-pencil mr-1"></i>Add Note
@@ -471,13 +479,13 @@
 
             @if($application->status === 'completed')
               <div class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded text-xs font-medium">
-                <i class="ph-fill ph-x-circle mr-1"></i>Completed on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
+                <i class="ph-fill ph-check-circle mr-1"></i>Completed on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
               </div>
             @endif
           </div>
 
           <!-- Admin Notes Section -->
-         @if(in_array($application->status, ['confirmed', 'completed']))
+          @if(in_array($application->status, ['confirmed', 'surrender on-going', 'completed']))
           <div class="mt-3 pt-3 border-t border-gray-200">
             <button onclick="toggleAdminNotes('{{ $application->id }}')" 
               class="w-full text-left px-3 py-2 hover:bg-gray-50 rounded-lg transition-colors flex items-center justify-between group">
@@ -522,11 +530,6 @@
         </div>
       </div>
       @endforeach
-    </div>
-
-    <!-- Pagination -->
-    <div class="mt-6">
-      {{ $surrenderApplications->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
     </div>
     @endif
   </div>
@@ -608,14 +611,77 @@
     </div>
   </div>
 
+  <!-- Move to Schedule Modal -->
+  <div id="moveToScheduleModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+        <button onclick="closeModal('moveToScheduleModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Move to Scheduling</h2>
+        <p class="text-sm text-gray-700 mb-3">This will set the status to <span class="font-medium">To be scheduled</span> for this domestic animal surrender.</p>
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
+          <p class="text-sm text-yellow-800">
+            <i class="ph-fill ph-warning mr-1"></i>
+            The applicant will have <strong>48 hours</strong> to schedule a surrender date.
+          </p>
+        </div>
+        <form id="moveToScheduleForm" method="POST" action="{{ route('surrender-applications.move-to-schedule') }}">
+            @csrf
+            <input type="hidden" name="application_id" id="moveToScheduleId">
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('moveToScheduleModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                    Move to Scheduling
+                </button>
+            </div>
+        </form>
+    </div>
+  </div>
+
+  <!-- Approve Wild Animal Modal -->
+  <div id="approveWildModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+        <button onclick="closeModal('approveWildModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Approve Wild Animal Surrender</h2>
+        <p class="text-sm text-gray-700 mb-3">This will approve the wild animal surrender and move it to <span class="font-medium">On-going</span> status.</p>
+        <div class="bg-green-50 border border-green-200 rounded-lg p-3 mb-4">
+          <p class="text-sm text-green-800">
+            <i class="ph-fill ph-check-circle mr-1"></i>
+            The retrieval process can now begin. Make sure you have contacted the applicant and arranged the retrieval.
+          </p>
+        </div>
+        <form id="approveWildForm" method="POST" action="{{ route('surrender-applications.approve-wild') }}">
+            @csrf
+            <input type="hidden" name="application_id" id="approveWildId">
+            <div class="mb-4">
+                <label for="approveNote" class="block text-sm font-medium text-gray-700 mb-2">
+                    Optional Note
+                </label>
+                <textarea id="approveNote" name="note" rows="3" maxlength="1000"
+                    class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                    placeholder="Add any notes about the retrieval arrangement..."></textarea>
+                <p class="text-xs text-gray-500 mt-1">Maximum 1000 characters</p>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('approveWildModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
+                    Approve Surrender
+                </button>
+            </div>
+        </form>
+    </div>
+  </div>
+
   <!-- Complete Modal -->
   <div id="completeModal" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
     <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
         <button onclick="closeModal('completeModal')" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
             <i class="ph-fill ph-x text-xl"></i>
         </button>
-        <h2 class="text-lg font-semibold text-gray-800 mb-4">Mark as Completed</h2>
-        <p class="text-sm text-gray-700 mb-4">Are you sure you want to mark this surrender as completed?</p>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Mark as Surrendered</h2>
+        <p class="text-sm text-gray-700 mb-4">Are you sure you want to mark this as surrendered?</p>
         <div class="bg-green-50 border border-green-200 rounded-lg p-3 mb-4">
           <p class="text-sm text-green-800">
             <i class="ph-fill ph-check-circle mr-1"></i>
@@ -629,7 +695,7 @@
             <div class="flex justify-end gap-3">
                 <button type="button" onclick="closeModal('completeModal')" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
                 <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
-                    <i class="ph-fill ph-check-square mr-2"></i>Mark as Completed
+                    <i class="ph-fill ph-check-square mr-2"></i>Mark as Surrendered
                 </button>
             </div>
         </form>
@@ -862,12 +928,6 @@
       }
     }
 
-    function openConfirmWithNotesModal(appId) {
-      document.getElementById('confirmWithNotesId').value = appId;
-      document.getElementById('confirmNote').value = '';
-      document.getElementById('confirmWithNotesModal').classList.remove('hidden');
-    }
-
     function openAddNoteModal(appId) {
       document.getElementById('addNoteApplicationId').value = appId;
       document.getElementById('adminNote').value = '';
@@ -881,6 +941,17 @@
       notesDiv.classList.toggle('hidden');
       icon.classList.toggle('ph-caret-right');
       icon.classList.toggle('ph-caret-down');
+    }
+
+    function openMoveToScheduleModal(appId) {
+      document.getElementById('moveToScheduleId').value = appId;
+      document.getElementById('moveToScheduleModal').classList.remove('hidden');
+    }
+
+    function openApproveWildModal(appId) {
+      document.getElementById('approveWildId').value = appId;
+      document.getElementById('approveNote').value = '';
+      document.getElementById('approveWildModal').classList.remove('hidden');
     }
 
     function openCompleteModal(appId) {
@@ -925,7 +996,7 @@
 
       // Close other modals with escape
       if (event.key === 'Escape') {
-        ['confirmWithNotesModal', 'addNoteModal', 'completeModal', 'rejectModal', 'archiveModal', 'resendModal'].forEach(modalId => {
+        ['addNoteModal', 'moveToScheduleModal', 'approveWildModal', 'completeModal', 'rejectModal', 'archiveModal', 'resendModal'].forEach(modalId => {
           const modal = document.getElementById(modalId);
           if (modal && !modal.classList.contains('hidden')) {
             closeModal(modalId);
@@ -971,7 +1042,7 @@
       });
 
       // Close modals on background click
-      ['confirmWithNotesModal', 'addNoteModal', 'completeModal', 'rejectModal', 'archiveModal', 'resendModal'].forEach(modalId => {
+      ['addNoteModal', 'moveToScheduleModal', 'approveWildModal', 'completeModal', 'rejectModal', 'archiveModal', 'resendModal'].forEach(modalId => {
         document.getElementById(modalId)?.addEventListener('click', (e) => {
           if (e.target === e.currentTarget) {
             closeModal(modalId);

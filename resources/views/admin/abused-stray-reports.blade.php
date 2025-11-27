@@ -114,7 +114,7 @@
             <i class="ph-fill ph-clock mr-2"></i>
             Pending
             <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ (request('status') === 'pending' || !request('status')) ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600' }}">
-              {{ \App\Models\AnimalAbuseReport::where('status', 'pending')->count() }}
+              {{ \App\Models\AnimalAbuseReport::withTrashed()->where('status', 'pending')->count() }}
             </span>
           </a>
           <a href="{{ request()->fullUrlWithQuery(['status' => 'action taken']) }}"
@@ -123,7 +123,7 @@
             <i class="ph-fill ph-check-circle mr-2"></i>
             Action Taken
             <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'action taken' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
-              {{ \App\Models\AnimalAbuseReport::where('status', 'action taken')->count() }}
+              {{ \App\Models\AnimalAbuseReport::withTrashed()->where('status', 'action taken')->count() }}
             </span>
           </a>
           <a href="{{ request()->fullUrlWithQuery(['status' => 'rejected']) }}"
@@ -132,7 +132,7 @@
             <i class="ph-fill ph-x-circle mr-2"></i>
             Rejected
             <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600' }}">
-              {{ \App\Models\AnimalAbuseReport::where('status', 'rejected')->count() }}
+              {{ \App\Models\AnimalAbuseReport::withTrashed()->where('status', 'rejected')->count() }}
             </span>
           </a>
           <a href="{{ request()->fullUrlWithQuery(['status' => 'all']) }}"
@@ -141,7 +141,7 @@
             <i class="ph-fill ph-files mr-2"></i>
             All Reports
             <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'all' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
-              {{ \App\Models\AnimalAbuseReport::where('status', '!=', 'archived')->count() }}
+              {{ \App\Models\AnimalAbuseReport::withTrashed()->where('status', '!=', 'archived')->count() }}
             </span>
           </a>
         </nav>

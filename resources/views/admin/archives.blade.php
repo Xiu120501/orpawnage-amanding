@@ -72,6 +72,12 @@
       <p class="text-lg text-gray-500">No archived items found in this category.</p>
     </div>
     @else
+
+    <!-- Pagination -->
+    <div class="mt-6 mb-3">
+      {{ $items->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
+    </div>
+    
     <div class="space-y-6">
       @foreach($items as $item)
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
@@ -211,11 +217,6 @@
         </div>
       </div>
       @endforeach
-    </div>
-
-    <!-- Pagination -->
-    <div class="mt-6">
-      {{ $items->links() }}
     </div>
     @endif
   </div>

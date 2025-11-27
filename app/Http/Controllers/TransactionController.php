@@ -63,7 +63,7 @@ class TransactionController extends Controller
 
         $query = SurrenderApplication::where('user_id', $userId);
 
-        if ($status && in_array($status, ['to be confirmed', 'confirmed', 'completed', 'rejected'])) {
+        if ($status && in_array($status, ['to be confirmed', 'confirmed', 'to be scheduled', 'surrender on-going', 'completed', 'rejected'])) {
             $query->where(function ($q) use ($status) {
                 $q->where('status', $status)
                     ->orWhere(function ($subQ) use ($status) {

@@ -83,8 +83,8 @@
             </h3>
         </div>
 
-        <!-- Process Steps Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+        <!-- Process Steps Grid - Updated to 3x2 layout -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
             <!-- Step 1 -->
             <div class="group">
                 <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
@@ -114,7 +114,11 @@
                         <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">3</div>
                         <h4 class="font-semibold text-lg leading-tight">Review & Contact</h4>
                     </div>
-                    <p class="text-sm text-gray-700">Our team reviews and contacts you for handover arrangements based on animal type.</p>
+                    <p class="text-sm text-gray-700">
+                        Our team reviews your application. If approved, contacts you for:<br>
+                        • Domestic: Office drop-off instructions<br>
+                        • Wild/Other: Retrieval arrangement
+                    </p>
                 </div>
             </div>
 
@@ -123,11 +127,11 @@
                 <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
                     <div class="flex items-center gap-4 mb-4">
                         <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">4</div>
-                        <h4 class="font-semibold text-lg leading-tight">Handover</h4>
+                        <h4 class="font-semibold text-lg leading-tight">Schedule (48h)</h4>
                     </div>
                     <p class="text-sm text-gray-700">
-                        <strong>Domestic:</strong> Bring to office with ID<br>
-                        <strong>Wild/Other:</strong> Our team retrieves
+                        <strong>Domestic:</strong> Schedule surrender date within <strong>48 hours</strong> or auto-cancels<br>
+                        <strong>Wild/Other:</strong> Skip scheduling, go to retrieval
                     </p>
                 </div>
             </div>
@@ -137,24 +141,38 @@
                 <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
                     <div class="flex items-center gap-4 mb-4">
                         <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">5</div>
+                        <h4 class="font-semibold text-lg leading-tight">Handover</h4>
+                    </div>
+                    <p class="text-sm text-gray-700">
+                        <strong>Domestic:</strong> Bring animal to office with ID<br>
+                        <strong>Wild/Other:</strong> Our team retrieves from your location
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="group">
+                <div class="h-full bg-yellow-300 rounded-lg p-6 text-gray-800 shadow-md hover:shadow-lg transition-shadow">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-10 h-10 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0">6</div>
                         <h4 class="font-semibold text-lg leading-tight">Complete</h4>
                     </div>
                     <p class="text-sm text-gray-700">Surrender is finalized. You'll receive confirmation and your animal begins care with us.</p>
                 </div>
             </div>
+        </div>
 
-            <!-- Info Banner -->
-            <div class="md:col-span-2 lg:col-span-5">
-                <div class="h-full bg-pink-500/10 border border-pink-400 rounded-lg p-6 text-pink-700 shadow-md">
-                    <div class="flex items-center gap-4">
-                        <i class="ph-fill ph-heart text-2xl mt-1 flex-shrink-0"></i>
-                        <div>
-                            <h4 class="font-semibold text-lg mb-2">Process Varies by Animal Type</h4>
-                            <p class="text-sm text-pink-700">
-                                <strong>Domestic Animals (Cats/Dogs):</strong> You will bring the animal to our office during business hours.<br>
-                                <strong>Wild/Endangered/Other Animals:</strong> Our trained staff will retrieve the animal from your location - please do not attempt to transport these animals yourself for safety reasons.
-                            </p>
-                        </div>
+        <!-- Info Banner - Now spans full width below the cards -->
+        <div class="mb-8">
+            <div class="h-full bg-pink-500/10 border border-pink-400 rounded-lg p-6 text-pink-700 shadow-md">
+                <div class="flex items-center gap-4">
+                    <i class="ph-fill ph-heart text-2xl mt-1 flex-shrink-0"></i>
+                    <div>
+                        <h4 class="font-semibold text-lg mb-2">Process Depends on Animal Type</h4>
+                        <p class="text-sm text-pink-700">
+                            <strong>Domestic Animals (Cats/Dogs):</strong> You bring to our office - Must schedule within 48 hours<br>
+                            <strong>Wild/Endangered/Other Animals:</strong> Our team retrieves from your location - No need to transport yourself
+                        </p>
                     </div>
                 </div>
             </div>
@@ -816,7 +834,7 @@
         }
 
         // Form validation before submission
-        const form = document.querySelector('form');
+        const form = document.querySelector('form[data-form-type="surrender"]');
         if (form) {
             form.addEventListener('submit', function(e) {
                 const animalType = document.getElementById('animal_type').value;

@@ -38,13 +38,12 @@ class AdoptionApplicationController extends Controller
         $search = request('search');
         $direction = request('direction', 'desc');
 
-        // FIXED: Do NOT use withTrashed() on the main model
-        // Only include withTrashed() on the user relationship
-        $query = AdoptionApplication::query()
+        // Include trashed applications AND trashed users
+        $query = AdoptionApplication::withTrashed()
             ->with([
                 'pet',
                 'user' => function ($query) {
-                    $query->withTrashed(); // Include soft deleted users
+                    $query->withTrashed();
                 }
             ])
             ->where('status', '!=', 'archived');
@@ -114,7 +113,6 @@ class AdoptionApplicationController extends Controller
             'adoptionApplications' => $paginatedApplications
         ]);
     }
-
 
     public function create(Pet $pet)
     {
@@ -290,7 +288,17 @@ class AdoptionApplicationController extends Controller
             'application_id' => ['required', 'exists:adoption_applications,id']
         ]);
 
-        $application = AdoptionApplication::with(['user', 'pet'])->findOrFail($request->application_id);
+        // Include trashed applications when finding
+        $application = AdoptionApplication::withTrashed()
+            ->with(['user' => function ($q) {
+                $q->withTrashed();
+            }, 'pet'])
+            ->findOrFail($request->application_id);
+
+        if ($application->status !== 'confirmed') {
+            return redirect()->back()->with('error', 'Only confirmed applications can be moved to scheduling.');
+        }
+
         $oldStatus = $application->status;
         $application->update(['status' => 'to be scheduled']);
 
@@ -342,7 +350,12 @@ class AdoptionApplicationController extends Controller
 
     public function markAsPickedUp(Request $request)
     {
-        $application = AdoptionApplication::with(['pet', 'user'])->findOrFail($request->application_id);
+        // Include trashed applications when finding
+        $application = AdoptionApplication::withTrashed()
+            ->with(['pet', 'user' => function ($q) {
+                $q->withTrashed();
+            }])
+            ->findOrFail($request->application_id);
 
         if ($application->status !== 'adoption on-going') {
             return redirect()->back()->with('error', 'Invalid status change.');
@@ -389,7 +402,13 @@ class AdoptionApplicationController extends Controller
             'reject_reason' => ['required', 'string', 'max:500'],
         ]);
 
-        $application = AdoptionApplication::with(['user', 'pet'])->findOrFail($request->application_id);
+        // Include trashed applications when finding
+        $application = AdoptionApplication::withTrashed()
+            ->with(['user' => function ($q) {
+                $q->withTrashed();
+            }, 'pet'])
+            ->findOrFail($request->application_id);
+
         $oldStatus = $application->status;
 
         // Check if this was a "to be scheduled" or "adoption on-going" application being rejected
@@ -495,13 +514,13 @@ class AdoptionApplicationController extends Controller
 
         // Record audit trail
         $this->recordAuditTrail(
-            'archive_adoption',
-            "Archived adoption application #{$application->transaction_number}",
+            'cancel_adoption',
+            "Cancelled adoption application #{$application->transaction_number}",
             [
                 'application_id' => $application->id,
                 'transaction_number' => $application->transaction_number,
                 'old_status' => $oldStatus,
-                'new_status' => 'archived'
+                'new_status' => 'cancelled'
             ],
             $request
         );
@@ -515,7 +534,8 @@ class AdoptionApplicationController extends Controller
             'application_id' => 'required|exists:adoption_applications,id'
         ]);
 
-        $application = AdoptionApplication::findOrFail($request->application_id);
+        // Include trashed applications when finding
+        $application = AdoptionApplication::withTrashed()->findOrFail($request->application_id);
 
         if (!in_array($application->status, ['picked up', 'rejected', 'cancelled'])) {
             return redirect()->back()->with('error', 'Only completed, rejected, or cancelled adoptions can be archived.');
@@ -529,13 +549,13 @@ class AdoptionApplicationController extends Controller
 
         // Record audit trail
         $this->recordAuditTrail(
-            'unarchive_adoption',
-            "Unarchived adoption application #{$application->transaction_number}",
+            'archive_adoption',
+            "Archived adoption application #{$application->transaction_number}",
             [
                 'application_id' => $application->id,
                 'transaction_number' => $application->transaction_number,
                 'old_status' => $oldStatus,
-                'new_status' => $application->status
+                'new_status' => 'archived'
             ],
             $request
         );
@@ -549,7 +569,8 @@ class AdoptionApplicationController extends Controller
             'application_id' => 'required|exists:adoption_applications,id'
         ]);
 
-        $application = AdoptionApplication::findOrFail($request->application_id);
+        // Include trashed applications when finding
+        $application = AdoptionApplication::withTrashed()->findOrFail($request->application_id);
 
         if ($application->status !== 'archived') {
             return redirect()->back()->with('error', 'Only archived applications can be unarchived.');
@@ -578,7 +599,6 @@ class AdoptionApplicationController extends Controller
             $request
         );
 
-
         return redirect()->back()->with('success', 'Adoption application unarchived successfully.');
     }
 
@@ -603,7 +623,12 @@ class AdoptionApplicationController extends Controller
 
     public function scheduleVisit(Request $request, $id)
     {
-        $application = AdoptionApplication::findOrFail($id);
+        // Include trashed applications when finding
+        $application = AdoptionApplication::withTrashed()
+            ->with(['user' => function ($q) {
+                $q->withTrashed();
+            }, 'pet'])
+            ->findOrFail($id);
 
         $validated = $request->validate([
             'pickup_date' => [
@@ -677,11 +702,12 @@ class AdoptionApplicationController extends Controller
             'note' => 'required|string|max:1000'
         ]);
 
-        $application = AdoptionApplication::findOrFail($request->application_id);
+        // Include trashed applications when finding
+        $application = AdoptionApplication::withTrashed()->findOrFail($request->application_id);
 
-        // Ensure only on-going and picked up applications can have notes
-        if (!in_array($application->status, ['adoption on-going', 'picked up'])) {
-            return redirect()->back()->with('error', 'Notes can only be added to on-going or completed adoptions.');
+        // Allow notes on on-going, picked up, AND archived applications
+        if (!in_array($application->status, ['adoption on-going', 'picked up', 'archived'])) {
+            return redirect()->back()->with('error', 'Notes can only be added to on-going, completed, or archived adoptions.');
         }
 
         // Get existing notes or initialize empty array
@@ -710,7 +736,6 @@ class AdoptionApplicationController extends Controller
             ],
             $request
         );
-
 
         return redirect()->back()->with('success', 'Admin note added successfully.');
     }
@@ -758,11 +783,19 @@ class AdoptionApplicationController extends Controller
 
     public function destroy(AdoptionApplication $application)
     {
+        // This uses route model binding, manually find with trashed
+        $application = AdoptionApplication::withTrashed()->findOrFail($application->id);
+
         if ($application->valid_id) {
             Storage::disk('public')->delete($application->valid_id);
         }
 
-        $application->delete();
+        // Force delete if already soft-deleted, otherwise soft delete
+        if ($application->trashed()) {
+            $application->forceDelete();
+        } else {
+            $application->delete();
+        }
 
         return redirect()->back()->with('success', 'Adoption request deleted successfully.');
     }

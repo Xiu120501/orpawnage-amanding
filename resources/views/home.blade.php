@@ -410,141 +410,176 @@
 
   <!-- ========== START OF FAQ SECTION ========== -->
   <section class="w-full py-16 bg-gray-50">
-    <div class="max-w-screen-xl mx-auto px-4 md:px-8">
-      <div class="text-center mb-12">
-        <h2 class="text-3xl font-bold text-black mb-2">
-          <i class="ph-fill ph-question mr-2 text-orange-400"></i>Frequently Asked Questions
-        </h2>
-        <div class="w-20 h-1 bg-orange-400 rounded-full mx-auto mt-2"></div>
+      <div class="max-w-screen-xl mx-auto px-4 md:px-8">
+          <div class="text-center mb-12">
+              <h2 class="text-3xl font-bold text-black mb-2">
+                  <i class="ph-fill ph-question mr-2 text-orange-400"></i>Frequently Asked Questions
+              </h2>
+              <div class="w-20 h-1 bg-orange-400 rounded-full mx-auto mt-2"></div>
+          </div>
+
+          <div class="max-w-3xl mx-auto space-y-4">
+              <!-- FAQ Item 1: Adoption Process -->
+              <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                  <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
+                      <span class="font-semibold text-gray-900 pr-4">How does the pet adoption process work?</span>
+                      <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
+                  </button>
+                  <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                      <div class="p-5 pt-0 text-gray-700 leading-relaxed">
+                          <ol class="list-decimal list-inside space-y-3">
+                              <li><strong>Submit Application:</strong> Complete the adoption form with accurate information. You can only have one active application at a time.</li>
+                              <li><strong>Confirm (24h):</strong> Check your email and confirm within 24 hours or application auto-cancels.</li>
+                              <li><strong>Background Review:</strong> Our team reviews your application. Priority given to Angeles City residents.</li>
+                              <li><strong>Schedule Pickup (48h):</strong> Schedule pickup date within 48 hours or application auto-cancels.</li>
+                              <li><strong>Visit & Verify:</strong> Bring valid ID and transaction number. We'll discuss your pet's care requirements.</li>
+                              <li><strong>Documentation:</strong> Official photo with your pet taken. Health card provided. Featured on our pages.</li>
+                              <li><strong>Post-Adoption:</strong> Our team visits to ensure your new pet is happy and well-cared for.</li>
+                          </ol>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- FAQ Item 2: Surrender Process -->
+              <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                  <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
+                      <span class="font-semibold text-gray-900 pr-4">What if I need to surrender my pet?</span>
+                      <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
+                  </button>
+                  <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                      <div class="p-5 pt-0 text-gray-700 leading-relaxed">
+                          <p class="mb-3">We understand that sometimes circumstances change. Our surrender process varies by animal type:</p>
+                          <ol class="list-decimal list-inside space-y-3">
+                              <li><strong>Submit Form:</strong> Complete the surrender application with animal type and all required information.</li>
+                              <li><strong>Confirm (24h):</strong> Check your email and confirm within 24 hours or application auto-cancels.</li>
+                              <li><strong>Review & Contact:</strong> Our team reviews your application. If approved, contacts you for handover arrangements.</li>
+                              <li><strong>Schedule (48h for Domestic):</strong> Domestic animals must schedule surrender date within 48 hours or auto-cancels. Wild/Other animals skip scheduling.</li>
+                              <li><strong>Handover:</strong> Domestic: Bring animal to office with ID. Wild/Other: Our team retrieves from your location.</li>
+                              <li><strong>Complete:</strong> Surrender finalized. You'll receive confirmation and your animal begins care with us.</li>
+                          </ol>
+                          <p class="mt-3 text-sm text-gray-600"><strong>Note:</strong> Process differs for domestic animals (cats/dogs) vs. wild/endangered/other animals.</p>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- FAQ Item 3: Missing Pet -->
+              <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                  <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
+                      <span class="font-semibold text-gray-900 pr-4">How do I report a missing pet?</span>
+                      <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
+                  </button>
+                  <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                      <div class="p-5 pt-0 text-gray-700 leading-relaxed">
+                          <ol class="list-decimal list-inside space-y-3">
+                              <li><strong>Submit Report:</strong> Fill out the missing pet report form with all details about your pet and where they were last seen.</li>
+                              <li><strong>Team Review:</strong> Our team reviews your submission to ensure all information is complete and accurate.</li>
+                              <li><strong>Post Approved:</strong> Once approved, your missing pet report will be posted on our website for the community to see.</li>
+                              <li><strong>Community Help:</strong> Our community will help search for your pet. You can repost every 5 days if needed.</li>
+                          </ol>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- FAQ Item 4: Abuse Reporting -->
+              <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                  <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
+                      <span class="font-semibold text-gray-900 pr-4">How do I report animal abuse, neglect, or stray pets?</span>
+                      <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
+                  </button>
+                  <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                      <div class="p-5 pt-0 text-gray-700 leading-relaxed">
+                          <ol class="list-decimal list-inside space-y-3">
+                              <li><strong>Submit Report:</strong> Fill out the report form with all details about the incident and upload supporting photos.</li>
+                              <li><strong>Team Review:</strong> Our team reviews your submission and may contact you for further details or investigation.</li>
+                              <li><strong>Emergency Cases:</strong> For urgent emergencies requiring immediate attention, you may visit the City Veterinary Office directly.</li>
+                              <li><strong>Case Resolution:</strong> Once resolved, your report will be marked as completed. You can check status in your transactions.</li>
+                          </ol>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- FAQ Item 5: Animal Type Differences -->
+              <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                  <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
+                      <span class="font-semibold text-gray-900 pr-4">What's the difference between surrendering domestic vs. wild/endangered animals?</span>
+                      <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
+                  </button>
+                  <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                      <div class="p-5 pt-0 text-gray-700 leading-relaxed">
+                          <div class="space-y-4">
+                              <div>
+                                  <h5 class="font-semibold text-blue-800 mb-2">Domestic Animals (Cats/Dogs):</h5>
+                                  <ul class="list-disc list-inside space-y-1 text-sm">
+                                      <li>You bring the animal to our office</li>
+                                      <li>Must schedule surrender date within 48 hours of confirmation</li>
+                                      <li>Bring valid ID for verification</li>
+                                      <li>Office hours: Monday-Friday, 8:00 AM - 5:00 PM</li>
+                                  </ul>
+                              </div>
+                              <div>
+                                  <h5 class="font-semibold text-orange-800 mb-2">Wild/Endangered/Other Animals:</h5>
+                                  <ul class="list-disc list-inside space-y-1 text-sm">
+                                      <li>Our trained team retrieves the animal from your location</li>
+                                      <li>No need to schedule - we contact you for retrieval arrangement</li>
+                                      <li>Do not attempt to transport these animals yourself for safety</li>
+                                      <li>Includes birds, reptiles, wildlife, and other non-domestic species</li>
+                                  </ul>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- FAQ Item 6: Donation -->
+              <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                  <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
+                      <span class="font-semibold text-gray-900 pr-4">How can I support OrPAWnage through donations?</span>
+                      <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
+                  </button>
+                  <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                      <div class="p-5 pt-0 text-gray-700 leading-relaxed">
+                          <p class="mb-3">Your support helps us save more lives! We accept in-kind donations of:</p>
+                          <ul class="list-disc list-inside space-y-2">
+                              <li><strong>Food:</strong> Dry, wet, and canned pet food</li>
+                              <li><strong>Treats:</strong> Dog and cat treats</li>
+                              <li><strong>Accessories:</strong> Collars, leashes, and harnesses</li>
+                              <li><strong>Cat Litter:</strong> All types of cat litter</li>
+                              <li><strong>Towels:</strong> Clean towels and blankets</li>
+                              <li><strong>Toys:</strong> Pet toys for enrichment</li>
+                          </ul>
+                          <p class="mt-3"><strong>Drop-Off Location:</strong></p>
+                          <p class="text-sm">Orpawnage Main Building, Angeles City<br>
+                          123 Pusang Gala St, Brgy. Pampang, Angeles City<br>
+                          Mon-Fri: 8AM-5PM (Weekends by appointment)</p>
+                          <p class="mt-3 text-sm italic">Note: We currently do not accept monetary donations.</p>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- FAQ Item 7: General Requirements -->
+              <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                  <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
+                      <span class="font-semibold text-gray-900 pr-4">What are your adoption requirements?</span>
+                      <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
+                  </button>
+                  <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                      <div class="p-5 pt-0 text-gray-700 leading-relaxed">
+                          <p class="mb-3">To ensure the best match between pets and adopters, we require:</p>
+                          <ul class="list-disc list-inside space-y-2">
+                              <li>Must be at least 18 years old</li>
+                              <li>Valid government-issued ID</li>
+                              <li>Proof of residence</li>
+                              <li>Make sure you have the time, space, and care to provide</li>
+                              <li>Priority is given to Angeles City residents, but open to others as well</li>
+                              <li>Commitment to spay/neuter if not already done</li>
+                              <li>Agreement to regular veterinary care</li>
+                              <li>Ability to confirm application within 24 hours and schedule pickup within 48 hours</li>
+                          </ul>
+                      </div>
+                  </div>
+              </div>
+          </div>
       </div>
-
-      <div class="max-w-3xl mx-auto space-y-4">
-        <!-- FAQ Item 1: Adoption Process -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
-            <span class="font-semibold text-gray-900 pr-4">How does the pet adoption process work?</span>
-            <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
-          </button>
-          <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
-            <div class="p-5 pt-0 text-gray-700 leading-relaxed">
-              <ol class="list-decimal list-inside space-y-3">
-                <li><strong>Submit Application:</strong> Complete the adoption form with accurate information. You can only have one active application at a time.</li>
-                <li><strong>Confirm (24h):</strong> Check your email and confirm within 24 hours or application auto-cancels.</li>
-                <li><strong>Background Review:</strong> Our team reviews your application. Priority given to Angeles City residents.</li>
-                <li><strong>Schedule Pickup (48h):</strong> Schedule pickup date within 48 hours or application auto-cancels.</li>
-                <li><strong>Visit & Verify:</strong> Bring valid ID and transaction number. We'll discuss your pet's care requirements.</li>
-                <li><strong>Documentation:</strong> Official photo with your pet taken. Health card provided. Featured on our pages.</li>
-                <li><strong>Post-Adoption:</strong> Our team visits to ensure your new pet is happy and well-cared for.</li>
-              </ol>
-            </div>
-          </div>
-        </div>
-
-        <!-- FAQ Item 2: Surrender Process -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
-            <span class="font-semibold text-gray-900 pr-4">What if I need to surrender my pet?</span>
-            <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
-          </button>
-          <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
-            <div class="p-5 pt-0 text-gray-700 leading-relaxed">
-              <p class="mb-3">We understand that sometimes circumstances change. Our surrender process:</p>
-              <ol class="list-decimal list-inside space-y-3">
-                <li><strong>Submit Form:</strong> Complete the surrender application with all required information about you and your animal.</li>
-                <li><strong>Confirm (24h):</strong> Check your email and confirm within 24 hours or application auto-cancels.</li>
-                <li><strong>Review & Contact:</strong> Our team reviews your application and contacts you to arrange drop-off or animal retrieval.</li>
-                <li><strong>Verification:</strong> Bring valid ID and transaction number. We'll verify information and complete the handover.</li>
-                <li><strong>Complete:</strong> Surrender is finalized. You'll receive confirmation and your animal begins care with us.</li>
-              </ol>
-            </div>
-          </div>
-        </div>
-
-        <!-- FAQ Item 3: Missing Pet -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
-            <span class="font-semibold text-gray-900 pr-4">How do I report a missing pet?</span>
-            <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
-          </button>
-          <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
-            <div class="p-5 pt-0 text-gray-700 leading-relaxed">
-              <ol class="list-decimal list-inside space-y-3">
-                <li><strong>Submit Report:</strong> Fill out the missing pet report form with all details about your pet and where they were last seen.</li>
-                <li><strong>Team Review:</strong> Our team reviews your submission to ensure all information is complete and accurate.</li>
-                <li><strong>Post Approved:</strong> Once approved, your missing pet report will be posted on our website for the community to see.</li>
-                <li><strong>Community Help:</strong> Our community will help search for your pet. You can repost every 5 days if needed.</li>
-              </ol>
-            </div>
-          </div>
-        </div>
-
-        <!-- FAQ Item 4: Abuse Reporting -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
-            <span class="font-semibold text-gray-900 pr-4">How do I report animal abuse or neglect or stray pets?</span>
-            <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
-          </button>
-          <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
-            <div class="p-5 pt-0 text-gray-700 leading-relaxed">
-              <ol class="list-decimal list-inside space-y-3">
-                <li><strong>Submit Report:</strong> Fill out the report form with all details about the incident and upload supporting photos.</li>
-                <li><strong>Team Review:</strong> Our team reviews your submission and may contact you for further details or investigation.</li>
-                <li><strong>Emergency Cases:</strong> For urgent emergencies requiring immediate attention, you may visit the City Veterinary Office directly.</li>
-                <li><strong>Case Resolution:</strong> Once resolved, your report will be marked as completed. You can check status in your transactions.</li>
-              </ol>
-            </div>
-          </div>
-        </div>
-
-         <!-- FAQ Item 5: Donation -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
-            <span class="font-semibold text-gray-900 pr-4">How can I support OrPAWnage through donations?</span>
-            <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
-          </button>
-          <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
-            <div class="p-5 pt-0 text-gray-700 leading-relaxed">
-              <p class="mb-3">Your support helps us save more lives! We accept in-kind donations of:</p>
-              <ul class="list-disc list-inside space-y-2">
-                <li><strong>Food:</strong> Dry, wet, and canned pet food</li>
-                <li><strong>Treats:</strong> Dog and cat treats</li>
-                <li><strong>Accessories:</strong> Collars, leashes, and harnesses</li>
-                <li><strong>Cat Litter:</strong> All types of cat litter</li>
-                <li><strong>Towels:</strong> Clean towels and blankets</li>
-                <li><strong>Toys:</strong> Pet toys for enrichment</li>
-              </ul>
-              <p class="mt-3"><strong>Drop-Off Location:</strong></p>
-              <p class="text-sm">Orpawnage Main Building, Angeles City<br>
-              123 Pusang Gala St, Brgy. Pampang, Angeles City<br>
-              Mon-Fri: 8AM-5PM (Weekends by appointment)</p>
-              <p class="mt-3 text-sm italic">Note: We currently do not accept monetary donations.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- FAQ Item 6: General -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <button onclick="toggleFAQ(this)" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors duration-200">
-            <span class="font-semibold text-gray-900 pr-4">What are your adoption requirements?</span>
-            <i class="ph-fill ph-caret-down text-orange-400 text-xl transition-transform duration-300 flex-shrink-0"></i>
-          </button>
-          <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
-            <div class="p-5 pt-0 text-gray-700 leading-relaxed">
-              <p class="mb-3">To ensure the best match between pets and adopters, we require:</p>
-              <ul class="list-disc list-inside space-y-2">
-                <li>Must be at least 18 years old</li>
-                <li>Valid government-issued ID</li>
-                <li>Proof of residence</li>
-                <li>Make sure you have the time, space, and care to provide.</li>
-                <li>Priority is given to Angeles City residents, but open to others as well.</li>
-                <li>Commitment to spay/neuter if not already done</li>
-                <li>Agreement to regular veterinary care</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
   </section>
   <!-- ========== END OF FAQ SECTION ========== -->
 

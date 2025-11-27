@@ -1,8 +1,18 @@
 <x-admin-layout>
   <div class="max-w-[1600px] mx-auto">
-    <div class="mb-6">
-      <h1 class="text-2xl font-bold text-gray-900">Manage Users</h1>
-      <p class="text-sm text-gray-600 mt-1">View and manage all registered users on the platform.</p>
+    <div class="mb-6 flex justify-between items-center">
+      <div>
+          <h1 class="text-2xl font-bold text-gray-900">Manage Users</h1>
+          <p class="text-sm text-gray-600 mt-1">View and manage all registered users on the platform.</p>
+      </div>
+      
+      @if(auth()->user()->isSuperAdmin)
+      <a href="{{ route('admin.audit-trail') }}" 
+        class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+          <i class="ph-fill ph-clipboard-text mr-2"></i>
+          View Audit Trail
+      </a>
+      @endif
     </div>
 
     <!-- Global Alerts -->
@@ -217,150 +227,6 @@
         </tbody>
       </table>
     </div>
-
-    <!-- Pagination -->
-    <div class="mt-6">
-      {{ $users->appends(request()->except('page'))->links() }}
-    </div>
-    @endif
-
-    <!-- Audit Trail Section - Only for SuperAdmin -->
-    @if(auth()->user()->isSuperAdmin)
-    <div class="mt-12 bg-white rounded-lg shadow-sm border border-gray-200">
-        <div class="border-b border-gray-200 px-4 sm:px-6 py-4">
-            <h2 class="text-base sm:text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <i class="ph-fill ph-clipboard-text text-blue-600"></i>
-                Admin Audit Trail
-            </h2>
-            <p class="text-xs sm:text-sm text-gray-600 mt-1">Track all admin actions and modifications</p>
-        </div>
-
-        <!-- Audit Trail Filters -->
-        <div class="p-3 sm:p-4 bg-gray-50 border-b border-gray-200">
-            <form method="GET" action="{{ route('admin.users') }}" class="space-y-3">
-                <!-- Hidden fields to preserve main user filters -->
-                <input type="hidden" name="status" value="{{ request('status', 'active') }}" />
-                <input type="hidden" name="search" value="{{ request('search') }}" />
-                <input type="hidden" name="direction" value="{{ request('direction', 'desc') }}" />
-                
-                <!-- Search Input - Full Width on Mobile -->
-                <div class="w-full">
-                    <div class="relative">
-                        <input type="text" name="audit_search" value="{{ request('audit_search') }}"
-                              placeholder="Search actions, descriptions..."
-                              class="w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 pl-10 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition" />
-                        <div class="absolute left-3 inset-y-0 flex items-center h-full pointer-events-none">
-                            <i class="ph-fill ph-magnifying-glass text-gray-500"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Date Input and Buttons Row -->
-                <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
-                    <div class="flex-1">
-                        <input type="date" name="audit_date" value="{{ request('audit_date') }}"
-                              class="w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition" />
-                    </div>
-
-                    <div class="flex gap-2">
-                        <button type="submit" class="flex-1 sm:flex-initial px-4 py-2 bg-blue-500 text-white rounded-lg text-sm hover:bg-blue-600 transition whitespace-nowrap">
-                            <i class="ph-fill ph-magnifying-glass mr-1"></i>Search
-                        </button>
-
-                        @if(request('audit_search') || request('audit_date'))
-                        <a href="{{ route('admin.users') }}?status={{ request('status', 'active') }}&search={{ request('search') }}&direction={{ request('direction', 'desc') }}"
-                          class="flex-1 sm:flex-initial px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition text-center whitespace-nowrap">
-                            <i class="ph-fill ph-x mr-1"></i><span class="hidden sm:inline">Clear</span>
-                        </a>
-                        @endif
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <!-- Audit Trail Content -->
-        <div class="p-3 sm:p-6">
-            @if($auditTrails->isEmpty())
-            <div class="text-center py-8">
-                <i class="ph-fill ph-clipboard-text text-4xl sm:text-6xl text-gray-300 mb-4"></i>
-                <p class="text-base sm:text-lg text-gray-500">No audit trail records found.</p>
-                @if(request('audit_search') || request('audit_date'))
-                <p class="text-xs sm:text-sm text-gray-400 mt-2">Try adjusting your search filters</p>
-                @endif
-            </div>
-            @else
-            <div class="space-y-3 sm:space-y-4">
-                @foreach($auditTrails as $audit)
-                <div class="border border-gray-200 rounded-lg p-3 sm:p-4 hover:bg-gray-50 transition-colors">
-                    <div class="flex flex-col space-y-3">
-                        <!-- Header Section -->
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                            <!-- Admin Info -->
-                            <div class="flex items-center gap-2 flex-1 min-w-0">
-                                <img class="h-8 w-8 sm:h-10 sm:w-10 rounded-full flex-shrink-0" 
-                                    src="{{ asset('images/profile_pic.png') }}" 
-                                    alt="Admin Avatar">
-                                <div class="min-w-0 flex-1">
-                                    <div class="font-medium text-gray-900 text-sm sm:text-base truncate">
-                                        {{ $audit->user->username }}
-                                    </div>
-                                    <div class="text-xs sm:text-sm text-gray-500 truncate">
-                                        {{ $audit->user->email }}
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <!-- Action Badge -->
-                            <span class="px-2 py-1 text-xs font-medium rounded-full self-start sm:self-auto whitespace-nowrap
-                                @if(str_contains($audit->action, 'update')) bg-blue-100 text-blue-800
-                                @elseif(str_contains($audit->action, 'delete')) bg-red-100 text-red-800
-                                @elseif(str_contains($audit->action, 'create')) bg-green-100 text-green-800
-                                @else bg-gray-100 text-gray-800 @endif">
-                                {{ ucfirst(str_replace('_', ' ', $audit->action)) }}
-                            </span>
-                        </div>
-                        
-                        <!-- Description -->
-                        <p class="text-sm sm:text-base text-gray-700 break-words">{{ $audit->description }}</p>
-                        
-                        <!-- Metadata -->
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-500">
-                            <span class="flex items-center gap-1 flex-shrink-0">
-                                <i class="ph-fill ph-clock"></i>
-                                <span class="truncate">{{ $audit->created_at->format('M d, Y g:i A') }}</span>
-                            </span>
-                            @if($audit->ip_address)
-                            <span class="flex items-center gap-1 flex-shrink-0">
-                                <i class="ph-fill ph-globe"></i>
-                                <span class="truncate">{{ $audit->ip_address }}</span>
-                            </span>
-                            @endif
-                        </div>
-
-                        <!-- Additional Data -->
-                        {{-- @if($audit->data && !empty($audit->data))
-                        <div class="mt-1">
-                            <details class="group">
-                                <summary class="cursor-pointer font-medium text-gray-700 text-sm hover:text-gray-900 flex items-center gap-1">
-                                    <i class="ph-fill ph-caret-right group-open:rotate-90 transition-transform"></i>
-                                    Additional Data
-                                </summary>
-                                <pre class="mt-2 p-2 bg-gray-100 rounded text-xs overflow-x-auto">{{ json_encode($audit->data, JSON_PRETTY_PRINT) }}</pre>
-                            </details>
-                        </div>
-                        @endif --}}
-                    </div>
-                </div>
-                @endforeach
-            </div>
-
-            <!-- Pagination for Audit Trail -->
-            <div class="mt-4 sm:mt-6">
-                {{ $auditTrails->appends(array_merge(request()->except('audit_page'), ['audit_page' => $auditTrails->currentPage()]))->links() }}
-            </div>
-            @endif
-        </div>
-    </div>
     @endif
   </div>
 
@@ -470,7 +336,7 @@
 
       <h2 class="text-xl font-semibold text-gray-800">Ban User</h2>
       <p class="mb-4">Please provide a reason for banning this user:</p>
-      <p class="mb-4 text-red-500 text-sm">This will send an email notification to the user.</p>
+      <p class="mb-4 text-red-500 text-sm">This will send an email notification to the user and will automatically reject their transactions.</p>
 
       <form id="banForm" method="POST" action="">
         @csrf
@@ -498,7 +364,7 @@
 
       <h2 class="text-xl font-semibold text-gray-800">Temporarily Ban User</h2>
       <p class="mb-4">Please provide a reason and select an expiration date for temporarily banning this user:</p>
-      <p class="mb-4 text-orange-500 text-sm">This will send an email notification to the user.</p>
+      <p class="mb-4 text-orange-500 text-sm">This will send an email notification to the user and will automatically reject their transactions.</p>
 
       <form id="temporaryBanForm" method="POST" action="">
         @csrf

@@ -18,7 +18,7 @@
 
     <!-- Surrender Process Steps - Card Layout -->
     <div class="mb-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
             <!-- Step 1 -->
             <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
                 <div class="flex items-center gap-3 mb-3">
@@ -44,7 +44,7 @@
                     <h4 class="font-semibold text-gray-800 text-sm">Review & Contact</h4>
                 </div>
                 <p class="text-xs text-gray-700">
-                    Our team reviews your application and contacts you for:<br>
+                    Our team reviews your application. If approved, contacts you for:<br>
                     • Domestic: Office drop-off instructions<br>
                     • Wild/Other: Retrieval arrangement
                 </p>
@@ -54,6 +54,18 @@
             <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
+                    <h4 class="font-semibold text-gray-800 text-sm">Schedule (48h)</h4>
+                </div>
+                <p class="text-xs text-gray-700">
+                    <strong>Domestic:</strong> Schedule surrender date within <strong>48 hours</strong> or auto-cancels<br>
+                    <strong>Wild/Other:</strong> Skip scheduling, go to retrieval
+                </p>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">5</div>
                     <h4 class="font-semibold text-gray-800 text-sm">Handover</h4>
                 </div>
                 <p class="text-xs text-gray-700">
@@ -62,25 +74,25 @@
                 </p>
             </div>
 
-            <!-- Step 5 -->
+            <!-- Step 6 -->
             <div class="bg-yellow-300 border border-yellow-400 rounded-lg p-4">
                 <div class="flex items-center gap-3 mb-3">
-                    <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">5</div>
+                    <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">6</div>
                     <h4 class="font-semibold text-gray-800 text-sm">Complete</h4>
                 </div>
                 <p class="text-xs text-gray-700">Surrender is finalized. You'll receive confirmation and your animal begins care with us.</p>
             </div>
 
             <!-- Info Banner -->
-            <div class="md:col-span-2 lg:col-span-5">
+            <div class="md:col-span-2 lg:col-span-6">
                 <div class="bg-pink-500/10 border border-pink-400 rounded-lg p-4">
                     <div class="flex items-center gap-3">
                         <i class="ph-fill ph-heart text-pink-700 text-xl flex-shrink-0"></i>
                         <div>
                             <h4 class="font-semibold text-pink-700 text-sm mb-1">Process Depends on Animal Type</h4>
                             <p class="text-xs text-pink-700">
-                                <strong>Domestic Animals (Cats/Dogs):</strong> You bring to our office<br>
-                                <strong>Wild/Endangered/Other Animals:</strong> Our team retrieves from your location - No need transport yourself
+                                <strong>Domestic Animals (Cats/Dogs):</strong> You bring to our office - Must schedule within 48 hours<br>
+                                <strong>Wild/Endangered/Other Animals:</strong> Our team retrieves from your location - No need to transport yourself
                             </p>
                         </div>
                     </div>
@@ -137,6 +149,7 @@
     <!-- Pending Action Banners -->
     @php
       $unconfirmedApp = \App\Models\SurrenderApplication::where('user_id', Auth::id())->where('status', 'to be confirmed')->first();
+      $unscheduledApp = \App\Models\SurrenderApplication::where('user_id', Auth::id())->where('status', 'to be scheduled')->first();
     @endphp
 
     @if($unconfirmedApp)
@@ -149,6 +162,21 @@
         </p>
         <p class="text-xs text-orange-600">
           If you don't confirm within 24 hours, your application will be automatically cancelled.
+        </p>
+      </div>
+    </div>
+    @endif
+
+    @if($unscheduledApp)
+    <div class="mb-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-r-lg flex items-start gap-3">
+      <i class="ph-fill ph-warning text-yellow-600 text-xl mt-0.5 flex-shrink-0"></i>
+      <div class="flex-1">
+        <h3 class="font-semibold text-yellow-800 mb-1">Action Required: Schedule Your Surrender</h3>
+        <p class="text-sm text-yellow-700 mb-2">
+          Your confirmed surrender application (Transaction #<span class="font-medium">{{ $unscheduledApp->transaction_number }}</span>) is ready for scheduling. You have <strong>48 hours</strong> to set a surrender date.
+        </p>
+        <p class="text-xs text-yellow-600 mb-3">
+          If you don't schedule within 48 hours, your application will be automatically cancelled. Go to "To be Scheduled" section to schedule it now.
         </p>
       </div>
     </div>
@@ -184,6 +212,36 @@
                       $q->where('status', 'confirmed')
                         ->orWhere(function($subQ) {
                             $subQ->where('status', 'archived')->where('previous_status', 'confirmed');
+                        });
+                  })->count() }}
+            </span>
+          </a>
+          <a href="{{ request()->fullUrlWithQuery(['status' => 'to be scheduled']) }}"
+            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+              {{ request('status') === 'to be scheduled' ? 'border-yellow-500 text-yellow-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+            <i class="ph-fill ph-calendar mr-2"></i>
+            To Be Scheduled
+            <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'to be scheduled' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600' }}">
+              {{ \App\Models\SurrenderApplication::where('user_id', Auth::id())
+                  ->where(function($q) {
+                      $q->where('status', 'to be scheduled')
+                        ->orWhere(function($subQ) {
+                            $subQ->where('status', 'archived')->where('previous_status', 'to be scheduled');
+                        });
+                  })->count() }}
+            </span>
+          </a>
+          <a href="{{ request()->fullUrlWithQuery(['status' => 'surrender on-going']) }}"
+            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+              {{ request('status') === 'surrender on-going' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+            <i class="ph-fill ph-hourglass mr-2"></i>
+            On-going
+            <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'surrender on-going' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600' }}">
+              {{ \App\Models\SurrenderApplication::where('user_id', Auth::id())
+                  ->where(function($q) {
+                      $q->where('status', 'surrender on-going')
+                        ->orWhere(function($subQ) {
+                            $subQ->where('status', 'archived')->where('previous_status', 'surrender on-going');
                         });
                   })->count() }}
             </span>
@@ -224,7 +282,7 @@
             <i class="ph-fill ph-files mr-2"></i>
             All Applications
             <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'all' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
-              {{ \App\Models\SurrenderApplication::where('user_id', Auth::id())->count() }}
+              {{ \App\Models\SurrenderApplication::where('user_id', Auth::id())->where('status', '!=', 'archived')->count() }}
             </span>
           </a>
         </nav>
@@ -310,11 +368,15 @@
                     class="transaction-status px-2.5 py-1 text-xs font-medium rounded-full whitespace-nowrap flex-shrink-0
                       {{ $application->status === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : '' }}
                       {{ $application->status === 'confirmed' ? 'bg-blue-100 text-blue-700' : '' }}
+                      {{ $application->status === 'to be scheduled' ? 'bg-yellow-100 text-yellow-700' : '' }}
+                      {{ $application->status === 'surrender on-going' ? 'bg-indigo-100 text-indigo-700' : '' }}
                       {{ $application->status === 'completed' ? 'bg-green-100 text-green-700' : '' }}
                       {{ $application->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}">
                       @switch($application->status)
                         @case('to be confirmed') <i class="ph-fill ph-clock"></i> Waiting @break
                         @case('confirmed') <i class="ph-fill ph-check-circle"></i> Confirmed @break
+                        @case('to be scheduled') <i class="ph-fill ph-calendar"></i> Schedule @break
+                        @case('surrender on-going') <i class="ph-fill ph-hourglass"></i> On-going @break
                         @case('completed') <i class="ph-fill ph-check-square"></i> Completed @break
                         @case('rejected') <i class="ph-fill ph-x-circle"></i> Rejected @break
                       @endswitch
@@ -356,11 +418,11 @@
                   </div>
                 </div>
 
-                @if($application->confirmed_at && $application->status === 'confirmed')
-                <div class="mt-2 p-2 bg-blue-50 border border-blue-200 rounded text-xs">
-                  <i class="ph-fill ph-check-circle text-blue-700"></i>
-                  <span class="text-blue-800 font-medium ml-1">Confirmed:</span>
-                  <span class="text-blue-700 ml-1">{{ \Carbon\Carbon::parse($application->confirmed_at)->format('M d, Y h:i A') }}</span>
+                @if($application->surrender_date)
+                <div class="mt-2 p-2 bg-indigo-50 border border-indigo-200 rounded text-xs">
+                  <i class="ph-fill ph-calendar-check text-indigo-700"></i>
+                  <span class="text-indigo-800 font-medium ml-1">Surrender Date:</span>
+                  <span class="text-indigo-700 ml-1">{{ \Carbon\Carbon::parse($application->surrender_date)->format('M d, Y') }}</span>
                 </div>
                 @endif
 
@@ -461,6 +523,13 @@
             </button>
             @endif
 
+            @if($application->status === 'to be scheduled' && $application->animal_type === 'domestic')
+            <button type="button" onclick="openScheduleModal('{{ $application->id }}')"
+              class="px-3 py-1.5 text-xs bg-yellow-600 text-white rounded hover:bg-yellow-700 transition">
+              <i class="ph-fill ph-calendar mr-1"></i>Schedule Surrender
+            </button>
+            @endif
+
             <button type="button" onclick="openFullSize('{{ asset('storage/' . $application->valid_id_path) }}', {{ $application->id }})"
               class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-center">
               <i class="ph-fill ph-image mr-1"></i>View ID
@@ -485,11 +554,6 @@
         </div>
       </div>
       @endforeach
-    </div>
-
-    <!-- Pagination -->
-    <div class="mt-6">
-      {{ $applications->appends(request()->except('page'))->links() }}
     </div>
     @endif
   </div>
@@ -554,6 +618,35 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Schedule Modal -->
+  <div id="scheduleModal" class="fixed inset-0 px-1 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative">
+        <button id="closeScheduleModal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+            <i class="ph-fill ph-x text-xl"></i>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Schedule a Surrender</h2>
+        <p class="text-sm text-gray-600 mb-2">Please select a weekday (Monday-Friday) within the next 7 business days.</p>
+        <p class="text-sm text-gray-600 mb-4">
+            <strong>Business Hours:</strong> 8:00 AM - 5:00 PM<br>
+            Please come as early as you can during these hours. Contact us if you cannot make it.
+        </p>
+        <form id="scheduleForm" method="POST" action="">
+            @csrf
+            <input type="hidden" name="application_id" id="scheduleAppId">
+            <div class="mb-4">
+                <label class="text-sm font-medium text-gray-600 block mb-2">Surrender Date <span class="text-red-600">*</span></label>
+                <input type="date" name="surrender_date" id="surrenderDateInput" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500" required min="" max="">
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" id="cancelScheduleBtn" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="ph-fill ph-calendar mr-2"></i>Submit
+                </button>
+            </div>
+        </form>
     </div>
   </div>
 
@@ -723,6 +816,60 @@
       document.getElementById('resendModal').classList.remove('hidden');
     }
 
+    function openScheduleModal(appId) {
+      const form = document.getElementById('scheduleForm');
+      form.action = `/transactions/schedule-surrender/${appId}`;
+      
+      document.getElementById('scheduleAppId').value = appId;
+      
+      const allowedDates = getNext7BusinessDays();
+      const input = document.getElementById('surrenderDateInput');
+
+      input.min = allowedDates[0];
+      input.max = allowedDates[allowedDates.length - 1];
+      input.value = '';
+
+      input.addEventListener('input', function() {
+          const selectedDate = new Date(this.value);
+          if (isWeekend(selectedDate)) {
+              alert('Weekends are not allowed. Please select a weekday (Monday-Friday).');
+              this.value = '';
+          }
+      });
+
+      document.getElementById('scheduleModal').classList.remove('hidden');
+    }
+
+    function isWeekend(date) {
+      const day = date.getDay();
+      return (day === 0 || day === 6);
+    }
+
+    function getNext7BusinessDays() {
+      const days = [];
+      let date = new Date();
+      
+      date.setDate(date.getDate() + 1);
+      
+      let daysAdded = 0;
+      while (daysAdded < 7) {
+          if (!isWeekend(date)) {
+              days.push(formatDate(date));
+              daysAdded++;
+          }
+          date.setDate(date.getDate() + 1);
+      }
+
+      return days;
+    }
+
+    function formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
     // Keyboard navigation
     document.addEventListener('keydown', function(event) {
       const modal = document.getElementById('fullSizeModal');
@@ -736,11 +883,16 @@
         }
       }
 
-      // Close resend modal with escape
+      // Close modals with escape
       if (event.key === 'Escape') {
         const resendModal = document.getElementById('resendModal');
         if (resendModal && !resendModal.classList.contains('hidden')) {
           resendModal.classList.add('hidden');
+        }
+        
+        const scheduleModal = document.getElementById('scheduleModal');
+        if (scheduleModal && !scheduleModal.classList.contains('hidden')) {
+          scheduleModal.classList.add('hidden');
         }
       }
     });
@@ -782,8 +934,22 @@
         document.getElementById('resendModal').classList.add('hidden');
       });
 
+      document.getElementById('closeScheduleModal')?.addEventListener('click', () => {
+        document.getElementById('scheduleModal').classList.add('hidden');
+      });
+
+      document.getElementById('cancelScheduleBtn')?.addEventListener('click', () => {
+        document.getElementById('scheduleModal').classList.add('hidden');
+      });
+
       // Close modals on background click
       document.getElementById('resendModal')?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) {
+          e.currentTarget.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('scheduleModal')?.addEventListener('click', (e) => {
         if (e.target === e.currentTarget) {
           e.currentTarget.classList.add('hidden');
         }

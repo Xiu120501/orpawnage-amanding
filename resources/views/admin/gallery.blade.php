@@ -189,6 +189,7 @@
           </div>
           @else
           @foreach($galleryPosts as $month => $posts)
+
           <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
             <!-- Month Header -->
             <div class="p-3 bg-gray-50 border-b border-gray-200">
@@ -199,9 +200,10 @@
               </h3>
             </div>
 
+            
             <!-- Posts Grid -->
             <div class="p-3 space-y-6">
-              @foreach($posts as $post)
+            @foreach($posts as $post)
               <div class="gallery-post bg-gray-50 rounded-lg border border-gray-200 overflow-hidden" data-category="{{ $post->category }}">
                 <!-- Post Header -->
                 <div class="p-4 border-b border-gray-200 bg-white">

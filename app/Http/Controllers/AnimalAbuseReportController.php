@@ -26,11 +26,10 @@ class AnimalAbuseReportController extends Controller
     // Admin
     public function index(Request $request)
     {
-        // FIXED: Do NOT use withTrashed() on the main model
-        // Only include withTrashed() on the user relationship
-        $query = AnimalAbuseReport::query()
+        // Include trashed reports AND trashed users
+        $query = AnimalAbuseReport::withTrashed()
             ->with(['user' => function ($query) {
-                $query->withTrashed(); // Include soft deleted users
+                $query->withTrashed();
             }]);
 
         // Exclude archived reports by default
@@ -46,7 +45,7 @@ class AnimalAbuseReportController extends Controller
             $query->where('status', $status);
         } else if (!$status) {
             $query->where('status', 'pending');
-            $status = 'pending'; // Set the status variable for the view
+            $status = 'pending';
         }
 
         if ($search) {
@@ -151,7 +150,13 @@ class AnimalAbuseReportController extends Controller
             'note' => ['required', 'string', 'max:1000']
         ]);
 
-        $report = AnimalAbuseReport::findOrFail($request->report_id);
+        // Include trashed reports when finding
+        $report = AnimalAbuseReport::withTrashed()->findOrFail($request->report_id);
+
+        // Allow notes on archived reports
+        if (!in_array($report->status, ['pending', 'action taken', 'rejected', 'archived'])) {
+            return redirect()->back()->with('error', 'Cannot add notes to reports in this status.');
+        }
 
         // Get existing notes or create empty array
         $adminNotes = $report->admin_notes ? json_decode($report->admin_notes, true) : [];
@@ -187,7 +192,14 @@ class AnimalAbuseReportController extends Controller
             'report_id' => ['required', 'exists:animal_abuse_reports,id']
         ]);
 
-        $report = AnimalAbuseReport::findOrFail($request->report_id);
+        // Include trashed reports when finding
+        $report = AnimalAbuseReport::withTrashed()->findOrFail($request->report_id);
+
+        // Only allow acknowledging pending reports
+        if ($report->status !== 'pending') {
+            return redirect()->back()->with('error', 'Only pending reports can be acknowledged.');
+        }
+
         $oldStatus = $report->status;
         $report->update(['status' => 'action taken']);
 
@@ -223,7 +235,14 @@ class AnimalAbuseReportController extends Controller
             'reject_reason' => ['required', 'string']
         ]);
 
-        $report = AnimalAbuseReport::findOrFail($request->report_id);
+        // Include trashed reports when finding
+        $report = AnimalAbuseReport::withTrashed()->findOrFail($request->report_id);
+
+        // Only allow rejecting pending reports
+        if ($report->status !== 'pending') {
+            return redirect()->back()->with('error', 'Only pending reports can be rejected.');
+        }
+
         $oldStatus = $report->status;
         $report->update([
             'status' => 'rejected',
@@ -293,7 +312,8 @@ class AnimalAbuseReportController extends Controller
             'report_id' => 'required|exists:animal_abuse_reports,id'
         ]);
 
-        $report = AnimalAbuseReport::findOrFail($request->report_id);
+        // Include trashed reports when finding
+        $report = AnimalAbuseReport::withTrashed()->findOrFail($request->report_id);
 
         if ($report->status !== 'action taken' && $report->status !== 'rejected') {
             return redirect()->back()->with('error', 'Only reports with action taken or rejected status can be archived.');
@@ -318,8 +338,46 @@ class AnimalAbuseReportController extends Controller
             $request
         );
 
-
         return redirect()->back()->with('success', 'Report has been archived.');
+    }
+
+    public function unarchive(Request $request)
+    {
+        $request->validate([
+            'report_id' => 'required|exists:animal_abuse_reports,id'
+        ]);
+
+        // Include trashed reports when finding
+        $report = AnimalAbuseReport::withTrashed()->findOrFail($request->report_id);
+
+        if ($report->status !== 'archived') {
+            return redirect()->back()->with('error', 'Only archived reports can be unarchived.');
+        }
+
+        if (!$report->previous_status) {
+            return redirect()->back()->with('error', 'Cannot unarchive report: previous status not found.');
+        }
+
+        $oldStatus = $report->status;
+        $report->update([
+            'status' => $report->previous_status,
+            'previous_status' => null
+        ]);
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'unarchive_abuse_report',
+            "Unarchived animal abuse report #{$report->report_number}",
+            [
+                'report_id' => $report->id,
+                'report_number' => $report->report_number,
+                'old_status' => $oldStatus,
+                'new_status' => $report->status
+            ],
+            $request
+        );
+
+        return redirect()->back()->with('success', 'Report has been unarchived successfully.');
     }
 
     /**

@@ -145,6 +145,21 @@ class MissingPetReportController extends Controller
 
         $reports = $query->paginate(12)->appends($request->query());
 
+        // Add duplicate detection for each report
+        $reports->each(function ($report) {
+            if ($report->user_id) {
+                // Find other reports by same user (excluding current report and archived)
+                // Only show pending and approved reports (not rejected/found/archived)
+                $report->duplicateReports = MissingPetReport::where('user_id', $report->user_id)
+                    ->where('id', '!=', $report->id)
+                    ->whereIn('status', ['pending', 'approved'])
+                    ->orderBy('created_at', 'desc')
+                    ->get(['id', 'report_number', 'pet_name', 'status', 'created_at']);
+            } else {
+                $report->duplicateReports = collect(); // Empty collection if no user_id
+            }
+        });
+
         return view('admin.missing-pet-reports', compact('reports'));
     }
 
@@ -248,7 +263,13 @@ class MissingPetReportController extends Controller
             'report_id' => ['required', 'exists:missing_pet_reports,id']
         ]);
 
+        // Don't need withTrashed here - only approve non-deleted reports
         $report = MissingPetReport::findOrFail($request->report_id);
+
+        if ($report->status !== 'pending') {
+            return redirect()->back()->with('error', 'Only pending reports can be approved.');
+        }
+
         $oldStatus = $report->status;
         $report->update([
             'status' => 'approved',
@@ -298,11 +319,17 @@ class MissingPetReportController extends Controller
             'reject_reason' => ['required', 'string']
         ]);
 
+        // Don't need withTrashed here - only reject non-deleted reports
         $report = MissingPetReport::findOrFail($request->report_id);
+
+        if ($report->status !== 'pending') {
+            return redirect()->back()->with('error', 'Only pending reports can be rejected.');
+        }
+
         $oldStatus = $report->status;
         $report->update([
             'status' => 'rejected',
-            'previous_status' => null, // Clear previous_status when rejecting
+            'previous_status' => null,
             'reject_reason' => $request->reject_reason
         ]);
 
@@ -433,6 +460,7 @@ class MissingPetReportController extends Controller
             'report_id' => 'required|exists:missing_pet_reports,id'
         ]);
 
+        // Don't need withTrashed here - only archive non-deleted reports
         $report = MissingPetReport::findOrFail($request->report_id);
 
         if (!in_array($report->status, ['approved', 'rejected', 'found'])) {
@@ -459,7 +487,6 @@ class MissingPetReportController extends Controller
             $request
         );
 
-
         return redirect()->back()->with('success', 'Missing pet report archived successfully.');
     }
 
@@ -469,6 +496,7 @@ class MissingPetReportController extends Controller
             'report_id' => 'required|exists:missing_pet_reports,id'
         ]);
 
+        // Don't need withTrashed here - only unarchive non-deleted reports
         $report = MissingPetReport::findOrFail($request->report_id);
 
         if ($report->status !== 'archived') {
@@ -498,7 +526,6 @@ class MissingPetReportController extends Controller
             ],
             $request
         );
-
 
         return redirect()->back()->with('success', 'Missing pet report unarchived successfully.');
     }

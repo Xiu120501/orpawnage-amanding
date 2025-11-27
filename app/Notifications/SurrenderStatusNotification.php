@@ -36,6 +36,8 @@ class SurrenderStatusNotification extends Notification implements ShouldQueue
     $statusSubjectMap = [
       'to be confirmed' => 'Confirm Your Surrender Application',
       'confirmed' => 'Application Confirmed',
+      'to be scheduled' => 'Schedule Your Surrender',
+      'surrender on-going' => 'Surrender Scheduled',
       'completed' => 'Completed',
       'rejected' => 'Rejected',
     ];
@@ -65,34 +67,124 @@ class SurrenderStatusNotification extends Notification implements ShouldQueue
           ->line('We have received your surrender application!')
           ->line('Please confirm within **24 hours** to proceed with the surrender process.')
           ->action('Confirm Application', URL::signedRoute('surrender.confirm', ['id' => $application->id]))
-          ->line('Failure to confirm within 24 hours will automatically cancel your application.')
+          ->line('⚠️ Failure to confirm within 24 hours will automatically cancel your application.')
           ->line('Thank you for responsibly surrendering your animal.');
         break;
 
       case 'confirmed':
+        if ($application->animal_type === 'domestic') {
+          $mailMessage
+            ->line('✅ Your surrender application has been **confirmed**!')
+            ->line('Our team will now review your application.')
+            ->line('')
+            ->line('**What to expect next:**')
+            ->line('• Our team will review your application')
+            ->line('• If approved, you will be asked to schedule a surrender date')
+            ->line('• You must schedule within **48 hours** or the application will be cancelled')
+            ->line('• Please keep your phone available for any follow-up questions')
+            ->line('')
+            ->line('Thank you for your patience and for choosing to surrender responsibly!');
+        } else {
+          $mailMessage
+            ->line('✅ Your surrender application has been **confirmed**!')
+            ->line('Our team will now contact you to verify the animal and arrange retrieval.')
+            ->line('')
+            ->line('**What to expect next:**')
+            ->line('• Our team will call you to verify the animal details')
+            ->line('• We will arrange a retrieval date and time')
+            ->line('• Please ensure the animal is accessible when our rescue team arrives')
+            ->line('• Keep your phone available for coordination')
+            ->line('')
+            ->line('Thank you for your patience and for choosing to surrender responsibly!');
+        }
+        break;
+
+      case 'to be scheduled':
         $mailMessage
-          ->line('✅ Your surrender application has been **confirmed**!')
-          ->line('Our team will now review your application and contact you as soon as we can to discuss the surrender process.')
-          ->line('**What to expect next:**')
-          ->line('- Our team will call you to determine if you can bring the animal to our facility')
-          ->line('- For certain situations, we may arrange for the animal to be retrieved')
-          ->line('- Please keep your phone available for our call')
-          ->line('Thank you for your patience and for choosing to surrender responsibly!');
+          ->line('🎉 Your surrender application has been **approved**!')
+          ->line('')
+          ->line('**Action Required:** You must schedule your surrender date within **48 hours**. Failure to respond will cancel your application.')
+          ->line('')
+          ->line('**Available surrender dates:** Within the next 7 business days')
+          ->line('**Available time slots:** 8:00 AM to 4:00 PM, Monday to Friday')
+          ->line('')
+          ->line('**On your scheduled visit, please bring:**')
+          ->line('• Valid government ID (matching the one you submitted)')
+          ->line('• Your transaction number: **' . $transactionNumber . '**')
+          ->line('• The animal you are surrendering')
+          ->line('')
+          ->line('**During your visit:**')
+          ->line('• We will verify your identity and the animal')
+          ->line('• Complete the surrender paperwork')
+          ->line('• Ensure the animal is in good condition for handover')
+          ->line('')
+          ->action('Schedule Your Surrender', url('/transactions/surrender-status'))
+          ->line('⚠️ If you don\'t schedule within 48 hours, your application will be automatically cancelled.');
+        break;
+
+      case 'surrender on-going':
+        $animalName = $application->pet_name ?? 'the animal';
+
+        if ($application->animal_type === 'domestic') {
+          $mailMessage
+            ->line('🏠 Your surrender date has been scheduled!')
+            ->line('')
+            ->line('**Scheduled Surrender Date:** ' . $application->surrender_date->format('F j, Y'))
+            ->line('**Location:** Orpawnage Angeles Main Office')
+            ->line('')
+            ->line('**Please bring on your visit:**')
+            ->line('• Valid government-issued ID (matching the one you submitted)')
+            ->line('• Your transaction number: **' . $transactionNumber . '**')
+            ->line('• **' . $animalName . '** and any medical records if available')
+            ->line('')
+            ->line('**During your visit:**')
+            ->line('• We\'ll verify your identity')
+            ->line('• Inspect the animal\'s health condition')
+            ->line('• Complete the surrender paperwork')
+            ->line('• Provide basic care instructions if needed')
+            ->line('')
+            ->line('⚠️ If you cannot make your scheduled visit, please contact us immediately to reschedule.');
+        } else {
+          $mailMessage
+            ->line('🚗 Our rescue team will retrieve the animal soon!')
+            ->line('')
+            ->line('**Important Information:**')
+            ->line('• Our trained rescue team has been notified')
+            ->line('• We will contact you shortly to coordinate the retrieval')
+            ->line('• Please ensure **' . $animalName . '** is accessible and safe for our team')
+            ->line('• Have your transaction number ready: **' . $transactionNumber . '**')
+            ->line('')
+            ->line('**During the retrieval:**')
+            ->line('• Our team will verify your identity')
+            ->line('• Assess the animal\'s condition')
+            ->line('• Complete the surrender paperwork')
+            ->line('• Transport the animal safely to our facility')
+            ->line('')
+            ->line('⚠️ Please keep your phone available for coordination calls.');
+        }
         break;
 
       case 'completed':
+        $animalName = $application->pet_name ?? 'your animal';
         $mailMessage
-          ->line('��� Your surrender process is now **complete**.')
+          ->line('🎊 Your surrender process is now **complete**.')
+          ->line('')
           ->line('**Completion Date:** ' . $application->updated_at->format('F j, Y'))
-          ->line("Thank you for responsibly surrendering your animal.")
-          ->line('��� We will provide proper care for the animal and work to find it a new home if appropriate.');
+          ->line('')
+          ->line("Thank you for responsibly surrendering **{$animalName}**.")
+          ->line('')
+          ->line('💚 We will provide proper care for the animal and work to find it a new home if appropriate.')
+          ->line('')
+          ->line('If you have any questions about the surrender, please contact us and reference your transaction number.');
         break;
 
       case 'rejected':
         $mailMessage
           ->line('We regret to inform you that your surrender application has been **rejected**.')
+          ->line('')
           ->line('**Reason for Rejecting:** ' . $application->reject_reason)
-          ->line('For any questions, please contact our office.');
+          ->line('')
+          ->line('For any questions, please contact our office and reference your transaction number.');
         break;
     }
 

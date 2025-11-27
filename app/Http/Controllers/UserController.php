@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use App\Notifications\PasswordResetNotification;
 use App\Traits\Auditable;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Response;
 
 class UserController extends Controller
 {
@@ -69,17 +72,151 @@ class UserController extends Controller
         $perPage = request()->get('per_page', 12);
         $users = $query->paginate($perPage);
 
-        // Get audit trails for superadmin (only if user is superadmin)
-        $auditTrails = collect();
-        if (Auth::check() && Auth::user()->isSuperAdmin) {
-            $auditTrails = $this->getAuditTrails($request);
+        return view('admin.users', compact('users'));
+    }
+
+    public function auditTrail(Request $request)
+    {
+        // Only SuperAdmin can access audit trail
+        if (!Auth::user()->isSuperAdmin) {
+            abort(403, 'Unauthorized action.');
         }
 
-        return view('admin.users', compact('users', 'auditTrails'));
+        $baseQuery = AuditTrail::with('user');
+
+        // Apply search filter
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $baseQuery->where(function ($q) use ($search) {
+                $q->where('action', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('username', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Apply date range filter (timezone-correct)
+        if ($request->filled('start_date')) {
+            $start = Carbon::parse($request->start_date, config('app.timezone'))
+                ->startOfDay()
+                ->timezone('UTC');
+
+            $baseQuery->where('created_at', '>=', $start);
+        }
+
+        if ($request->filled('end_date')) {
+            $end = Carbon::parse($request->end_date, config('app.timezone'))
+                ->endOfDay()
+                ->timezone('UTC');
+
+            $baseQuery->where('created_at', '<=', $end);
+        }
+
+        // Date range stats
+        $dateStats = (clone $baseQuery)
+            ->selectRaw('MIN(created_at) as oldest, MAX(created_at) as newest')
+            ->first();
+
+        // Paginate last
+        $auditTrails = $baseQuery->orderBy('created_at', 'desc')->paginate(20);
+
+        return view('admin.audit-trail', compact('auditTrails'));
     }
 
     /**
-     * Get audit trails for the audit trail section
+     * Download audit trail as CSV
+     */
+    public function downloadAuditTrail(Request $request)
+    {
+        // Only SuperAdmin can download audit trail
+        if (!Auth::user()->isSuperAdmin) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $query = AuditTrail::with('user')
+            ->orderBy('created_at', 'desc');
+
+        // Apply search filter if provided
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('action', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('username', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Apply date range filter if provided
+        if ($request->has('start_date') && !empty($request->start_date)) {
+            $query->whereDate('created_at', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date') && !empty($request->end_date)) {
+            $query->whereDate('created_at', '<=', $request->end_date);
+        }
+
+        $auditTrails = $query->get();
+
+        $filename = 'audit-trail-' . Carbon::now()->format('Y-m-d_H-i-s') . '.csv';
+
+        // Create temporary file
+        $tempFile = tempnam(sys_get_temp_dir(), 'audit_');
+        $file = fopen($tempFile, 'w');
+
+        // Add BOM for Excel compatibility
+        fwrite($file, "\xEF\xBB\xBF");
+
+        // Write headers
+        fputcsv($file, [
+            'Timestamp',
+            'Admin Username',
+            'Admin Email',
+            'Action',
+            'Description',
+            'IP Address',
+            'Additional Data'
+        ]);
+
+        // Write data
+        foreach ($auditTrails as $audit) {
+            fputcsv($file, [
+                $audit->created_at->format('Y-m-d H:i:s'),
+                $audit->user->username ?? 'System',
+                $audit->user->email ?? 'system@example.com',
+                $audit->action,
+                $audit->description,
+                $audit->ip_address ?? 'N/A',
+                $audit->data ? json_encode($audit->data) : 'None'
+            ]);
+        }
+
+        fclose($file);
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+            'Content-Length' => filesize($tempFile)
+        ];
+
+        $response = Response::download($tempFile, $filename, $headers);
+
+        // Delete temporary file after download
+        $response->deleteFileAfterSend(true);
+
+        return $response;
+    }
+
+    /**
+     * Get audit trails for the users page (keep this for backward compatibility)
      */
     private function getAuditTrails(Request $request)
     {
@@ -106,6 +243,7 @@ class UserController extends Controller
 
         return $query->paginate(10, ['*'], 'audit_page');
     }
+
     public function show(Request $request)
     {
         // Check if user is authenticated
@@ -134,27 +272,105 @@ class UserController extends Controller
             'ban_reason' => 'required|string|max:500'
         ]);
 
-        $user->update([
-            'is_banned' => true,
-            'ban_reason' => $request->ban_reason,
-            'banned_at' => now()
-        ]);
+        // Start a database transaction
+        DB::beginTransaction();
 
-        $user->notify(new UserBannedNotification($user));
+        try {
+            // Update user ban status
+            $user->update([
+                'is_banned' => true,
+                'ban_reason' => $request->ban_reason,
+                'banned_at' => now()
+            ]);
 
-        $this->recordAuditTrail(
-            'ban_user',
-            "Banned user: {$user->username} ({$user->email}) - Reason: {$request->ban_reason}",
-            [
-                'user_id' => $user->id,
-                'username' => $user->username,
-                'email' => $user->email,
-                'ban_reason' => $request->ban_reason
-            ],
-            $request
-        );
+            // Prepare rejection reason
+            $rejectReason = "User account banned. Reason: {$request->ban_reason}";
 
-        return back()->with('success', 'User has been banned successfully.');
+            // Reject all pending adoption applications
+            $adoptionApps = $user->adoptionApplications()
+                ->whereIn('status', ['pending', 'under_review'])
+                ->get();
+
+            foreach ($adoptionApps as $app) {
+                $app->update([
+                    'status' => 'rejected',
+                    'reject_reason' => $rejectReason
+                ]);
+            }
+
+            // Reject all pending surrender applications
+            $surrenderApps = $user->surrenderApplications()
+                ->whereIn('status', ['pending', 'under_review'])
+                ->get();
+
+            foreach ($surrenderApps as $app) {
+                $app->update([
+                    'status' => 'rejected',
+                    'reject_reason' => $rejectReason
+                ]);
+            }
+
+            // Reject all pending animal abuse reports
+            $abuseReports = $user->animalAbuseReports()
+                ->whereIn('status', ['pending', 'under_investigation'])
+                ->get();
+
+            foreach ($abuseReports as $report) {
+                $report->update([
+                    'status' => 'rejected',
+                    'reject_reason' => $rejectReason
+                ]);
+            }
+
+            // Reject all pending missing pet reports
+            $missingReports = $user->missingPetReports()
+                ->whereIn('status', ['active', 'pending'])
+                ->get();
+
+            foreach ($missingReports as $report) {
+                $report->update([
+                    'status' => 'rejected',
+                    'reject_reason' => $rejectReason
+                ]);
+            }
+
+            // Send ban notification
+            $user->notify(new UserBannedNotification($user));
+
+            // Record audit trail with transaction counts
+            $this->recordAuditTrail(
+                'ban_user',
+                "Banned user: {$user->username} ({$user->email}) - Reason: {$request->ban_reason}. " .
+                    "Rejected {$adoptionApps->count()} adoption apps, {$surrenderApps->count()} surrender apps, " .
+                    "{$abuseReports->count()} abuse reports, {$missingReports->count()} missing pet reports.",
+                [
+                    'user_id' => $user->id,
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'ban_reason' => $request->ban_reason,
+                    'rejected_adoptions' => $adoptionApps->count(),
+                    'rejected_surrenders' => $surrenderApps->count(),
+                    'rejected_abuse_reports' => $abuseReports->count(),
+                    'rejected_missing_reports' => $missingReports->count()
+                ],
+                $request
+            );
+
+            DB::commit();
+
+            $totalRejected = $adoptionApps->count() + $surrenderApps->count() +
+                $abuseReports->count() + $missingReports->count();
+
+            $message = "User has been banned successfully.";
+            if ($totalRejected > 0) {
+                $message .= " {$totalRejected} pending transaction(s) have been rejected.";
+            }
+
+            return back()->with('success', $message);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Failed to ban user. Please try again.');
+        }
     }
 
     public function temporaryBan(Request $request, User $user)
@@ -164,33 +380,108 @@ class UserController extends Controller
             'temporary_ban_expires_at' => 'required|date|after:now'
         ]);
 
-        $user->update([
-            'is_temporarily_banned' => true,
-            'temporary_ban_reason' => $validated['temporary_ban_reason'],
-            'temporarily_banned_at' => now(),
-            'temporary_ban_expires_at' => $validated['temporary_ban_expires_at']
-        ]);
+        // Start a database transaction
+        DB::beginTransaction();
 
-        // Send notification
-        $user->notify(new UserTemporarilyBannedNotification($user));
+        try {
+            // Update user temporary ban status
+            $user->update([
+                'is_temporarily_banned' => true,
+                'temporary_ban_reason' => $validated['temporary_ban_reason'],
+                'temporarily_banned_at' => now(),
+                'temporary_ban_expires_at' => $validated['temporary_ban_expires_at']
+            ]);
 
-        // Record audit trail
-        $this->recordAuditTrail(
-            'temporary_ban_user',
-            "Temporarily banned user: {$user->username} ({$user->email}) until {$request->temporary_ban_expires_at}",
-            [
-                'user_id' => $user->id,
-                'username' => $user->username,
-                'email' => $user->email,
-                'ban_reason' => $request->temporary_ban_reason,
-                'expires_at' => $request->temporary_ban_expires_at
-            ],
-            $request
-        );
+            // Prepare rejection reason
+            $rejectReason = "User account temporarily banned until {$validated['temporary_ban_expires_at']}. Reason: {$validated['temporary_ban_reason']}";
 
-        return redirect()->back()->with('success', 'User has been temporarily banned.');
+            // Reject all pending adoption applications
+            $adoptionApps = $user->adoptionApplications()
+                ->whereIn('status', ['pending', 'under_review'])
+                ->get();
+
+            foreach ($adoptionApps as $app) {
+                $app->update([
+                    'status' => 'rejected',
+                    'reject_reason' => $rejectReason
+                ]);
+            }
+
+            // Reject all pending surrender applications
+            $surrenderApps = $user->surrenderApplications()
+                ->whereIn('status', ['pending', 'under_review'])
+                ->get();
+
+            foreach ($surrenderApps as $app) {
+                $app->update([
+                    'status' => 'rejected',
+                    'reject_reason' => $rejectReason
+                ]);
+            }
+
+            // Reject all pending animal abuse reports
+            $abuseReports = $user->animalAbuseReports()
+                ->whereIn('status', ['pending', 'under_investigation'])
+                ->get();
+
+            foreach ($abuseReports as $report) {
+                $report->update([
+                    'status' => 'rejected',
+                    'reject_reason' => $rejectReason
+                ]);
+            }
+
+            // Reject all pending missing pet reports
+            $missingReports = $user->missingPetReports()
+                ->whereIn('status', ['active', 'pending'])
+                ->get();
+
+            foreach ($missingReports as $report) {
+                $report->update([
+                    'status' => 'rejected',
+                    'reject_reason' => $rejectReason
+                ]);
+            }
+
+            // Send notification
+            $user->notify(new UserTemporarilyBannedNotification($user));
+
+            // Record audit trail with transaction counts
+            $this->recordAuditTrail(
+                'temporary_ban_user',
+                "Temporarily banned user: {$user->username} ({$user->email}) until {$request->temporary_ban_expires_at}. " .
+                    "Rejected {$adoptionApps->count()} adoption apps, {$surrenderApps->count()} surrender apps, " .
+                    "{$abuseReports->count()} abuse reports, {$missingReports->count()} missing pet reports.",
+                [
+                    'user_id' => $user->id,
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'ban_reason' => $request->temporary_ban_reason,
+                    'expires_at' => $request->temporary_ban_expires_at,
+                    'rejected_adoptions' => $adoptionApps->count(),
+                    'rejected_surrenders' => $surrenderApps->count(),
+                    'rejected_abuse_reports' => $abuseReports->count(),
+                    'rejected_missing_reports' => $missingReports->count()
+                ],
+                $request
+            );
+
+            DB::commit();
+
+            $totalRejected = $adoptionApps->count() + $surrenderApps->count() +
+                $abuseReports->count() + $missingReports->count();
+
+            $message = "User has been temporarily banned.";
+            if ($totalRejected > 0) {
+                $message .= " {$totalRejected} pending transaction(s) have been rejected.";
+            }
+
+            return redirect()->back()->with('success', $message);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Failed to temporarily ban user. Please try again.');
+        }
     }
-
 
     public function unban(User $user)
     {
@@ -401,7 +692,6 @@ class UserController extends Controller
                 'email' => $user->email
             ]
         );
-
 
         return back()->with('success', 'Admin privileges revoked successfully. The user no longer has access to the admin dashboard.');
     }

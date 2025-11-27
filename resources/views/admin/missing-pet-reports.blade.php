@@ -301,6 +301,42 @@
                   </div>
                 </div>
                 @endif
+
+                @if(isset($report->duplicateReports) && $report->duplicateReports->count() > 0)
+                <div class="mt-2 p-2 bg-orange-50 border border-orange-300 rounded text-xs">
+                  <div class="flex items-start gap-2">
+                    <i class="ph-fill ph-warning-circle text-orange-600 text-base flex-shrink-0 mt-0.5"></i>
+                    <div class="flex-1">
+                      <span class="font-semibold text-orange-800">Possible Duplicate Detected!</span>
+                      <p class="text-orange-700 mt-1">This user has {{ $report->duplicateReports->count() }} other {{ $report->duplicateReports->count() === 1 ? 'report' : 'reports' }}:</p>
+                      <ul class="mt-1.5 space-y-1">
+                        @foreach($report->duplicateReports as $duplicate)
+                        <li class="flex items-center justify-between gap-2 py-1">
+                          <div class="flex items-center gap-2 flex-1 min-w-0">
+                            <span class="px-1.5 py-0.5 text-xs font-medium rounded whitespace-nowrap
+                              {{ $duplicate->status === 'pending' ? 'bg-yellow-200 text-yellow-800' : '' }}
+                              {{ $duplicate->status === 'approved' ? 'bg-green-200 text-green-800' : '' }}
+                              {{ $duplicate->status === 'rejected' ? 'bg-red-200 text-red-800' : '' }}">
+                              {{ ucfirst($duplicate->status) }}
+                            </span>
+                            <span class="text-orange-800 font-mono truncate">{{ $duplicate->report_number }}</span>
+                            <span class="text-orange-700 truncate">{{ ucfirst($duplicate->pet_name) }}</span>
+                          </div>
+                          <button type="button" 
+                            onclick="document.getElementById('report-{{ $duplicate->id }}')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('report-{{ $duplicate->id }}')?.classList.add('ring-4', 'ring-orange-400'); setTimeout(() => document.getElementById('report-{{ $duplicate->id }}')?.classList.remove('ring-4', 'ring-orange-400'), 3000);"
+                            class="px-2 py-0.5 text-xs bg-orange-200 text-orange-800 rounded hover:bg-orange-300 transition whitespace-nowrap flex-shrink-0">
+                            <i class="ph-fill ph-arrow-circle-right mr-1"></i>View
+                          </button>
+                        </li>
+                        @endforeach
+                      </ul>
+                      <p class="text-orange-700 mt-2 font-medium">
+                        <i class="ph-fill ph-lightbulb mr-1"></i>If duplicate, reject and inform user about their existing report(s).
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                @endif
               </div>
             </div>
 

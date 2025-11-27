@@ -53,9 +53,8 @@ class BugReportController extends Controller
     // Admin
     public function index(Request $request)
     {
-        // FIXED: Do NOT use withTrashed() on the main model
-        // Only include withTrashed() on the user relationship
-        $query = BugReport::query()
+        // Include trashed reports AND trashed users
+        $query = BugReport::withTrashed() // Add this to include soft-deleted reports
             ->with(['user' => function ($query) {
                 $query->withTrashed(); // Include soft deleted users
             }])
@@ -65,7 +64,6 @@ class BugReportController extends Controller
         if ($request->has('status') && $request->status !== '' && $request->status !== null) {
             $query->where('status', $request->status);
         }
-        // If no status is provided or it's empty, show all statuses
 
         // Search filter
         if ($request->has('search') && $request->search !== '') {

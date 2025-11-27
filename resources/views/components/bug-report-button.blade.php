@@ -1,5 +1,5 @@
 <!-- Bug Report Floating Button -->
-<div id="bug-report-container" class="fixed bottom-8 right-8 z-40">
+<div id="bug-report-container" class="fixed bottom-8 right-4 sm:right-8 z-40">
     <!-- Floating Button -->
     <button id="bug-report-btn"
         class="bg-red-500 hover:bg-red-600 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-110 relative"

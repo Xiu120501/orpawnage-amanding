@@ -101,7 +101,7 @@
                     <i class="ph-fill ph-check-circle mr-2"></i>
                     Confirmed
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'confirmed' || !request('status') ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\AdoptionApplication::where('status', 'confirmed')->count() }}
+                        {{ \App\Models\AdoptionApplication::withTrashed()->where('status', 'confirmed')->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'to be scheduled']) }}"
@@ -110,7 +110,7 @@
                     <i class="ph-fill ph-calendar mr-2"></i>
                     To Be Scheduled
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'to be scheduled' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\AdoptionApplication::where('status', 'to be scheduled')->count() }}
+                        {{ \App\Models\AdoptionApplication::withTrashed()->where('status', 'to be scheduled')->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'adoption on-going']) }}"
@@ -119,7 +119,7 @@
                     <i class="ph-fill ph-hourglass mr-2"></i>
                     On-going
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'adoption on-going' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\AdoptionApplication::where('status', 'adoption on-going')->count() }}
+                        {{ \App\Models\AdoptionApplication::withTrashed()->where('status', 'adoption on-going')->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'picked up']) }}"
@@ -128,7 +128,7 @@
                     <i class="ph-fill ph-check-square mr-2"></i>
                     Adopted
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'picked up' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\AdoptionApplication::where('status', 'picked up')->count() }}
+                        {{ \App\Models\AdoptionApplication::withTrashed()->where('status', 'picked up')->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'to be confirmed']) }}"
@@ -137,7 +137,7 @@
                     <i class="ph-fill ph-clock mr-2"></i>
                     Waiting Confirmation
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'to be confirmed' ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\AdoptionApplication::where('status', 'to be confirmed')->count() }}
+                        {{ \App\Models\AdoptionApplication::withTrashed()->where('status', 'to be confirmed')->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'cancelled']) }}"
@@ -146,7 +146,7 @@
                     <i class="ph-fill ph-prohibit mr-2"></i>
                     Cancelled
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'cancelled' ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\AdoptionApplication::where('status', 'cancelled')->count() }}
+                        {{ \App\Models\AdoptionApplication::withTrashed()->where('status', 'cancelled')->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'rejected']) }}"
@@ -155,7 +155,7 @@
                     <i class="ph-fill ph-x-circle mr-2"></i>
                     Rejected
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\AdoptionApplication::where('status', 'rejected')->count() }}
+                        {{ \App\Models\AdoptionApplication::withTrashed()->where('status', 'rejected')->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'all']) }}"
@@ -164,7 +164,7 @@
                     <i class="ph-fill ph-files mr-2"></i>
                     All Applications
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'all' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\AdoptionApplication::where('status', '!=', 'archived')->count() }}
+                        {{ \App\Models\AdoptionApplication::withTrashed()->where('status', '!=', 'archived')->count() }}
                     </span>
                 </a>
             </nav>
@@ -234,7 +234,7 @@
         $otherApps = $applications->whereNotIn('status', ['confirmed']);
     @endphp
 
-    <div class="bg-white rounded-lg shadow-sm border overflow-hidden mb-6 {{ $applications->contains(fn($a) => $a->isUserDeleted) ? 'border-red-200 bg-red-50/20' : 'border-gray-200' }}" id="pet-group-{{ $petId }}">
+    <div class="bg-white rounded-lg shadow-sm border overflow-hidden mb-6" id="pet-group-{{ $petId }}">
       <!-- Pet Info Row -->
       <div class="p-4">
         <div class="flex flex-col lg:flex-row gap-4">
@@ -333,10 +333,9 @@
           </div>
         </div>
       </div>
-
       <!-- Applicant Details Section (Hidden by default) -->
       @foreach($applications as $application)
-      <div id="applicant-details-{{ $application->id }}" class="hidden border-t border-gray-200" data-application-id="{{ $application->id }}">
+      <div id="applicant-details-{{ $application->id }}" class="hidden border-t border-gray-200 {{ $applications->contains(fn($a) => $a->isUserDeleted) ? 'border-red-200 bg-red-50/20' : 'border-gray-200' }}" data-application-id="{{ $application->id }}">
         <div class="p-4 bg-gray-50">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-base font-semibold text-gray-900 flex items-center gap-2">
@@ -368,7 +367,7 @@
                   <i class="ph-fill ph-warning text-lg"></i>
                   <div>
                     <div class="font-semibold text-sm">User Account Deleted</div>
-                    <div class="text-xs">This user has deleted their account. You can still process this application, but they won't receive email notifications.</div>
+                    <div class="text-xs">This user has deleted their account.</div>
                   </div>
                 </div>
               </div>

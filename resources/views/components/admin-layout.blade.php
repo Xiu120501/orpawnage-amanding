@@ -690,7 +690,35 @@
     </div>
   </div>
 
+  <button id="backToTopBtn" 
+    onclick="scrollToTop()" 
+    class="fixed bottom-6 right-6 w-14 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg flex items-center justify-center transition-all duration-300 opacity-0 pointer-events-none hover:-translate-y-0.5 active:translate-y-0 z-50 cursor-pointer"
+    title="Back to top"
+    aria-label="Back to top">
+    <i class="ph-bold ph-arrow-up text-2xl pointer-events-none"></i>
+  </button>
+
   <script>
+  // Show/hide back to top button based on scroll position
+  window.addEventListener('scroll', function() {
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    if (window.scrollY > 300) {
+      backToTopBtn.classList.remove('opacity-0', 'pointer-events-none');
+      backToTopBtn.classList.add('opacity-100', 'pointer-events-auto');
+    } else {
+      backToTopBtn.classList.remove('opacity-100', 'pointer-events-auto');
+      backToTopBtn.classList.add('opacity-0', 'pointer-events-none');
+    }
+  });
+
+  // Smooth scroll to top
+  function scrollToTop() {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  }
+
   // Settings Modal Functions
   function openSettingsModal() {
     document.getElementById('settingsModal').classList.remove('hidden');

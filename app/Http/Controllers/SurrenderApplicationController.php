@@ -37,11 +37,10 @@ class SurrenderApplicationController extends Controller
       $sort = 'created_at';
     }
 
-    // FIXED: Do NOT use withTrashed() on the main model
-    // Only include withTrashed() on the user relationship
-    $query = SurrenderApplication::query()
+    // Include trashed applications AND trashed users
+    $query = SurrenderApplication::withTrashed()
       ->with(['user' => function ($query) {
-        $query->withTrashed(); // Include soft deleted users
+        $query->withTrashed();
       }])
       ->where('status', '!=', 'archived')
       ->orderBy($sort, $direction);
@@ -170,6 +169,7 @@ class SurrenderApplicationController extends Controller
       'address' => $validated['address'],
       'civil_status' => $validated['civil_status'],
       'citizenship' => $validated['citizenship'],
+      'animal_type' => $validated['animal_type'],
       'pet_name' => $validated['pet_name'] ?? null,
       'species' => $validated['species'],
       'breed' => $validated['breed'] ?? null,
@@ -229,7 +229,7 @@ class SurrenderApplicationController extends Controller
   }
 
   /**
-   * Confirm surrender application with admin notes
+   * Confirm surrender application with admin notes (for wild animals)
    */
   public function confirmWithNotes(Request $request)
   {
@@ -238,7 +238,12 @@ class SurrenderApplicationController extends Controller
       'note' => ['required', 'string', 'max:1000'],
     ]);
 
-    $application = SurrenderApplication::with(['user'])->findOrFail($request->application_id);
+    // Include trashed applications when finding
+    $application = SurrenderApplication::withTrashed()
+      ->with(['user' => function ($q) {
+        $q->withTrashed();
+      }])
+      ->findOrFail($request->application_id);
 
     if ($application->status !== 'to be confirmed') {
       return redirect()->back()->with('error', 'Application must be in "to be confirmed" status.');
@@ -285,6 +290,182 @@ class SurrenderApplicationController extends Controller
   }
 
   /**
+   * Move domestic pet surrender to scheduling (like adoption)
+   */
+  public function moveToSchedule(Request $request)
+  {
+    $request->validate([
+      'application_id' => ['required', 'exists:surrender_applications,id']
+    ]);
+
+    $application = SurrenderApplication::withTrashed()
+      ->with(['user' => function ($q) {
+        $q->withTrashed();
+      }])
+      ->findOrFail($request->application_id);
+
+    if ($application->status !== 'confirmed') {
+      return redirect()->back()->with('error', 'Only confirmed applications can be moved to scheduling.');
+    }
+
+    if ($application->animal_type !== 'domestic') {
+      return redirect()->back()->with('error', 'Only domestic animal surrenders can be scheduled. Wild animals should be approved directly.');
+    }
+
+    $oldStatus = $application->status;
+    $application->update(['status' => 'to be scheduled']);
+    $application->user->notify(new SurrenderStatusNotification($application->id));
+
+    // Record audit trail
+    $this->recordAuditTrail(
+      'move_to_schedule',
+      "Moved surrender application #{$application->transaction_number} to scheduling",
+      [
+        'application_id' => $application->id,
+        'transaction_number' => $application->transaction_number,
+        'applicant_name' => $application->full_name,
+        'animal_type' => 'domestic',
+        'old_status' => $oldStatus,
+        'new_status' => 'to be scheduled'
+      ],
+      $request
+    );
+
+    return redirect()->back()->with('success', 'Application moved to scheduling. User must schedule within 48 hours.');
+  }
+
+  /**
+   * Approve wild animal surrender directly (skips scheduling)
+   */
+  public function approveWildAnimal(Request $request)
+  {
+    $request->validate([
+      'application_id' => ['required', 'exists:surrender_applications,id'],
+      'note' => ['nullable', 'string', 'max:1000'],
+    ]);
+
+    $application = SurrenderApplication::withTrashed()
+      ->with(['user' => function ($q) {
+        $q->withTrashed();
+      }])
+      ->findOrFail($request->application_id);
+
+    if ($application->status !== 'confirmed') {
+      return redirect()->back()->with('error', 'Only confirmed applications can be approved.');
+    }
+
+    if ($application->animal_type !== 'wild_endangered_other') {
+      return redirect()->back()->with('error', 'This approval is only for wild/endangered animals. Domestic animals need scheduling.');
+    }
+
+    // Add note if provided
+    if ($request->note) {
+      $adminNotes = $application->admin_notes ? json_decode($application->admin_notes, true) : [];
+      $adminNotes[] = [
+        'note' => $request->note,
+        'admin_name' => Auth::user()->email ?? 'Admin',
+        'admin_id' => Auth::id(),
+        'created_at' => now()->toDateTimeString(),
+        'type' => 'approval'
+      ];
+      $application->admin_notes = json_encode($adminNotes);
+    }
+
+    $oldStatus = $application->status;
+    $application->update(['status' => 'surrender on-going']);
+    $application->user->notify(new SurrenderStatusNotification($application->id));
+
+    // Record audit trail
+    $this->recordAuditTrail(
+      'approve_wild_surrender',
+      "Approved wild animal surrender #{$application->transaction_number}",
+      [
+        'application_id' => $application->id,
+        'transaction_number' => $application->transaction_number,
+        'applicant_name' => $application->full_name,
+        'animal_type' => 'wild_endangered_other',
+        'old_status' => $oldStatus,
+        'new_status' => 'surrender on-going',
+        'note_preview' => $request->note ? substr($request->note, 0, 100) . (strlen($request->note) > 100 ? '...' : '') : null
+      ],
+      $request
+    );
+
+    return redirect()->back()->with('success', 'Wild animal surrender approved. Retrieval process can begin.');
+  }
+
+  /**
+   * Schedule surrender date (for domestic animals, by user)
+   */
+  public function scheduleSurrender(Request $request, $id)
+  {
+    $application = SurrenderApplication::withTrashed()
+      ->with(['user' => function ($q) {
+        $q->withTrashed();
+      }])
+      ->findOrFail($id);
+
+    $validated = $request->validate([
+      'surrender_date' => [
+        'required',
+        'date',
+        'after:today',
+        function ($attribute, $value, $fail) {
+          $selectedDate = Carbon::parse($value);
+          if ($selectedDate->isWeekend()) {
+            $fail('Weekends are not allowed. Please select a weekday (Monday-Friday).');
+          }
+        }
+      ]
+    ]);
+
+    $surrenderDate = Carbon::parse($validated['surrender_date']);
+
+    $start = Carbon::now();
+    $end = $start->copy();
+    $businessDays = 0;
+
+    while ($businessDays < 7) {
+      if (!$end->isWeekend()) {
+        $businessDays++;
+      }
+      if ($businessDays < 7) {
+        $end->addDay();
+      }
+    }
+
+    if ($surrenderDate->gt($end)) {
+      return redirect()->back()->withErrors([
+        'surrender_date' => 'Date must be within 7 business days from today.'
+      ]);
+    }
+
+    $oldStatus = $application->status;
+    $application->surrender_date = $surrenderDate;
+    $application->status = 'surrender on-going';
+    $application->save();
+
+    $application->user->notify(new SurrenderStatusNotification($application->id));
+
+    // Record audit trail
+    $this->recordAuditTrail(
+      'schedule_surrender',
+      "Scheduled surrender for application #{$application->transaction_number} on {$surrenderDate->format('M d, Y')}",
+      [
+        'application_id' => $application->id,
+        'transaction_number' => $application->transaction_number,
+        'applicant_name' => $application->full_name,
+        'old_status' => $oldStatus,
+        'new_status' => 'surrender on-going',
+        'surrender_date' => $surrenderDate->format('Y-m-d H:i:s')
+      ],
+      $request
+    );
+
+    return redirect()->back()->with('success', 'Surrender date scheduled successfully!');
+  }
+
+  /**
    * Add admin note to surrender application
    */
   public function addNote(Request $request)
@@ -294,11 +475,12 @@ class SurrenderApplicationController extends Controller
       'note' => ['required', 'string', 'max:1000'],
     ]);
 
-    $application = SurrenderApplication::findOrFail($request->application_id);
+    // Include trashed applications when finding
+    $application = SurrenderApplication::withTrashed()->findOrFail($request->application_id);
 
-    // Ensure only confirmed and completed applications can have notes
-    if (!in_array($application->status, ['confirmed', 'completed'])) {
-      return redirect()->back()->with('error', 'Notes can only be added to confirmed or completed surrenders.');
+    // Allow notes on confirmed, surrender on-going, completed, AND archived applications
+    if (!in_array($application->status, ['confirmed', 'surrender on-going', 'completed', 'archived'])) {
+      return redirect()->back()->with('error', 'Notes can only be added to confirmed, on-going, completed, or archived surrenders.');
     }
 
     // Get existing notes or initialize empty array
@@ -329,15 +511,19 @@ class SurrenderApplicationController extends Controller
       $request
     );
 
-
     return redirect()->back()->with('success', 'Admin note added successfully.');
   }
 
   public function markAsCompleted(Request $request)
   {
-    $application = SurrenderApplication::with(['user'])->findOrFail($request->application_id);
+    // Include trashed applications when finding
+    $application = SurrenderApplication::withTrashed()
+      ->with(['user' => function ($q) {
+        $q->withTrashed();
+      }])
+      ->findOrFail($request->application_id);
 
-    if ($application->status !== 'confirmed') {
+    if ($application->status !== 'surrender on-going') {
       return redirect()->back()->with('error', 'Invalid status change.');
     }
 
@@ -369,7 +555,12 @@ class SurrenderApplicationController extends Controller
       'reject_reason' => ['required', 'string', 'max:500'],
     ]);
 
-    $application = SurrenderApplication::with(['user'])->findOrFail($request->application_id);
+    // Include trashed applications when finding
+    $application = SurrenderApplication::withTrashed()
+      ->with(['user' => function ($q) {
+        $q->withTrashed();
+      }])
+      ->findOrFail($request->application_id);
 
     $oldStatus = $application->status;
     $application->update([
@@ -403,7 +594,8 @@ class SurrenderApplicationController extends Controller
       'application_id' => 'required|exists:surrender_applications,id'
     ]);
 
-    $application = SurrenderApplication::findOrFail($request->application_id);
+    // Include trashed applications when finding
+    $application = SurrenderApplication::withTrashed()->findOrFail($request->application_id);
 
     if (!in_array($application->status, ['completed', 'rejected'])) {
       return redirect()->back()->with('error', 'Only completed or rejected surrenders can be archived.');
@@ -428,7 +620,6 @@ class SurrenderApplicationController extends Controller
       $request
     );
 
-
     return redirect()->back()->with('success', 'Surrender application archived.');
   }
 
@@ -438,7 +629,8 @@ class SurrenderApplicationController extends Controller
       'application_id' => 'required|exists:surrender_applications,id'
     ]);
 
-    $application = SurrenderApplication::findOrFail($request->application_id);
+    // Include trashed applications when finding
+    $application = SurrenderApplication::withTrashed()->findOrFail($request->application_id);
 
     if ($application->status !== 'archived') {
       return redirect()->back()->with('error', 'Only archived applications can be unarchived.');
@@ -480,6 +672,9 @@ class SurrenderApplicationController extends Controller
 
   public function destroy(SurrenderApplication $application)
   {
+    // This uses route model binding, so we need to manually find with trashed
+    $application = SurrenderApplication::withTrashed()->findOrFail($application->id);
+
     if ($application->valid_id_path) {
       Storage::disk('public')->delete($application->valid_id_path);
     }
@@ -490,7 +685,12 @@ class SurrenderApplicationController extends Controller
       }
     }
 
-    $application->delete();
+    // Force delete if already soft-deleted, otherwise soft delete
+    if ($application->trashed()) {
+      $application->forceDelete();
+    } else {
+      $application->delete();
+    }
 
     return redirect()->back()->with('success', 'Surrender request deleted successfully.');
   }

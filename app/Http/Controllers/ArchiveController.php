@@ -22,16 +22,32 @@ class ArchiveController extends Controller
             'pets' => Pet::whereNotNull('archived_at')
                 ->orderBy('archived_at', 'desc')
                 ->paginate($perPage),
-            'adoption' => AdoptionApplication::where('status', 'archived')
+            'adoption' => AdoptionApplication::withTrashed()
+                ->with(['user' => function ($query) {
+                    $query->withTrashed();
+                }])
+                ->where('status', 'archived')
                 ->orderBy('updated_at', 'desc')
                 ->paginate($perPage),
-            'surrender' => SurrenderApplication::where('status', 'archived')
+            'surrender' => SurrenderApplication::withTrashed()
+                ->with(['user' => function ($query) {
+                    $query->withTrashed();
+                }])
+                ->where('status', 'archived')
                 ->orderBy('updated_at', 'desc')
                 ->paginate($perPage),
-            'missing' => MissingPetReport::where('status', 'archived')
+            'missing' => MissingPetReport::withTrashed()
+                ->with(['user' => function ($query) {
+                    $query->withTrashed();
+                }])
+                ->where('status', 'archived')
                 ->orderBy('updated_at', 'desc')
                 ->paginate($perPage),
-            'abused' => AnimalAbuseReport::where('status', 'archived')
+            'abused' => AnimalAbuseReport::withTrashed()
+                ->with(['user' => function ($query) {
+                    $query->withTrashed();
+                }])
+                ->where('status', 'archived')
                 ->orderBy('updated_at', 'desc')
                 ->paginate($perPage),
             default => null,
@@ -47,10 +63,10 @@ class ArchiveController extends Controller
     {
         $item = match ($type) {
             'pets' => Pet::findOrFail($id),
-            'adoption' => AdoptionApplication::findOrFail($id),
-            'surrender' => SurrenderApplication::findOrFail($id),
-            'missing' => MissingPetReport::findOrFail($id),
-            'abused' => AnimalAbuseReport::findOrFail($id),
+            'adoption' => AdoptionApplication::withTrashed()->findOrFail($id),
+            'surrender' => SurrenderApplication::withTrashed()->findOrFail($id),
+            'missing' => MissingPetReport::withTrashed()->findOrFail($id),
+            'abused' => AnimalAbuseReport::withTrashed()->findOrFail($id),
             default => null,
         };
 
@@ -82,7 +98,6 @@ class ArchiveController extends Controller
             ]
         );
 
-
         return back()->with('success', 'Item has been unarchived successfully.');
     }
 
@@ -90,10 +105,10 @@ class ArchiveController extends Controller
     {
         $item = match ($type) {
             'pets' => Pet::findOrFail($id),
-            'adoption' => AdoptionApplication::findOrFail($id),
-            'surrender' => SurrenderApplication::findOrFail($id),
-            'missing' => MissingPetReport::findOrFail($id),
-            'abused' => AnimalAbuseReport::findOrFail($id),
+            'adoption' => AdoptionApplication::withTrashed()->findOrFail($id),
+            'surrender' => SurrenderApplication::withTrashed()->findOrFail($id),
+            'missing' => MissingPetReport::withTrashed()->findOrFail($id),
+            'abused' => AnimalAbuseReport::withTrashed()->findOrFail($id),
             default => null,
         };
 
@@ -103,19 +118,23 @@ class ArchiveController extends Controller
 
         $itemName = $this->getItemName($type, $item);
 
-        // Soft delete the item
-        $item->delete();
-
-        // Record audit trail
+        // Record audit trail before deletion
         $this->recordAuditTrail(
             'delete_archive',
-            "Permanently deleted {$type} item: {$itemName}",
+            "Deleted {$type} item from archives: {$itemName}",
             [
                 'item_type' => $type,
                 'item_id' => $item->id,
                 'item_name' => $itemName
             ]
         );
+
+        // Soft delete the item (or force delete if already trashed)
+        if ($item->trashed()) {
+            $item->forceDelete();
+        } else {
+            $item->delete();
+        }
 
         return back()->with('success', 'Item has been deleted.');
     }

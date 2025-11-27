@@ -52,7 +52,7 @@
             <div class="w-8 h-8 bg-gray-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
             <h4 class="font-semibold text-gray-800 text-sm">Community Help</h4>
           </div>
-          <p class="text-xs text-gray-700">Our community will help search for your pet. You can repost every 5 days if needed.</p>
+          <p class="text-xs text-gray-700">Our community will help search for your pet. You can repost every 5 days if needed. <strong>Please avoid submitting new report for the same pet.</strong></p>
         </div>
 
         <!-- Info Banner -->

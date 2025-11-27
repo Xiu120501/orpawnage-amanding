@@ -289,6 +289,7 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
     Route::post('/admin/surrender-applications/confirm-with-notes', [SurrenderApplicationController::class, 'confirmWithNotes'])->name('admin.surrender.confirm-with-notes');
     Route::post('/admin/surrender-applications/add-note', [SurrenderApplicationController::class, 'addNote'])->name('admin.surrender.add-note');
     Route::post('/admin/surrender-applications/move-to-schedule', [SurrenderApplicationController::class, 'moveToSchedule'])->name('surrender-applications.move-to-schedule');
+    Route::post('/admin/surrender-applications/approve-wild', [SurrenderApplicationController::class, 'approveWildAnimal'])->name('surrender-applications.approve-wild');
     Route::patch('/admin/surrender-applications/completed', [SurrenderApplicationController::class, 'markAsCompleted'])->name('surrender-applications.completed');
     Route::patch('/admin/surrender-applications/reject', [SurrenderApplicationController::class, 'reject'])->name('surrender-applications.reject');
 
@@ -345,7 +346,9 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
         Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->name('admin.users.delete');
         Route::patch('/admin/users/{user}/grant-admin', [UserController::class, 'grantAdmin'])->name('admin.users.grant-admin');
         Route::patch('/admin/users/{user}/revoke-admin', [UserController::class, 'revokeAdmin'])->name('admin.users.revoke-admin');
-        Route::get('/admin/audit-trail', [UserController::class, 'getAuditTrails'])->name('admin.audit-trail');
+
+        Route::get('/admin/audit-trail', [UserController::class, 'auditTrail'])->name('admin.audit-trail');
+        Route::get('/admin/audit-trail/download', [UserController::class, 'downloadAuditTrail'])->name('admin.audit-trail.download');
     });
 
     // Team Members

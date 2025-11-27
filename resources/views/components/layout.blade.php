@@ -722,7 +722,7 @@
   </div>
 
   <!-- Scroll to Top Button -->
-  <button id="scrollToTop" class="fixed bottom-8 right-8 z-50 hidden bg-orange-500 hover:bg-yellow-400 text-white hover:text-black rounded-full transition-all duration-300 transform hover:scale-110">
+  <button id="scrollToTop" class="fixed bottom-8 right-4 sm:right-8 z-50 hidden bg-orange-500 hover:bg-yellow-400 text-white hover:text-black rounded-full transition-all duration-300 transform hover:scale-110 overflow-hidden">
     <div class="w-12 h-12 flex items-center justify-center shadow-lg hover:shadow-xl relative">
       <i class="ph-fill ph-arrow-up"></i>
       <div
@@ -1254,6 +1254,44 @@
 
       // Initialize password strength checker after DOM is loaded
       initializePasswordStrength();
+
+      const deleteForm = document.getElementById('deleteAccountForm');
+  
+      if (deleteForm) {
+        // Prevent form submission on Enter key
+        deleteForm.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            return false;
+          }
+        });
+        
+        // Also prevent on keydown for better coverage
+        deleteForm.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            return false;
+          }
+        });
+        
+        // Prevent the password field from submitting on Enter
+        const deletePasswordField = deleteForm.querySelector('input[name="settings_delete_current_password"]');
+        if (deletePasswordField) {
+          deletePasswordField.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              return false;
+            }
+          });
+          
+          deletePasswordField.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              return false;
+            }
+          });
+        }
+      }
     });
 
     // Modify your switchTab function to update URL

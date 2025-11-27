@@ -134,6 +134,78 @@ class SettingsController extends Controller
 
             /**
              * ==============================
+             * AUTO-REJECT PENDING ADOPTION APPLICATIONS
+             * ==============================
+             * Reject applications with statuses: to be confirmed, confirmed, to be scheduled, adoption on-going
+             */
+            Log::info("Auto-rejecting pending adoption applications...");
+            $pendingAdoptions = \App\Models\AdoptionApplication::where('user_id', $userId)
+                ->whereIn('status', ['to be confirmed', 'confirmed', 'to be scheduled', 'adoption on-going'])
+                ->get();
+
+            foreach ($pendingAdoptions as $application) {
+                $application->status = 'rejected';
+                $application->reject_reason = 'Application automatically rejected due to account deletion';
+                $application->save();
+            }
+            Log::info("Auto-rejected {$pendingAdoptions->count()} pending adoption applications");
+
+            /**
+             * ==============================
+             * AUTO-REJECT PENDING SURRENDER APPLICATIONS
+             * ==============================
+             * Reject applications with statuses: to be confirmed, confirmed
+             */
+            Log::info("Auto-rejecting pending surrender applications...");
+            $pendingSurrenders = \App\Models\SurrenderApplication::where('user_id', $userId)
+                ->whereIn('status', ['to be confirmed', 'confirmed'])
+                ->get();
+
+            foreach ($pendingSurrenders as $application) {
+                $application->status = 'rejected';
+                $application->reject_reason = 'Application automatically rejected due to account deletion';
+                $application->save();
+            }
+            Log::info("Auto-rejected {$pendingSurrenders->count()} pending surrender applications");
+
+            /**
+             * ==============================
+             * AUTO-REJECT PENDING ANIMAL ABUSE REPORTS
+             * ==============================
+             * Reject reports with status: pending
+             */
+            Log::info("Auto-rejecting pending animal abuse reports...");
+            $pendingAbuseReports = \App\Models\AnimalAbuseReport::where('user_id', $userId)
+                ->where('status', 'pending')
+                ->get();
+
+            foreach ($pendingAbuseReports as $report) {
+                $report->status = 'rejected';
+                $report->reject_reason = 'Report automatically rejected due to account deletion';
+                $report->save();
+            }
+            Log::info("Auto-rejected {$pendingAbuseReports->count()} pending animal abuse reports");
+
+            /**
+             * ==============================
+             * AUTO-REJECT PENDING MISSING PET REPORTS
+             * ==============================
+             * Reject reports with status: pending
+             */
+            Log::info("Auto-rejecting pending missing pet reports...");
+            $pendingMissingReports = \App\Models\MissingPetReport::where('user_id', $userId)
+                ->where('status', 'pending')
+                ->get();
+
+            foreach ($pendingMissingReports as $report) {
+                $report->status = 'rejected';
+                $report->reject_reason = 'Report automatically rejected due to account deletion';
+                $report->save();
+            }
+            Log::info("Auto-rejected {$pendingMissingReports->count()} pending missing pet reports");
+
+            /**
+             * ==============================
              * SOFT DELETE ADOPTION APPLICATIONS
              * ==============================
              * Note: Files are kept on disk for audit purposes

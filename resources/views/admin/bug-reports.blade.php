@@ -83,6 +83,12 @@
             <p class="text-lg text-gray-500">No bug reports found.</p>
         </div>
         @else
+
+        <!-- Pagination -->
+        <div class="mt-6 mb-3">
+            {{ $bugReports->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
+        </div>
+
         <div class="space-y-6">
             @foreach($bugReports as $bugReport)
             <div class="bg-white rounded-lg shadow-sm border overflow-hidden {{ $bugReport->cardStyle }}">
