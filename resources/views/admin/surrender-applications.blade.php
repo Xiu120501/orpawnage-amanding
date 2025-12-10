@@ -45,9 +45,9 @@
             <div class="bg-blue-100 border border-blue-300 rounded-lg p-4">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-8 h-8 bg-blue-800/10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
-                    <h4 class="font-semibold text-blue-800 text-sm">Complete & Archive</h4>
+                    <h4 class="font-semibold text-blue-800 text-sm">Surrendered & Archive</h4>
                 </div>
-                <p class="text-xs text-blue-700">Mark as completed when animal is received, send notifications, and archive.</p>
+                <p class="text-xs text-blue-700">Mark as surrendered when animal is received, send notifications, and archive.</p>
             </div>
         </div>
     </div>
@@ -132,7 +132,7 @@
                     class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
                       {{ request('status') === 'completed' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     <i class="ph-fill ph-check-square mr-2"></i>
-                    Completed
+                    Surrendered
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'completed' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
                         {{ \App\Models\SurrenderApplication::withTrashed()->where('status', 'completed')->count() }}
                     </span>
@@ -255,7 +255,7 @@
                       @case('confirmed') <i class="ph-fill ph-check-circle"></i> Confirmed @break
                       @case('to be scheduled') <i class="ph-fill ph-calendar"></i> To Be Scheduled @break
                       @case('surrender on-going') <i class="ph-fill ph-hourglass"></i> On-going @break
-                      @case('completed') <i class="ph-fill ph-check-square"></i> Completed @break
+                      @case('completed') <i class="ph-fill ph-check-square"></i> Surrendered @break
                       @case('rejected') <i class="ph-fill ph-x-circle"></i> Rejected @break
                     @endswitch
                   </span>
@@ -305,6 +305,20 @@
                   <i class="ph-fill ph-check-circle text-blue-700"></i>
                   <span class="text-blue-800 font-medium ml-1">Confirmed:</span>
                   <span class="text-blue-700 ml-1">{{ \Carbon\Carbon::parse($application->confirmed_at)->format('M d, Y h:i A') }}</span>
+                </div>
+                @endif
+
+                @if($application->surrender_date && in_array($application->status, ['surrender on-going', 'completed', 'rejected']))
+                <div class="mt-2 p-2 {{ $application->is_overdue ? 'bg-red-50 border-red-200' : 'bg-indigo-50 border-indigo-200' }} border rounded text-xs">
+                  <i class="ph-fill ph-calendar-check {{ $application->is_overdue ? 'text-red-700' : 'text-indigo-700' }}"></i>
+                  <span class="{{ $application->is_overdue ? 'text-red-800' : 'text-indigo-800' }} font-medium ml-1">Scheduled Surrender:</span>
+                  <span class="{{ $application->is_overdue ? 'text-red-700' : 'text-indigo-700' }} ml-1">{{ \Carbon\Carbon::parse($application->surrender_date)->format('l, F d, Y') }}</span>
+                  @if($application->is_overdue)
+                  <div class="mt-1 flex items-center gap-1">
+                    <i class="ph-fill ph-warning text-red-700"></i>
+                    <span class="text-red-800 font-semibold">{{ $application->overdue_message }}</span>
+                  </div>
+                  @endif
                 </div>
                 @endif
 
@@ -441,7 +455,7 @@
             @if($application->status === 'surrender on-going')
             <button type="button" onclick="openCompleteModal('{{ $application->id }}')"
               class="px-3 py-1.5 text-xs bg-green-600 text-white rounded hover:bg-green-700 transition">
-              <i class="ph-fill ph-check-square mr-1"></i>Mark as Completed
+              <i class="ph-fill ph-check-square mr-1"></i>Mark as Surrendered
             </button>
             @endif
 
@@ -479,7 +493,7 @@
 
             @if($application->status === 'completed')
               <div class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded text-xs font-medium">
-                <i class="ph-fill ph-check-circle mr-1"></i>Completed on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
+                <i class="ph-fill ph-check-circle mr-1"></i>Surrendered on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
               </div>
             @endif
           </div>

@@ -39,33 +39,35 @@
       position: relative;
     }
 
-    /* Add this at the end of your style.css file */
-    @media (max-width: 912px) {
-      .main {
-        margin-left: 0 !important;
-        width: 100% !important;
-      }
+    /* Main content always full width (no margin for sidebar) */
+    .main {
+      margin-left: 0 !important;
+      width: 100% !important;
+    }
 
-      .sidebar-menu {
-        transform: translateX(-100%);
-        transition: transform 0.3s ease;
-      }
+    .sidebar-menu {
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+    }
 
-      .sidebar-menu.-translate-x-full {
-        transform: translateX(-100%);
-      }
+    .sidebar-menu.-translate-x-full {
+      transform: translateX(-100%);
+    }
 
-      .sidebar-menu:not(.-translate-x-full) {
-        transform: translateX(0);
-      }
+    .sidebar-menu:not(.-translate-x-full) {
+      transform: translateX(0);
+    }
 
-      .sidebar-overlay {
-        display: none;
-      }
+    /* Overlay hidden by default - prevents flash */
+    .sidebar-overlay {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
 
-      .sidebar-overlay:not(.hidden) {
-        display: block;
-      }
+    .sidebar-overlay:not(.hidden) {
+      display: block;
+      opacity: 1;
     }
 
     @keyframes slide-in {
@@ -93,7 +95,7 @@
 <body class="text-gray-800 font-inter">
   <!-- start: Sidebar -->
   <div
-    class="fixed left-0 top-0 w-64 h-full bg-white p-4 z-50 sidebar-menu transition-transform flex flex-col border-r border-gray-300">
+    class="fixed left-0 top-0 w-64 h-full bg-white p-4 z-50 sidebar-menu -translate-x-full transition-transform flex flex-col border-r border-gray-300">
     <a href="/" target="_blank" class="flex items-center pb-4 border-b border-b-gray-300">
       <img src="{{ asset('images/orpawnage-brand-logo-2.PNG') }}" alt="logo" class="h-8 rounded object-cover" />
       {{-- <span class="text-lg font-bold text-yellow-500 ml-3">
@@ -245,11 +247,11 @@
       </ul>
     </div>
   </div>
-  <div class="fixed top-0 left-0 w-full h-full bg-black/50 z-40 lg:hidden sidebar-overlay"></div>
+  <div class="fixed top-0 left-0 w-full h-full bg-black/50 z-40 lg:hidden sidebar-overlay hidden"></div>
   <!-- end: Sidebar -->
 
   <!-- start: Main -->
-  <main class="relative md:ml-64 min-h-screen transition-all main bg-gradient-to-b from-orange-50 to-white">
+  <main class="relative min-h-screen transition-all main bg-gradient-to-b from-orange-50 to-white">
     <!-- Desktop/Large screens: warm gradient + subtle pattern background -->
     <div class="hidden sm:block absolute inset-0 z-0">
       <div class="absolute inset-0 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-100">
@@ -283,14 +285,17 @@
       <button type="button" class="text-lg text-gray-600 sidebar-toggle">
         <i class="ri-menu-line"></i>
       </button>
-      <ul class="flex items-center text-sm ml-4">
+      <ul class="flex items-center text-sm ml-4 flex-1">
         <li class="mr-2">
           <a href="#" class="text-gray-400 hover:text-gray-600 font-medium">Dashboard</a>
         </li>
         <li class="text-gray-600 mr-2 font-medium flex items-center"><i class="ph-bold ph-caret-right"></i></li>
-        <li class="text-gray-600 mr-2 font-medium">{{ Route::currentRouteName() ? ucwords(str_replace('.', ' ',
-          Route::currentRouteName())) : '' }}
-          </title>
+        <li class="text-gray-600 mr-2 font-medium">{{ Route::currentRouteName() ? ucwords(str_replace(['.', '-'], ' ', Route::currentRouteName())) : '' }}</li>
+        
+        <!-- Notification Bell -->
+        <li class="ml-auto">
+          <div id="admin-notification-bell" class="inline-block"></div>
+          <div id="admin-alerts" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none" style="width: min(92vw, 520px);"></div> 
         </li>
       </ul>
 
@@ -330,7 +335,7 @@
               <!-- Header -->
               <div class="flex justify-between items-center mb-6">
                 <h3 class="text-2xl font-bold text-gray-900">
-                  <i class="ph-fill ph-gear mr-2 text-yellow-500"></i>Admin Settings
+                  <i class="ph-fill ph-gear mr-2 text-yellow-500"></i>{{ auth()->user()->isSuperAdmin ? 'Super' : '' }}Admin Settings
                 </h3>
                 <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-gray-500">
                   <i class="ph-fill ph-x text-2xl"></i>
@@ -979,6 +984,455 @@
     // Submit the form
     this.submit();
   });
+  </script>
+
+  <script>
+  window.SERVER_TIME_ISO = {!! json_encode(\Carbon\Carbon::now()->toIso8601String()) !!};
+  window.SERVER_TIME_MS = {!! json_encode(\Carbon\Carbon::now()->timestamp * 1000) !!};
+  window.CURRENT_ADMIN_ID = {!! json_encode(auth()->id()) !!};
+  </script>
+
+  <script>
+  (function () {
+    const SERVER_TIME_ISO = (window.SERVER_TIME_ISO && typeof window.SERVER_TIME_ISO === 'string') 
+      ? window.SERVER_TIME_ISO 
+      : new Date().toISOString();
+    const pageLoadTimeMs = Date.now();
+    let lastChecked = SERVER_TIME_ISO;
+    const CURRENT_ADMIN_ID = (typeof window.CURRENT_ADMIN_ID !== 'undefined') ? Number(window.CURRENT_ADMIN_ID) : null;
+
+    const SHOWN_KEYS_STORAGE_KEY = 'admin_notifications_shown_keys_v1';
+    const NOTIFICATIONS_STORAGE_KEY = 'admin_notifications_v1';
+
+    function restoreShownKeys() {
+      try {
+        const raw = sessionStorage.getItem(SHOWN_KEYS_STORAGE_KEY);
+        if (!raw) return new Set();
+        const arr = JSON.parse(raw);
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) { return new Set(); }
+    }
+
+    function persistShownKeys(set) {
+      try { 
+        sessionStorage.setItem(SHOWN_KEYS_STORAGE_KEY, JSON.stringify(Array.from(set))); 
+      } catch (e) {}
+    }
+
+    const shownKeys = restoreShownKeys();
+
+    function loadNotifications() {
+      try {
+        const raw = localStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveNotifications(list) {
+      try { 
+        localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(list)); 
+        window.dispatchEvent(new Event('admin:notifications-updated'));
+      } catch (e) {}
+    }
+
+    function updateTsMs(update) {
+      if (!update) return null;
+      if (Object.prototype.hasOwnProperty.call(update, 'updated_at_ms') && Number.isFinite(Number(update.updated_at_ms))) {
+        return Number(update.updated_at_ms);
+      }
+      if (update.updated_at) {
+        const t = Date.parse(update.updated_at);
+        return isNaN(t) ? null : t;
+      }
+      return null;
+    }
+
+    function makeShownKey(update) {
+      const ts = updateTsMs(update) || Date.now();
+      const status = (update.status || '').replace(/\s+/g, '_');
+      const action = update.action || 'update';
+      return `${update.type}:${update.id}:${ts}:${status}:${action}`;
+    }
+
+    function generateNotificationTitle(update) {
+      const type = (update.type || '').toLowerCase();
+      const number = update.number || update.id || '';
+      const action = (update.action || '').toLowerCase();
+      
+      if (action === 'new') {
+        const typeLabel = {
+          'adoption': 'New Adoption Application',
+          'surrender': 'New Surrender Application',
+          'missing': 'New Missing Pet Report',
+          'abuse': 'New Abuse Report',
+          'bug': 'New Bug Report'
+        }[type] || 'New Submission';
+        return `${typeLabel} ${number}`;
+      }
+
+      const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
+      const statusLabel = (update.status || '').replace(/_/g, ' ');
+      return `${typeLabel} ${number} updated: ${statusLabel}`;
+    }
+
+    function getToastBorderColor(update) {
+      const action = (update.action || '').toLowerCase();
+      if (action === 'new') return '#10B981';
+      
+      const s = (update.status || '').toLowerCase();
+      const colors = {
+        'to be confirmed': '#F59E0B',
+        'confirmed': '#3B82F6',
+        'to be scheduled': '#8B5CF6',
+        'adoption on-going': '#06B6D4',
+        'surrender on-going': '#06B6D4',
+        'picked up': '#10B981',
+        'completed': '#10B981',
+        'approved': '#10B981',
+        'action taken': '#10B981',
+        'rejected': '#EF4444',
+        'cancelled': '#6B7280',
+        'pending': '#F59E0B',
+        'found': '#3B82F6',
+      };
+      return colors[s] || '#4F46E5';
+    }
+
+    function showToast(update) {
+      try {
+        const key = makeShownKey(update);
+        if (shownKeys.has(key)) return;
+        shownKeys.add(key);
+        persistShownKeys(shownKeys);
+
+        let container = document.getElementById('admin-alerts');
+        if (!container) {
+          container = document.createElement('div');
+          container.id = 'admin-alerts';
+          container.className = 'fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none';
+          document.body.appendChild(container);
+        }
+
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto w-full max-w-md bg-white border rounded-lg shadow-lg flex items-start gap-3 px-4 py-3 animate-slide-in';
+        el.style.borderLeft = `4px solid ${getToastBorderColor(update)}`;
+
+        const icon = document.createElement('div');
+        icon.className = 'flex-shrink-0 mt-0.5';
+        
+        let iconSvg = '<svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0 1 18 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5" stroke="#4F46E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        icon.innerHTML = iconSvg;
+
+        const content = document.createElement('div');
+        content.className = 'flex-1 min-w-0';
+        
+        const title = document.createElement('div');
+        title.className = 'text-sm font-semibold text-gray-900';
+        title.textContent = generateNotificationTitle(update);
+
+        const meta = document.createElement('div');
+        meta.className = 'text-xs text-gray-500';
+        const tsMs = updateTsMs(update);
+        meta.textContent = tsMs ? new Date(tsMs).toLocaleString() : new Date().toLocaleString();
+
+        content.appendChild(title);
+        content.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-2 ml-3';
+
+        const viewBtn = document.createElement('button');
+        viewBtn.className = 'inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-800 hover:bg-gray-100';
+        viewBtn.title = 'View';
+        viewBtn.innerHTML = '<i class="ph ph-arrow-right"></i>';
+        viewBtn.addEventListener('click', () => {
+          const routes = {
+            'adoption': '/admin/adoption-applications',
+            'surrender': '/admin/surrender-applications',
+            'missing': '/admin/missing-pets',
+            'abuse': '/admin/abused-or-stray-pets',
+            'bug': '/admin/bug-reports'
+          };
+          if (routes[update.type]) {
+            window.location.href = routes[update.type];
+          }
+        });
+        actions.appendChild(viewBtn);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100';
+        closeBtn.title = 'Dismiss';
+        closeBtn.innerHTML = '<i class="ph ph-x"></i>';
+        closeBtn.addEventListener('click', () => el.remove());
+        actions.appendChild(closeBtn);
+
+        el.appendChild(icon);
+        el.appendChild(content);
+        el.appendChild(actions);
+        container.appendChild(el);
+
+        setTimeout(() => { try { el.remove(); } catch (e) {} }, 10000);
+      } catch (e) {
+        console.error('Toast error:', e);
+      }
+    }
+
+    function persistNotification(update) {
+      try {
+        if ((update.status || '').toLowerCase() === 'archived') return;
+
+        const key = makeShownKey(update);
+        const list = loadNotifications();
+        if (list.some(n => n.key === key)) return;
+
+        const title = generateNotificationTitle(update);
+
+        const item = {
+          key,
+          type: update.type || 'unknown',
+          id: update.id || null,
+          number: update.number || '',
+          status: update.status || '',
+          action: update.action || 'update',
+          updated_at: update.updated_at || new Date().toISOString(),
+          updated_at_ms: update.updated_at_ms || updateTsMs(update) || Date.now(),
+          title,
+          seen: false,
+        };
+
+        list.unshift(item);
+        if (list.length > 250) list.splice(250);
+        saveNotifications(list);
+      } catch (e) {
+        console.error('Persist notification error:', e);
+      }
+    }
+
+    window.initAdminNotificationBell = function (selectorOrEl) {
+      try {
+        const mountEl = (typeof selectorOrEl === 'string') ? document.querySelector(selectorOrEl) : selectorOrEl;
+        if (!mountEl) return null;
+
+        mountEl.innerHTML = '';
+
+        const root = document.createElement('div');
+        root.className = 'admin-bell-root relative inline-flex items-center';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'admin-bell-button flex items-center justify-center gap-2 px-4 py-2 bg-yellow-500 hover:bg-orange-500 text-white text-sm font-medium rounded-full shadow-sm transition-colors active:scale-95';
+        btn.innerHTML = '<i class="ph ph-bell text-lg"></i>';
+
+        const badge = document.createElement('span');
+        badge.className = 'admin-bell-badge inline-flex items-center justify-center bg-red-600 text-white text-xs font-semibold px-2.5 py-0.5 rounded-full shadow-sm';
+        badge.style.position = 'absolute';
+        badge.style.top = '6px';
+        badge.style.right = '6px';
+        badge.style.transform = 'translate(35%, -35%)';
+        badge.style.display = 'none'; // Initially hidden
+        badge.textContent = '0';
+
+        const dropdown = document.createElement('div');
+        dropdown.className = 'admin-bell-dropdown bg-white border rounded-lg shadow-lg hidden';
+        dropdown.style.cssText = 'position:absolute;top:110%;right:0px;margin-top:0.5rem;z-index:9999;padding:0;width:min(89vw,520px);max-height:60vh;overflow:auto';
+
+        dropdown.innerHTML = `
+          <div class="flex items-center justify-between p-3 border-b">
+            <div class="font-semibold text-sm">Notifications</div>
+            <button class="admin-clear-all text-sm text-gray-600 hover:text-gray-800">Clear all</button>
+          </div>
+          <div class="admin-list p-2 flex flex-col gap-2"></div>
+        `;
+
+        root.appendChild(btn);
+        root.appendChild(badge);
+        root.appendChild(dropdown);
+        mountEl.appendChild(root);
+
+        const listEl = dropdown.querySelector('.admin-list');
+        const clearAllBtn = dropdown.querySelector('.admin-clear-all');
+
+        function renderCount() {
+          const list = loadNotifications();
+          const unread = list.filter(n => !n.seen).length;
+          if (unread > 0) { 
+            badge.style.display = 'inline-flex';
+            badge.textContent = String(unread);
+          } else { 
+            badge.style.display = 'none';
+            badge.textContent = '0';
+          }
+        }
+
+        function escapeHtml(s) {
+          if (!s) return '';
+          return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m]));
+        }
+
+        function renderList() {
+          const list = loadNotifications();
+          listEl.innerHTML = '';
+          
+          if (!list.length) {
+            const empty = document.createElement('div');
+            empty.className = 'text-sm text-gray-600 p-3';
+            empty.textContent = 'No notifications';
+            listEl.appendChild(empty);
+            return;
+          }
+
+          list.forEach((n, idx) => {
+            const node = document.createElement('div');
+            node.className = 'admin-notification flex items-start gap-3 p-3 rounded-md hover:bg-gray-50 cursor-pointer';
+            
+            const iconClass = {
+              'adoption': 'ph-paw-print',
+              'surrender': 'ph-hand-arrow-up',
+              'missing': 'ph-magnifying-glass',
+              'abuse': 'ph-warning-circle',
+              'bug': 'ph-bug'
+            }[n.type] || 'ph-bell';
+
+            node.innerHTML = `
+              <div class="flex-shrink-0 w-10 h-10 bg-gray-100 rounded-md flex items-center justify-center">
+                <i class="ph ${iconClass} text-gray-600"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-medium text-gray-900">${escapeHtml(n.title)}</div>
+                <div class="text-xs text-gray-500 mt-1">${escapeHtml(new Date(n.updated_at_ms || n.updated_at).toLocaleString())}</div>
+              </div>
+              <button class="admin-clear-btn text-gray-500 hover:text-gray-700" data-key="${n.key}"><i class="ph ph-x"></i></button>
+            `;
+
+            if (!n.seen) node.classList.add('bg-blue-50');
+
+            node.querySelector('.admin-clear-btn').addEventListener('click', (e) => {
+              e.stopPropagation();
+              let list = loadNotifications();
+              list = list.filter(x => x.key !== n.key);
+              saveNotifications(list);
+              renderList();
+              renderCount();
+            });
+
+            node.addEventListener('click', () => {
+              const routes = {
+                'adoption': '/admin/adoption-applications',
+                'surrender': '/admin/surrender-applications',
+                'missing': '/admin/missing-pets',
+                'abuse': '/admin/abused-or-stray-pets',
+                'bug': '/admin/bug-reports'
+              };
+              if (routes[n.type]) {
+                window.location.href = routes[n.type];
+              }
+            });
+
+            listEl.appendChild(node);
+          });
+        }
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = !dropdown.classList.contains('hidden');
+          if (open) {
+            dropdown.classList.add('hidden');
+          } else {
+            let list = loadNotifications();
+            list = list.map(n => ({ ...n, seen: true }));
+            saveNotifications(list);
+            renderCount();
+            renderList();
+            dropdown.classList.remove('hidden');
+          }
+        });
+
+        clearAllBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          saveNotifications([]);
+          renderList();
+          renderCount();
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!root.contains(e.target)) {
+            dropdown.classList.add('hidden');
+          }
+        });
+
+        // Listen for notification updates
+        window.addEventListener('admin:notifications-updated', () => {
+          renderCount();
+        });
+
+        // Initial render
+        renderCount();
+        
+        return { root, btn, badge, dropdown, renderCount, renderList };
+      } catch (e) { 
+        console.error('Bell init error:', e);
+        return null; 
+      }
+    };
+
+    async function poll() {
+      try {
+        const url = `/admin/notifications/updates?since=${encodeURIComponent(lastChecked)}`;
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          credentials: 'same-origin'
+        });
+
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) { 
+            clearInterval(pollInterval); 
+            return; 
+          }
+          return;
+        }
+
+        const data = await res.json();
+        if (data && Array.isArray(data.updates) && data.updates.length > 0) {
+          data.updates.forEach(u => {
+            try {
+              if ((u.status || '').toLowerCase() === 'archived') return;
+              const updatedAtMs = updateTsMs(u);
+              if (!updatedAtMs) return;
+              if (updatedAtMs <= pageLoadTimeMs) return;
+
+              showToast(u);
+              persistNotification(u);
+            } catch (e) {
+              console.error('Update processing error:', e);
+            }
+          });
+        }
+
+        if (data && Number.isFinite(Number(data.server_time_ms))) {
+          lastChecked = new Date(Number(data.server_time_ms)).toISOString();
+        } else if (data && data.server_time) {
+          lastChecked = data.server_time;
+        } else {
+          lastChecked = new Date().toISOString();
+        }
+      } catch (err) {
+        console.error('Poll error:', err);
+      }
+    }
+
+    let pollInterval;
+
+    (async function init() {
+      const api = window.initAdminNotificationBell('#admin-notification-bell');
+      pollInterval = setInterval(poll, 1000);
+      setTimeout(poll, 250);
+      window.addEventListener('pagehide', function () { clearInterval(pollInterval); }, { once: true });
+    })();
+
+  })();
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>

@@ -327,7 +327,7 @@
             </button>
           </div>
 
-          @if($report->status === 'action taken')
+          @if($report->status === 'action taken' || $report->previous_status === 'action taken')
           <div class="mt-3 pt-3 border-t border-gray-200">
             <div class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded text-xs font-medium">
               <i class="ph-fill ph-check-circle mr-1"></i>Action taken on {{ $report->updated_at->format('M d, Y \a\t h:i A') }}
@@ -335,7 +335,7 @@
           </div>
           @endif
 
-          @if($report->status === 'rejected')
+          @if($report->status === 'rejected' || $report->previous_status === 'rejected')
           <div class="mt-3 pt-3 border-t border-gray-200">
             <div class="inline-flex items-center px-3 py-1.5 bg-red-100 text-red-700 rounded text-xs font-medium">
               <i class="ph-fill ph-x-circle mr-1"></i>Rejected on {{ $report->updated_at->format('M d, Y \a\t h:i A') }}

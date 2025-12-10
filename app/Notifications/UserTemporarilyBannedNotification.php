@@ -43,11 +43,12 @@ class UserTemporarilyBannedNotification extends Notification
 
         $mail->line('Your suspension will be automatically lifted on ' . $expiryDate . '.')
             ->line('During this time, you will not be able to access your account or submit new applications.')
+            ->line('Any pending applications or reports in your account are automatically rejected.')
             ->line('If you believe this is a mistake, please contact us at orpawnagedevelopers@gmail.com with your username or registered email.')
             ->action('Contact Support', 'mailto:orpawnagedevelopers@gmail.com');
 
         return $mail;
-    } 
+    }
 
     /**
      * Get the array representation of the notification.

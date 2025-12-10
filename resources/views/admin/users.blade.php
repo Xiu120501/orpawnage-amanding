@@ -1,18 +1,21 @@
 <x-admin-layout>
   <div class="max-w-[1600px] mx-auto">
     <div class="mb-6 flex justify-between items-center">
-      <div>
-          <h1 class="text-2xl font-bold text-gray-900">Manage Users</h1>
-          <p class="text-sm text-gray-600 mt-1">View and manage all registered users on the platform.</p>
-      </div>
-      
-      @if(auth()->user()->isSuperAdmin)
-      <a href="{{ route('admin.audit-trail') }}" 
-        class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
-          <i class="ph-fill ph-clipboard-text mr-2"></i>
-          View Audit Trail
-      </a>
-      @endif
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Manage Users</h1>
+            <p class="text-sm text-gray-600 mt-1">View and manage all registered users on the platform.</p>
+        </div>
+        
+        @if(auth()->user()->isSuperAdmin)
+        <a href="{{ route('admin.audit-trail') }}" 
+            class="inline-flex items-center justify-center
+                  px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors
+                  sm:px-4 sm:py-2 sm:rounded-lg
+                  xs:px-3 xs:py-3 xs:rounded-full xs:w-10 xs:h-10">
+            <i class="ph-fill ph-clipboard-text sm:mr-2"></i>
+            <span class="hidden sm:inline">View Audit Trail</span>
+        </a>
+        @endif
     </div>
 
     <!-- Global Alerts -->
@@ -64,22 +67,13 @@
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
         <div class="border-b border-gray-200">
             <nav class="flex overflow-x-auto" aria-label="Tabs">
-                <a href="{{ request()->fullUrlWithQuery(['status' => 'active']) }}"
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'all']) }}"
                     class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-                      {{ request('status') === 'active' || !request('status') ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    <i class="ph-fill ph-check-circle mr-2"></i>
-                    Active
-                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'active' || !request('status') ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\User::where('is_banned', false)->where('is_temporarily_banned', false)->count() }}
-                    </span>
-                </a>
-                <a href="{{ request()->fullUrlWithQuery(['status' => 'admin']) }}"
-                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-                      {{ request('status') === 'admin' ? 'border-purple-500 text-purple-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    <i class="ph-fill ph-shield-check mr-2"></i>
-                    Admin
-                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\User::where('isAdmin', true)->orWhere('isSuperAdmin', true)->count() }}
+                      {{ !request()->has('status') || request('status') === 'all' ? 'border-gray-500 text-gray-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-users mr-2"></i>
+                    All Users
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ !request()->has('status') || request('status') === 'all' ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\User::count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'verified']) }}"
@@ -89,6 +83,15 @@
                     Verified
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'verified' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600' }}">
                         {{ \App\Models\User::whereNotNull('email_verified_at')->count() }}
+                    </span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['status' => 'admin']) }}"
+                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+                      {{ request('status') === 'admin' ? 'border-purple-500 text-purple-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <i class="ph-fill ph-shield-check mr-2"></i>
+                    Admin
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ \App\Models\User::where('isAdmin', true)->orWhere('isSuperAdmin', true)->count() }}
                     </span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['status' => 'unverified']) }}"
@@ -116,15 +119,6 @@
                     Temporarily Banned
                     <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'temporarily_banned' ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-600' }}">
                         {{ \App\Models\User::where('is_temporarily_banned', true)->count() }}
-                    </span>
-                </a>
-                <a href="{{ request()->fullUrlWithQuery(['status' => 'all']) }}"
-                    class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
-                      {{ !request()->has('status') || request('status') === 'all' ? 'border-gray-500 text-gray-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    <i class="ph-fill ph-users mr-2"></i>
-                    All Users
-                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ !request()->has('status') || request('status') === 'all' ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ \App\Models\User::count() }}
                     </span>
                 </a>
             </nav>
@@ -369,6 +363,7 @@
       <form id="temporaryBanForm" method="POST" action="">
         @csrf
         @method('PATCH')
+
         <input type="hidden" name="user_id" id="temporaryBanUserId">
 
         <div class="mb-4">
@@ -668,6 +663,9 @@
           submitBtn.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Processing...';
           submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
         }
+        
+        // Don't prevent default - let form submit normally
+        // return true; // Remove this if present
       });
 
       // Handle confirmation modal forms

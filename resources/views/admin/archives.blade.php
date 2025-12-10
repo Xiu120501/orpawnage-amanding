@@ -62,6 +62,12 @@
             <i class="ph-fill ph-warning-circle mr-2"></i>
             Abuse/Stray Reports
           </a>
+          <a href="{{ route('archives', ['type' => 'bugs']) }}"
+            class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
+              {{ request('type') === 'bugs' ? 'border-gray-500 text-gray-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+            <i class="ph-fill ph-bug mr-2"></i>
+            Bug Reports
+          </a>
         </nav>
       </div>
     </div>
@@ -78,137 +84,133 @@
       {{ $items->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
     </div>
     
-    <div class="space-y-6">
+    <div class="space-y-3">
       @foreach($items as $item)
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
-        <!-- Item Header -->
-        <div class="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 p-4 sm:p-6">
-          <div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
+        <div class="p-4">
+          <div class="flex items-start gap-4">
             @if($type === 'pets')
             <a href="/services/{{ $item->slug }}/adoption-form" target="_blank"
-              class="flex-shrink-0 w-20 h-20 sm:w-32 sm:h-32 bg-gray-200 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow group mx-auto sm:mx-0">
+              class="flex-shrink-0 w-16 h-16 bg-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow group">
               <img src="{{ asset('storage/' . $item->image_path) }}" alt="{{ $item->pet_name }}"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
             </a>
             @endif
 
-            <div class="flex-1 min-w-0 w-full">
-              <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                <div class="min-w-0 flex-1">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex-1 min-w-0">
                   @if($type === 'pets')
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Pet Number</label>
-                      <p class="mt-1 text-sm text-gray-900 font-medium cursor-pointer hover:text-blue-600" 
-                        onclick="copyToClipboard('{{ $item->pet_number }}', this)"
-                        title="Click to copy">
-                        #{{ $item->pet_number }}
-                        <i class="ph-fill ph-copy text-xs ml-1"></i>
-                      </p>
-                    </div>
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Archive Reason</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ $item->archive_reason === 'Other' ? $item->archive_notes : $item->archive_reason }}</p>
-                    </div>
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Color</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ ucfirst($item->color) }}</p>
-                    </div>
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Reproductive Status</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ ucfirst($item->reproductive_status) }}</p>
-                    </div>
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Source</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ ucfirst($item->source) }}</p>
-                    </div>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                    <span class="font-medium text-gray-900 cursor-pointer hover:text-blue-600" 
+                      onclick="copyToClipboard('{{ $item->pet_number }}', this)"
+                      title="Click to copy">
+                      #{{ $item->pet_number }}
+                      <i class="ph-fill ph-copy text-xs ml-1"></i>
+                    </span>
+                    <span class="text-gray-600">{{ $item->archive_reason === 'Other' ? $item->archive_notes : $item->archive_reason }}</span>
+                    <span class="text-gray-500">{{ ucfirst($item->color) }}</span>
+                    <span class="text-gray-500">{{ ucfirst($item->reproductive_status) }}</span>
+                    <span class="text-gray-500">{{ ucfirst($item->source) }}</span>
                   </div>
                   @elseif($type === 'adoption')
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Transaction Number</label>
-                      <p class="mt-1 text-sm text-gray-900 font-medium cursor-pointer hover:text-blue-600 break-all" 
-                        onclick="copyToClipboard('{{ $item->transaction_number }}', this)"
-                        title="Click to copy">
-                        {{ $item->transaction_number }}
-                        <i class="ph-fill ph-copy text-xs ml-1"></i>
-                      </p>
+                  <div class="space-y-1">
+                    <div class="font-medium text-sm text-gray-900 cursor-pointer hover:text-blue-600 break-all" 
+                      onclick="copyToClipboard('{{ $item->transaction_number }}', this)"
+                      title="Click to copy">
+                      {{ $item->transaction_number }}
+                      <i class="ph-fill ph-copy text-xs ml-1"></i>
                     </div>
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Email</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ $item->email }}</p>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600">
+                      <span>{{ $item->email }}</span>
+                      <span>{{ $item->contact_number }}</span>
                     </div>
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Contact Number</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ $item->contact_number }}</p>
-                    </div>
-                    <div class="md:col-span-2">
-                      <label class="text-sm font-medium text-gray-600">Reason for Adoption</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ $item->reason_for_adoption }}</p>
-                    </div>
+                    <p class="text-sm text-gray-600 line-clamp-2">{{ $item->reason_for_adoption }}</p>
                   </div>
                   @elseif($type === 'surrender')
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Transaction Number</label>
-                      <p class="mt-1 text-sm text-gray-900 font-medium cursor-pointer hover:text-blue-600 break-all" 
-                        onclick="copyToClipboard('{{ $item->transaction_number }}', this)"
+                  <div class="space-y-1">
+                    <div class="font-medium text-sm text-gray-900 cursor-pointer hover:text-blue-600 break-all" 
+                      onclick="copyToClipboard('{{ $item->transaction_number }}', this)"
+                      title="Click to copy">
+                      {{ $item->transaction_number }}
+                      <i class="ph-fill ph-copy text-xs ml-1"></i>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600">
+                      <span>{{ $item->email }}</span>
+                      <span>{{ $item->contact_number }}</span>
+                    </div>
+                    <p class="text-sm text-gray-600 line-clamp-2">{{ $item->reason }}</p>
+                  </div>
+                  @elseif($type === 'bugs')
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="font-medium text-sm text-gray-900 cursor-pointer hover:text-blue-600" 
+                        onclick="copyToClipboard('#{{ $item->id }}', this)"
                         title="Click to copy">
-                        {{ $item->transaction_number }}
+                        #{{ $item->id }}
                         <i class="ph-fill ph-copy text-xs ml-1"></i>
-                      </p>
+                      </span>
+                      <span class="px-2 py-0.5 rounded-full text-xs font-semibold
+                        @if($item->previous_status === 'pending') bg-yellow-100 text-yellow-800
+                        @elseif($item->previous_status === 'in_progress') bg-blue-100 text-blue-800
+                        @else bg-green-100 text-green-800
+                        @endif">
+                        {{ ucfirst(str_replace('_', ' ', $item->previous_status)) }}
+                      </span>
+                      @if($item->screenshot_path)
+                      <span class="inline-flex items-center px-2 py-0.5 bg-orange-100 border border-orange-300 rounded text-xs text-orange-700">
+                        <i class="ph-fill ph-image mr-1"></i>Screenshot
+                      </span>
+                      @endif
                     </div>
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Email</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ $item->email }}</p>
+                    <div class="text-sm text-gray-600">
+                      @if($item->user)
+                        {{ $item->user->username }}
+                        @if($item->user->trashed())
+                          <span class="text-xs text-red-600">(Deleted User)</span>
+                        @endif
+                      @else
+                        Anonymous
+                        @if($item->email)
+                          ({{ $item->email }})
+                        @endif
+                      @endif
+                      @if($item->page_url)
+                        • <a href="{{ $item->page_url }}" target="_blank" class="text-blue-600 hover:text-blue-800">{{ Str::limit($item->page_url, 40) }}</a>
+                      @endif
                     </div>
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Contact Number</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ $item->contact_number }}</p>
-                    </div>
-                    <div class="md:col-span-2">
-                      <label class="text-sm font-medium text-gray-600">Reason for Surrender</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ $item->reason }}</p>
-                    </div>
+                    <p class="text-sm text-gray-600 line-clamp-2">{{ $item->description }}</p>
                   </div>
                   @else
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Report Number</label>
-                      <p class="mt-1 text-sm text-gray-900 font-medium cursor-pointer hover:text-blue-600 break-all" 
-                        onclick="copyToClipboard('{{ $item->report_number }}', this)"
-                        title="Click to copy">
-                        {{ $item->report_number }}
-                        <i class="ph-fill ph-copy text-xs ml-1"></i>
-                      </p>
+                  <div class="space-y-1">
+                    <div class="font-medium text-sm text-gray-900 cursor-pointer hover:text-blue-600 break-all" 
+                      onclick="copyToClipboard('{{ $item->report_number }}', this)"
+                      title="Click to copy">
+                      {{ $item->report_number }}
+                      <i class="ph-fill ph-copy text-xs ml-1"></i>
                     </div>
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">{{ $type === 'missing' ? 'Last Seen Date' : 'Incident Date' }}</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ $type === 'missing' ? \Carbon\Carbon::parse($item->last_seen_date)->format('M d, Y') : \Carbon\Carbon::parse($item->incident_date)->format('M d, Y') }}</p>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600">
+                      <span>{{ $type === 'missing' ? \Carbon\Carbon::parse($item->last_seen_date)->format('M d, Y') : \Carbon\Carbon::parse($item->incident_date)->format('M d, Y') }}</span>
+                      <span>{{ $type === 'missing' ? $item->last_seen_location : $item->incident_location }}</span>
                     </div>
-                    <div>
-                      <label class="text-sm font-medium text-gray-600">Location</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ $type === 'missing' ? $item->last_seen_location : $item->incident_location }}</p>
-                    </div>
-                    <div class="md:col-span-2">
-                      <label class="text-sm font-medium text-gray-600">Description</label>
-                      <p class="mt-1 text-sm text-gray-900">{{ $type === 'missing' ? $item->pet_description : $item->additional_notes }}</p>
-                    </div>
+                    <p class="text-sm text-gray-600 line-clamp-2 ">{{ $type === 'missing' ? $item->pet_description : $item->additional_notes }}</p>
                   </div>
                   @endif
-                  <div class="mt-4 text-xs sm:text-sm text-gray-600">
-                    <span><i class="ph-fill ph-calendar mr-1"></i>Archived: {{ \Carbon\Carbon::parse($item->updated_at)->format('M d, Y') }}</span>
+                  <div class="mt-2 text-xs text-gray-500">
+                    <i class="ph-fill ph-calendar mr-1"></i>{{ \Carbon\Carbon::parse($item->updated_at)->format('M d, Y') }}
                   </div>
                 </div>
 
-                <div class="flex gap-2">
+                <div class="flex gap-2 flex-shrink-0">
                   <button onclick="openRestoreModal('{{ $type }}', '{{ $item->id }}')"
-                    class="px-4 py-2 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors text-sm font-medium">
-                    <i class="ph-fill ph-arrow-counter-clockwise mr-1"></i>Unarchive
+                    class="px-3 py-1.5 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors text-sm font-medium"
+                    title="Unarchive">
+                    <i class="ph-fill ph-arrow-counter-clockwise"></i>
                   </button>
                   <button onclick="openDeleteModal('{{ $type }}', '{{ $item->id }}')"
-                    class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm font-medium">
-                    <i class="ph-fill ph-trash mr-1"></i>Delete
+                    class="px-3 py-1.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm font-medium"
+                    title="Delete">
+                    <i class="ph-fill ph-trash"></i>
                   </button>
                 </div>
               </div>
@@ -316,7 +318,7 @@
           
           // Set appropriate message based on what was copied
           if (text.startsWith('PET') || text.match(/^#?\d+$/)) {
-            toastMessage.textContent = text.startsWith('#') ? 'Pet number copied!' : 'Number copied!';
+            toastMessage.textContent = text.startsWith('#') ? 'Report ID copied!' : 'Number copied!';
           } else if (text.includes('-')) {
             toastMessage.textContent = 'Transaction/Report number copied!';
           } else {

@@ -33,9 +33,9 @@
             <h1 class="text-3xl font-bold mb-4 text-yellow-400">
               Explore Our Services
             </h1>
-            <p
-              class="text-lg/10 mt-10 mx-auto max-w-[700px] tracking-widest drop-shadow-md bg-black/20 px-4 py-2 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center border border-white/20">
-              We offer the best services.</p>
+            <p class="text-sm md:text-lg/10 mt-10 mx-auto max-w-[700px] tracking-widest drop-shadow-md bg-black/20 px-4 py-2 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center border border-white/20">
+              We offer the best services.
+            </p>
           </div>
         </div>
       </div>
@@ -54,8 +54,7 @@
                 <span class="glowing-border"></span>
               </span>
             </h1>
-            <p
-              class="text-lg/10 mt-10 mx-auto max-w-[700px] tracking-widest drop-shadow-md bg-black/20 px-4 py-2 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center border border-white/20">
+            <p class="text-sm md:text-lg/10 mt-10 mx-auto max-w-[700px] tracking-widest drop-shadow-md bg-black/20 px-4 py-2 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center border border-white/20">
               Pet Adoption & Animal Welfare Services
             </p>
             <div class="mt-8 flex flex-row flex-wrap justify-center gap-2 md:gap-4 relative z-40 carousel-content">
@@ -123,8 +122,7 @@
             <h1 class="text-4xl font-bold mb-4 text-yellow-400">
               Join Us Today
             </h1>
-            <p
-              class="text-lg/10 mt-10 mx-auto max-w-[700px] tracking-widest drop-shadow-md bg-black/20 px-4 py-2 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center border border-white/20">
+            <p class="text-sm md:text-lg/10 mt-10 mx-auto max-w-[700px] tracking-widest drop-shadow-md bg-black/20 px-4 py-2 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-center flex justify-center items-center border border-white/20">
               Become a part of our community.
             </p>
           </div>
@@ -184,7 +182,7 @@
           <h2 class="text-4xl font-bold mb-4 text-black">What We Do</h2>
           <div class="w-20 h-1 bg-orange-400 rounded-full mt-1"></div>
         </div>
-        <div class="text-lg/10 text-justify">
+        <div class="text-sm/10 sm:text-lg/10 text-justify">
           <p class="leading-relaxed">
             At OrPAWnage, we believe that every animal deserves a loving
             home. Our mission is to rescue, protect, and find forever homes
@@ -223,7 +221,7 @@
         <h2 class="text-3xl font-bold text-black">
           <i class="ph-fill ph-paw-print mr-2 text-orange-400"></i>Featured Pets
         </h2>
-        <a href="/featured-pets"
+        <a href="/services/adopt-a-pet"
           class="flex items-center text-orange-400 hover:text-yellow-400 transition-colors duration-300">
           Show More <i class="ph-fill ph-arrow-right ml-1"></i>
         </a>

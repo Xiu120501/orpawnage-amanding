@@ -28,12 +28,12 @@ class UserBannedNotification extends Notification
         return ['mail'];
     }
 
-    // UserBannedNotification.php
     public function toMail($notifiable)
     {
         $mail = (new MailMessage)
             ->subject('Your Account Has Been Banned')
-            ->line('Your account has been banned from OrPAWnage.');
+            ->line('Your account has been banned from OrPAWnage.')
+            ->line('Any pending applications or reports in your account are automatically rejected.');
 
         if ($this->user->ban_reason) {
             $mail->line('Reason: ' . $this->user->ban_reason);

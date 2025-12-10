@@ -65,7 +65,7 @@
 
         <!-- Info Banner -->
         <div class="mb-8 p-4 bg-white border border-orange-200 rounded-xl shadow-sm" id="pets">
-          <div class="flex items-start gap-3">
+          <div class="flex items-center gap-3">
             <div class="flex-shrink-0 h-10 w-10 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
               <i class="ph-fill ph-megaphone"></i>
             </div>

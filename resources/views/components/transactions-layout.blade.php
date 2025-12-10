@@ -144,9 +144,11 @@
         return new Set(Array.isArray(arr) ? arr : []);
       } catch (e) { return new Set(); }
     }
+    
     function persistShownKeys(set) {
       try { sessionStorage.setItem(SHOWN_KEYS_STORAGE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
     }
+    
     const shownKeys = restoreShownKeys();
 
     function loadNotifications() {
@@ -157,6 +159,7 @@
         return Array.isArray(arr) ? arr : [];
       } catch (e) { return []; }
     }
+    
     function saveNotifications(list) {
       try { 
         localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(list)); 
@@ -197,13 +200,11 @@
       return `${update.type}:${update.id}:${ts}:${status}:${action}`;
     }
 
-    // Generate notification title based on update type and status
-    // Check if this is a repost (created_at was updated but status unchanged)
     function isRepost(update) {
       return update && 
-             update.is_repost === true || 
-             update.reposted === true ||
-             (update.type === 'missing' && update.action === 'repost');
+            update.is_repost === true || 
+            update.reposted === true ||
+            (update.type === 'missing' && update.action === 'repost');
     }
 
     function generateNotificationTitle(update) {
@@ -211,7 +212,6 @@
       const status = (update.status || '').toLowerCase();
       const number = update.number || update.id || '';
 
-      // Handle reposted missing pet
       if (isRepost(update)) {
         if (type === 'missing') {
           return `Missing pet report ${number} has been reposted`;
@@ -219,34 +219,45 @@
         return `Report ${number} has been reposted`;
       }
 
-      // Handle pet card attachment
       if (update.pet_card_available) {
         return `Pet card attached to application ${number}`;
       }
 
-      // Default title format
       const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
       const statusLabel = (update.status || '').replace(/_/g, ' ');
       return `${typeLabel} ${number} updated: ${statusLabel}`;
     }
 
-    // Get toast border color based on status
     function getToastBorderColor(update) {
-      // Check for repost first
       if (isRepost(update)) return '#8B5CF6'; // Purple for reposted
       
       const s = (update.status || '').toLowerCase();
       const colors = {
         'found': '#3B82F6',          // Blue
         'picked up': '#10B981',      // Green
+        'completed': '#10B981',      // Green
         'approved': '#10B981',       // Green
         'action taken': '#10B981',   // Green
         'rejected': '#EF4444',       // Red
         'cancelled': '#6B7280',      // Gray
         'pending': '#F59E0B',        // Yellow/Amber
-        'to be scheduled': '#F59E0B' // Yellow/Amber
+        'to be confirmed': '#F59E0B', // Yellow/Amber
+        'confirmed': '#3B82F6',      // Blue
+        'to be scheduled': '#8B5CF6', // Purple
+        'adoption on-going': '#06B6D4', // Cyan
+        'surrender on-going': '#06B6D4', // Cyan
       };
       return colors[s] || '#4F46E5'; // Default indigo
+    }
+
+    function getRouteForType(type) {
+      const routes = {
+        'adoption': '/transactions/adoption-status',
+        'surrender': '/transactions/surrender-status',
+        'missing': '/transactions/missing-status',
+        'abuse': '/transactions/abused-status'
+      };
+      return routes[type] || '/transactions';
     }
 
     function showToast(update) {
@@ -263,28 +274,28 @@
         if (!container) {
           container = document.createElement('div');
           container.id = 'transaction-alerts';
-          container.className = 'fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none';
+          container.className = 'fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none';
+          container.style.width = 'min(92vw, 520px)';
           document.body.appendChild(container);
         }
 
         const el = document.createElement('div');
-        el.className = 'pointer-events-auto w-full max-w-md bg-white border rounded-lg shadow-lg flex items-start gap-3 px-4 py-3';
+        el.className = 'pointer-events-auto w-full max-w-md bg-white border rounded-lg shadow-lg flex items-start gap-3 px-4 py-3 animate-slide-in';
         el.style.borderLeft = `4px solid ${getToastBorderColor(update)}`;
 
         const icon = document.createElement('div');
         icon.className = 'flex-shrink-0 mt-0.5';
         
-        // Use different icon for reposted
-        const isReposted = isRepost(update);
         let iconSvg = '<svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0 1 18 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5" stroke="#4F46E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         
-        if (isReposted) {
+        if (isRepost(update)) {
           iconSvg = '<svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke="#8B5CF6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         }
         icon.innerHTML = iconSvg;
 
         const content = document.createElement('div');
         content.className = 'flex-1 min-w-0';
+        
         const title = document.createElement('div');
         title.className = 'text-sm font-semibold text-gray-900';
         title.textContent = generateNotificationTitle(update);
@@ -292,7 +303,7 @@
         const meta = document.createElement('div');
         meta.className = 'text-xs text-gray-500';
         const tsMs = updateTsMs(update);
-        meta.textContent = tsMs ? new Date(tsMs).toLocaleString() : (update.updated_at ? new Date(update.updated_at).toLocaleString() : new Date().toLocaleString());
+        meta.textContent = tsMs ? new Date(tsMs).toLocaleString() : new Date().toLocaleString();
 
         content.appendChild(title);
         content.appendChild(meta);
@@ -300,12 +311,15 @@
         const actions = document.createElement('div');
         actions.className = 'flex items-center gap-2 ml-3';
 
-        const refreshBtn = document.createElement('button');
-        refreshBtn.className = 'inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-800 hover:bg-gray-100';
-        refreshBtn.title = 'Refresh page';
-        refreshBtn.innerHTML = '<i class="ph ph-arrows-clockwise"></i>';
-        refreshBtn.addEventListener('click', () => window.location.reload());
-        actions.appendChild(refreshBtn);
+        const viewBtn = document.createElement('button');
+        viewBtn.className = 'inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-800 hover:bg-gray-100';
+        viewBtn.title = 'View';
+        viewBtn.innerHTML = '<i class="ph ph-arrow-right"></i>';
+        viewBtn.addEventListener('click', () => {
+          const route = getRouteForType(update.type);
+          window.location.href = route;
+        });
+        actions.appendChild(viewBtn);
 
         const closeBtn = document.createElement('button');
         closeBtn.className = 'inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100';
@@ -320,7 +334,9 @@
         container.appendChild(el);
 
         setTimeout(() => { try { el.remove(); } catch (e) {} }, 10000);
-      } catch (e) {}
+      } catch (e) {
+        console.error('Toast error:', e);
+      }
     }
 
     function persistNotification(update, extra = {}) {
@@ -351,8 +367,11 @@
         };
 
         list.unshift(item);
+        if (list.length > 250) list.splice(250);
         saveNotifications(list);
-      } catch (e) {}
+      } catch (e) {
+        console.error('Persist notification error:', e);
+      }
     }
 
     async function seedNotificationsFromServer() {
@@ -401,7 +420,9 @@
 
         if (list.length > 250) list = list.slice(0, 250);
         saveNotifications(list);
-      } catch (e) {}
+      } catch (e) {
+        console.error('Seed notifications error:', e);
+      }
     }
 
     function applyUpdateToCard(update) {
@@ -428,13 +449,14 @@
           }
         } catch (e) {}
 
-        // Status mapping (removed 'reposted' since it's not a status)
         const map = {
           'to be confirmed': { text: 'Waiting', classes: 'bg-orange-100 text-orange-700' },
           'confirmed': { text: 'Confirmed', classes: 'bg-blue-100 text-blue-700' },
           'to be scheduled': { text: 'Schedule', classes: 'bg-yellow-100 text-yellow-700' },
           'adoption on-going': { text: 'On-going', classes: 'bg-indigo-100 text-indigo-700' },
+          'surrender on-going': { text: 'On-going', classes: 'bg-indigo-100 text-indigo-700' },
           'picked up': { text: 'Adopted', classes: 'bg-green-100 text-green-700' },
+          'completed': { text: 'Completed', classes: 'bg-green-100 text-green-700' },
           'rejected': { text: 'Rejected', classes: 'bg-red-100 text-red-700' },
           'cancelled': { text: 'Cancelled', classes: 'bg-gray-100 text-gray-700' },
           'pending': { text: 'Pending', classes: 'bg-yellow-100 text-yellow-700' },
@@ -461,7 +483,9 @@
           rightColumn.appendChild(ts);
         }
         ts.textContent = 'Updated ' + (update.updated_at_ms ? new Date(update.updated_at_ms).toLocaleString() : (update.updated_at ? new Date(update.updated_at).toLocaleString() : new Date().toLocaleString()));
-      } catch (e) {}
+      } catch (e) {
+        console.error('Apply update to card error:', e);
+      }
     }
 
     async function deleteNotificationFromServer(notificationId) {
@@ -493,9 +517,7 @@
       } catch (e) { console.error('Failed to clear notifications from server:', e); }
     }
 
-    // Get icon for notification based on type/status
     function getNotificationIcon(notif) {
-      // Check for repost
       if (notif.is_repost || notif.reposted || notif.action === 'repost') {
         return '<i class="ph ph-arrows-clockwise text-purple-600"></i>';
       }
@@ -536,26 +558,18 @@
         btn.innerHTML = '<i class="ph ph-bell text-lg"></i>';
 
         const badge = document.createElement('span');
-        badge.className = 'txn-bell-badge hidden inline-flex items-center justify-center bg-red-600 text-white text-xs font-semibold px-2.5 py-0.5 rounded-full shadow-sm';
+        badge.className = 'txn-bell-badge inline-flex items-center justify-center bg-red-600 text-white text-xs font-semibold px-2.5 py-0.5 rounded-full shadow-sm';
         badge.style.position = 'absolute';
         badge.style.top = '6px';
         badge.style.right = '6px';
         badge.style.transform = 'translate(35%, -35%)';
+        badge.style.display = 'none';
         badge.setAttribute('aria-hidden', 'true');
         badge.textContent = '0';
 
         const dropdown = document.createElement('div');
         dropdown.className = 'txn-bell-dropdown bg-white border rounded-lg shadow-lg hidden';
-        dropdown.style.position = 'absolute';
-        dropdown.style.top = '110%';
-        dropdown.style.right = '0px';
-        dropdown.style.marginTop = '0.5rem';
-        dropdown.style.zIndex = 9999;
-        dropdown.style.boxSizing = 'border-box';
-        dropdown.style.padding = '0';
-        dropdown.style.width = 'min(89vw, 520px)';
-        dropdown.style.maxHeight = '60vh';
-        dropdown.style.overflow = 'auto';
+        dropdown.style.cssText = 'position:absolute;top:110%;right:0px;margin-top:0.5rem;z-index:9999;padding:0;width:min(89vw,520px);max-height:60vh;overflow:auto';
 
         dropdown.innerHTML = `
           <div class="flex items-center justify-between p-3 border-b">
@@ -584,11 +598,11 @@
           const list = loadNotifications();
           const unread = list.filter(n => !n.seen).length;
           if (unread > 0) { 
-            badge.classList.remove('hidden'); 
+            badge.style.display = 'inline-flex';
             badge.textContent = String(unread); 
             badge.setAttribute('aria-label', `${unread} unread notifications`); 
           } else { 
-            badge.classList.add('hidden'); 
+            badge.style.display = 'none';
             badge.textContent = '0'; 
             badge.removeAttribute('aria-label'); 
           }
@@ -597,6 +611,7 @@
         function renderList() {
           const list = loadNotifications();
           listEl.innerHTML = '';
+          
           if (!list.length) {
             const empty = document.createElement('div');
             empty.className = 'text-sm text-gray-600 p-3';
@@ -626,14 +641,13 @@
             `;
 
             if (!n.seen) node.classList.add('bg-blue-50');
-            listEl.appendChild(node);
-          });
 
-          listEl.querySelectorAll('.txn-clear-btn').forEach(b => {
-            b.addEventListener('click', async (ev) => {
+            // Add click handler for clearing notification
+            const clearBtn = node.querySelector('.txn-clear-btn');
+            clearBtn.addEventListener('click', async (ev) => {
               ev.stopPropagation();
-              const key = b.getAttribute('data-key');
-              const notificationId = b.getAttribute('data-notification-id');
+              const key = clearBtn.getAttribute('data-key');
+              const notificationId = clearBtn.getAttribute('data-notification-id');
               
               if (notificationId) {
                 await deleteNotificationFromServer(notificationId);
@@ -646,20 +660,14 @@
               renderList();
               renderCount();
             });
-          });
 
-          listEl.querySelectorAll('.txn-notification').forEach((node, idx) => {
+            // Add click handler for navigation
             node.addEventListener('click', () => {
-              const list = loadNotifications();
-              const n = list[idx];
-              if (!n) return;
-              let path = '/transactions';
-              if (n.type === 'adoption') path = '/transactions/adoption-status';
-              else if (n.type === 'surrender') path = '/transactions/surrender-status';
-              else if (n.type === 'missing') path = '/transactions/missing-status';
-              else if (n.type === 'abuse') path = '/transactions/abused-status';
-              window.open(path, '_blank');
+              const route = getRouteForType(n.type);
+              window.location.href = route;
             });
+
+            listEl.appendChild(node);
           });
         }
 
@@ -695,9 +703,19 @@
           }
         });
 
+        // Listen for notification updates
+        window.addEventListener('transactions:notifications-updated', () => {
+          renderCount();
+        });
+
+        // Initial render
         renderCount();
+        
         return { root, btn, badge, dropdown, renderCount, renderList };
-      } catch (e) { return null; }
+      } catch (e) { 
+        console.error('Bell init error:', e);
+        return null; 
+      }
     };
 
     async function poll() {
@@ -710,7 +728,10 @@
         });
 
         if (!res.ok) {
-          if (res.status === 401 || res.status === 403) { clearInterval(pollInterval); return; }
+          if (res.status === 401 || res.status === 403) { 
+            clearInterval(pollInterval); 
+            return; 
+          }
           return;
         }
 
@@ -728,11 +749,7 @@
               persistNotification(u, {});
               applyUpdateToCard(u);
             } catch (e) {
-              if (!isPetCardRemoval(u) && (u.status || '').toLowerCase() !== 'archived') {
-                showToast(u);
-                persistNotification(u);
-                applyUpdateToCard(u);
-              }
+              console.error('Update processing error:', e);
             }
           });
         }
@@ -744,12 +761,16 @@
         } else {
           lastChecked = new Date().toISOString();
         }
-      } catch (err) {}
+      } catch (err) {
+        console.error('Poll error:', err);
+      }
     }
+
+    let pollInterval;
 
     (async function init() {
       await seedNotificationsFromServer();
-      const pollInterval = setInterval(poll, 1000);
+      pollInterval = setInterval(poll, 1000);
       setTimeout(poll, 250);
       window.addEventListener('pagehide', function () { clearInterval(pollInterval); }, { once: true });
     })();

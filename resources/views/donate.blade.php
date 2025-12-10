@@ -86,7 +86,15 @@
           </p>
           <p class="flex items-center mt-3 text-sm md:text-base">
             <i class="ph-fill ph-clock text-orange-500 mr-2"></i>
-            Mon-Fri: 8AM-5PM (Weekends by appointment)
+            Mon-Fri: 8AM-5PM
+          </p>
+          <p class="flex items-center mt-3 text-sm md:text-base">
+            <i class="ph-fill ph-phone text-orange-500 mr-2"></i>
+            0912-345-6789
+          </p>
+          <p class="flex items-center mt-3 text-sm md:text-base">
+            <i class="ph-fill ph-envelope text-orange-500 mr-2"></i>
+            orpawnagedevelopers@gmail.com
           </p>
         </div>
       </div>

@@ -45,6 +45,11 @@ class MissingPetStatusNotification extends Notification implements ShouldQueue
       ->greeting('Hello ' . $notifiable->full_name . ',')
       ->line('**Report Number:** ' . $reportNumber)
       ->line('**Pet Name:** ' . $report->pet_name)
+      ->line('**Species:** ' . ucfirst($this->report->pet_species ?? 'Other'))
+      ->line('**Age:** ' . ($report->pet_age ?? 'Not specified'))
+      ->line('**Sex:** ' . ucfirst($report->pet_sex ?? 'Unknown'))
+      ->line('**Breed:** ' . ($report->pet_breed ?? 'Not specified'))
+      ->line('**Color/Markings:** ' . ($report->pet_color ?? 'Not specified'))
       ->line('**Last Seen:** ' . $report->last_seen_location . ' on ' . \Carbon\Carbon::parse($report->last_seen_date)->format('F j, Y'));
 
     switch ($status) {
@@ -82,7 +87,7 @@ class MissingPetStatusNotification extends Notification implements ShouldQueue
           ->line('• **Repost every 5 days:** Keep your report at the top of our listings')
           ->line('• **Mark as Found:** Update the status once your pet is reunited with you')
           ->line('')
-          ->action('View Your Post', url('/missing-pets/' . $report->slug))
+          ->action('View Your Post', url('/missing-pets-browse/' . $report->slug))
           ->line('')
           ->line('**Additional Reach:**')
           ->line('We recommend posting your missing pet information on the Orpawnage Facebook page for broader community reach.')

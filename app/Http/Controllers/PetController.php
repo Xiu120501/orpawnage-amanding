@@ -20,7 +20,7 @@ class PetController extends Controller
 {
     use Auditable;
 
-    const MAX_IMAGE_SIZE = 200; // KB
+    const MAX_IMAGE_SIZE = 10240; // KB
     const MAX_IMAGE_WIDTH = 800;
     const MAX_IMAGE_HEIGHT = 800;
 
@@ -234,10 +234,10 @@ class PetController extends Controller
                 Notification::send($users, new NewPetAdded($pet));
             });
 
-        return redirect()->back()->with([
-            'add_success' => '<a class="text-blue-500" target="_blank" href="/services/' . $pet->slug . '/adoption-form">#' . $pet->pet_number . '</a>',
-            'modal_open' => null,
-        ]);
+        return redirect()->back()->with(
+            'add_success',
+            '<a class="text-blue-500" target="_blank" href="/services/' . $pet->slug . '/adoption-form">#' . $pet->pet_number . '</a>'
+        );
     }
 
     public function update(Request $request, Pet $pet)
@@ -363,12 +363,10 @@ class PetController extends Controller
             $request
         );
 
-        return redirect()->to(url()->previous())
-            ->with([
-                'edit_pet_id' => $pet->id,
-                'edit_success' => '<a target="_blank" class="text-blue-500" href="/services/' . $pet->slug . '/adoption-form">#' . $validated['pet_number'] . '</a>',
-                'modal_open' => null,
-            ]);
+        return redirect()->back()->with(
+            'edit_success',
+            '<a target="_blank" class="text-blue-500" href="/services/' . $pet->slug . '/adoption-form">#' . $validated['pet_number'] . '</a>'
+        );
     }
 
     public function archive(Request $request, Pet $pet)
@@ -444,10 +442,10 @@ class PetController extends Controller
         );
 
         $successMessage = $rejectedCount > 0
-            ? "Pet archived successfully. {$rejectedCount} pending application(s) have been rejected and notifications sent."
-            : "Pet archived successfully.";
+            ? "Pet #{$pet->pet_number} archived successfully. {$rejectedCount} pending application(s) have been rejected and notifications sent."
+            : "Pet #{$pet->pet_number} archived successfully.";
 
-        return back()->with('success', $successMessage);
+        return redirect()->back()->with('archive_success', $successMessage);
     }
 
     /**

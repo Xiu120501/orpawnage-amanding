@@ -54,13 +54,10 @@ class BugReportController extends Controller
     public function index(Request $request)
     {
         // Include trashed reports AND trashed users
-        $query = BugReport::withTrashed() // Add this to include soft-deleted reports
-            ->with(['user' => function ($query) {
-                $query->withTrashed(); // Include soft deleted users
-            }])
+        $query = BugReport::where('status', '!=', 'archived') // Exclude archived
             ->orderBy('created_at', 'desc');
 
-        // Status filter - only apply if a specific status is selected (not empty and not "all")
+        // Status filter - only apply if a specific status is selected
         if ($request->has('status') && $request->status !== '' && $request->status !== null) {
             $query->where('status', $request->status);
         }
@@ -83,6 +80,65 @@ class BugReportController extends Controller
         $bugReports = $query->paginate(15);
 
         return view('admin.bug-reports', compact('bugReports'));
+    }
+
+    public function archive(Request $request)
+    {
+        $request->validate([
+            'bug_report_id' => 'required|exists:bug_reports,id'
+        ]);
+
+        $bugReport = BugReport::findOrFail($request->bug_report_id);
+
+        if ($bugReport->status === 'archived') {
+            return redirect()->back()->with('error', 'Bug report is already archived.');
+        }
+
+        $oldStatus = $bugReport->status;
+        $bugReport->update([
+            'previous_status' => $bugReport->status,
+            'status' => 'archived'
+        ]);
+
+        // Record audit trail
+        $this->recordAuditTrail(
+            'archive_bug_report',
+            "Archived bug report #{$bugReport->id}",
+            [
+                'bug_report_id' => $bugReport->id,
+                'old_status' => $oldStatus,
+                'new_status' => 'archived'
+            ],
+            $request
+        );
+
+        return redirect()->back()->with('success', 'Bug report archived successfully.');
+    }
+
+    public function destroy(BugReport $bugReport)
+    {
+        // Only allow deletion if already archived
+        if ($bugReport->status !== 'archived') {
+            return redirect()->back()->with('error', 'Bug report must be archived before deletion.');
+        }
+
+        if ($bugReport->screenshot_path) {
+            Storage::disk('public')->delete($bugReport->screenshot_path);
+        }
+
+        // Record audit trail before deletion
+        $this->recordAuditTrail(
+            'delete_bug_report',
+            "Deleted bug report #{$bugReport->id}",
+            [
+                'bug_report_id' => $bugReport->id,
+                'description_preview' => substr($bugReport->description, 0, 100) . (strlen($bugReport->description) > 100 ? '...' : '')
+            ]
+        );
+
+        $bugReport->delete();
+
+        return redirect()->back()->with('success', 'Bug report deleted successfully!');
     }
 
     public function updateStatus(Request $request, BugReport $bugReport)
@@ -165,26 +221,5 @@ class BugReportController extends Controller
         );
 
         return redirect()->back()->with('success', 'Admin note added successfully.');
-    }
-
-    public function destroy(BugReport $bugReport)
-    {
-        if ($bugReport->screenshot_path) {
-            Storage::disk('public')->delete($bugReport->screenshot_path);
-        }
-
-        $bugReport->delete();
-
-        // Record audit trail
-        $this->recordAuditTrail(
-            'delete_bug_report',
-            "Deleted bug report #{$bugReport->id}",
-            [
-                'bug_report_id' => $bugReport->id,
-                'description_preview' => substr($bugReport->description, 0, 100) . (strlen($bugReport->description) > 100 ? '...' : '')
-            ]
-        );
-
-        return redirect()->back()->with('success', 'Bug report deleted successfully!');
     }
 }

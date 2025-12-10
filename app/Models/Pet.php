@@ -26,7 +26,7 @@ class Pet extends Model
 
     public function adoptionApplication()
     {
-        return $this->hasMany(AdoptionApplication::class);
+        return $this->hasOne(\App\Models\AdoptionApplication::class, 'pet_id', 'id');
     }
 
     protected static function booted()

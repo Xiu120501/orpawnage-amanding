@@ -15,7 +15,7 @@ class GalleryController extends Controller
 
   use Auditable;
 
-  const MAX_IMAGE_SIZE = 200; // KB
+  const MAX_IMAGE_SIZE = 10240; // KB
   const MAX_IMAGE_WIDTH = 800;
   const MAX_IMAGE_HEIGHT = 800;
 

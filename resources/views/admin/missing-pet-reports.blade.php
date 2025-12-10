@@ -245,43 +245,73 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-                  <div>
-                    <span class="text-gray-500">Pet Name:</span>
-                    <span class="text-gray-900 font-medium ml-1">{{ ucfirst($report->pet_name) }}</span>
-                  </div>
-                  <div>
-                    <span class="text-gray-500">Owner:</span>
-                    <div class="inline-flex items-center gap-2 flex-wrap">
-                      <span class="text-gray-900 ml-1">{{ ucwords(strtolower($report->owner_name)) }}</span>
-                      @if($report->isUserDeleted ?? false)
-                        <span class="inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-full {{ $report->userDeletedBadge }}">
-                          <i class="ph-fill ph-user-minus mr-1"></i>Deleted
-                        </span>
-                      @endif
+                    <div>
+                        <span class="text-gray-500">Pet Name:</span>
+                        <span class="text-gray-900 font-medium ml-1">{{ ucfirst($report->pet_name) }}</span>
                     </div>
-                  </div>
-                  <div>
-                    <span class="text-gray-500">Contact:</span>
-                    <span class="text-gray-900 ml-1">{{ $report->contact_no }}</span>
-                  </div>
-                  <div>
-                    <span class="text-gray-500">Last Seen:</span>
-                    <span class="text-gray-900 ml-1">{{ $report->last_seen_date->format('M d, Y') }}</span>
-                  </div>
-                  <div class="col-span-1 sm:col-span-2">
-                    <span class="text-gray-500">Location:</span>
-                    <span class="text-gray-900 ml-1">{{ $report->last_seen_location }}</span>
-                  </div>
-                  <div class="col-span-1 sm:col-span-2">
-                    <span class="text-gray-500">Reported:</span>
-                    <span class="text-gray-900 ml-1">{{ $report->created_at->format('M d, Y') }} <span class="text-gray-500 text-xs">({{ $report->created_at->diffForHumans() }})</span></span>
-                  </div>
-                  @if($report->status === 'approved' && $report->last_reposted_at)
-                  <div class="col-span-1 sm:col-span-2">
-                    <span class="text-gray-500">Last Reposted:</span>
-                    <span class="text-gray-900 ml-1">{{ $report->last_reposted_at->format('M d, Y') }} <span class="text-gray-500 text-xs">({{ $report->last_reposted_at->diffForHumans() }})</span></span>
-                  </div>
-                  @endif
+                    
+                    <div>
+                        <span class="text-gray-500">Species:</span>
+                        <span class="text-gray-900 ml-1">
+                            @if($report->pet_species == 'dog')
+                                <i class="ph-fill ph-dog text-amber-600 text-sm"></i> Dog
+                            @elseif($report->pet_species == 'cat')
+                                <i class="ph-fill ph-cat text-gray-600 text-sm"></i> Cat
+                            @else
+                                <i class="ph-fill ph-paw-print text-orange-500 text-sm"></i> Other
+                            @endif
+                        </span>
+                    </div>
+                    
+                    <div>
+                        <span class="text-gray-500">Age:</span>
+                        <span class="text-gray-900 ml-1">{{ $report->pet_age ?? 'Not specified' }}</span>
+                    </div>
+                    
+                    <div>
+                        <span class="text-gray-500">Sex:</span>
+                        <span class="text-gray-900 ml-1">
+                            @if($report->pet_sex == 'male')
+                                <i class="ph-fill ph-gender-male text-blue-500 text-sm"></i> Male
+                            @elseif($report->pet_sex == 'female')
+                                <i class="ph-fill ph-gender-female text-pink-500 text-sm"></i> Female
+                            @else
+                                Unknown
+                            @endif
+                        </span>
+                    </div>
+                    
+                    <div>
+                        <span class="text-gray-500">Breed:</span>
+                        <span class="text-gray-900 ml-1">{{ $report->pet_breed ?? 'Not specified' }}</span>
+                    </div>
+                    
+                    <div>
+                        <span class="text-gray-500">Color/Markings:</span>
+                        <span class="text-gray-900 ml-1">{{ $report->pet_color ?? 'Not specified' }}</span>
+                    </div>
+                    
+                    <div>
+                        <span class="text-gray-500">Owner:</span>
+                        <div class="inline-flex items-center gap-2 flex-wrap">
+                            <span class="text-gray-900 ml-1">{{ ucwords(strtolower($report->owner_name)) }}</span>
+                            @if($report->isUserDeleted ?? false)
+                                <span class="inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-full {{ $report->userDeletedBadge }}">
+                                    <i class="ph-fill ph-user-minus mr-1"></i>Deleted
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <span class="text-gray-500">Contact:</span>
+                        <span class="text-gray-900 ml-1">{{ $report->contact_no }}</span>
+                    </div>
+                    
+                    <div>
+                        <span class="text-gray-500">Email:</span>
+                        <span class="text-gray-900 ml-1">{{ $report->user->email }}</span>
+                    </div>
                 </div>
 
                 @if($report->status === 'rejected' && $report->reject_reason)
@@ -354,8 +384,8 @@
                 <div class="space-y-2 text-sm">
                   <div class="flex items-start">
                     <span class="text-gray-500 w-24 flex-shrink-0">Message:</span>
-                    <div class="text-gray-900 formatted-content">
-                      {!! \App\Helpers\TextHelper::formatText($report->pet_description) !!}
+                    <div class="text-gray-900 whitespace-pre-line font-sans">
+                      {{ $report->pet_description }}
                     </div>
                   </div>
                   

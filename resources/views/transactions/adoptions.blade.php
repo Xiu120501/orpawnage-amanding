@@ -490,6 +490,10 @@
                     <span class="text-gray-900">{{ $application->citizenship }}</span>
                   </div>
                   <div class="flex items-start">
+                    <span class="text-gray-500 w-20 flex-shrink-0">Occupation:</span>
+                    <span class="text-gray-900">{{ $application->occupation ?? 'Not specified' }}</span>
+                  </div>
+                  <div class="flex items-start">
                     <span class="text-gray-500 w-20 flex-shrink-0">Status:</span>
                     <span class="text-gray-900">{{ $application->civil_status }}</span>
                   </div>
@@ -542,6 +546,24 @@
               class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-center">
               <i class="ph-fill ph-image mr-1"></i>View ID
             </button>
+
+            @if(($application->status === 'picked up' || $application->previous_status === 'picked up'))
+            <div class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded text-xs font-medium">
+              <i class="ph-fill ph-check-circle mr-1"></i>Adopted on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
+            </div>
+            @endif
+
+            @if(($application->status === 'rejected' || $application->previous_status === 'rejected'))
+            <div class="inline-flex items-center px-3 py-1.5 bg-red-100 text-red-700 rounded text-xs font-medium">
+              <i class="ph-fill ph-x-circle mr-1"></i>Rejected on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
+            </div>
+            @endif
+
+            @if(($application->status === 'cancelled' || $application->previous_status === 'cancelled'))
+            <div class="inline-flex items-center px-3 py-1.5 bg-red-100 text-red-700 rounded text-xs font-medium">
+              <i class="ph-fill ph-x-circle mr-1"></i>Cancelled on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
+            </div>
+            @endif
             
             @if($application->status === 'picked up' && $application->pet_card_path)
             <a href="{{ route('adoption.pet-card.download', ['application' => $application->id]) }}?t={{ time() }}" 
@@ -922,5 +944,148 @@
       const timestamp = Date.now();
       element.href = `${baseUrl}?t=${timestamp}`;
     }    
+
+    // Add this to the existing adoptions.blade.php script section
+
+const RESEND_COOLDOWN_DURATION = 60; // seconds
+const RESEND_COOLDOWN_PREFIX = 'adoption_resend_cooldown_';
+
+let resendCooldownIntervals = {};
+
+/**
+ * Check if application has active cooldown
+ */
+function hasActiveCooldown(appId) {
+  const cooldownEnd = localStorage.getItem(RESEND_COOLDOWN_PREFIX + appId);
+  if (cooldownEnd) {
+    const now = Date.now();
+    const timeLeft = Math.ceil((parseInt(cooldownEnd) - now) / 1000);
+    return timeLeft > 0 ? timeLeft : 0;
+  }
+  return 0;
+}
+
+/**
+ * Start resend cooldown for specific application
+ */
+function startResendCooldown(appId, duration = RESEND_COOLDOWN_DURATION) {
+  const cooldownEnd = Date.now() + (duration * 1000);
+  localStorage.setItem(RESEND_COOLDOWN_PREFIX + appId, cooldownEnd);
+  
+  updateResendButton(appId, duration);
+}
+
+/**
+ * Update resend button state with countdown
+ */
+function updateResendButton(appId, timeLeft) {
+  const buttons = document.querySelectorAll(`button[onclick="openResendModal('${appId}')"]`);
+  
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    const originalHTML = btn.innerHTML;
+    btn.setAttribute('data-original-html', originalHTML);
+    btn.innerHTML = `<i class="ph-fill ph-clock mr-1"></i>Wait ${timeLeft}s`;
+    
+    if (resendCooldownIntervals[appId]) {
+      clearInterval(resendCooldownIntervals[appId]);
+    }
+    
+    resendCooldownIntervals[appId] = setInterval(() => {
+      timeLeft--;
+      
+      if (timeLeft <= 0) {
+        endResendCooldown(appId);
+      } else {
+        btn.innerHTML = `<i class="ph-fill ph-clock mr-1"></i>Wait ${timeLeft}s`;
+      }
+    }, 1000);
+  });
+}
+
+/**
+ * End resend cooldown
+ */
+function endResendCooldown(appId) {
+  if (resendCooldownIntervals[appId]) {
+    clearInterval(resendCooldownIntervals[appId]);
+    delete resendCooldownIntervals[appId];
+  }
+  
+  localStorage.removeItem(RESEND_COOLDOWN_PREFIX + appId);
+  
+  const buttons = document.querySelectorAll(`button[onclick="openResendModal('${appId}')"]`);
+  buttons.forEach(btn => {
+    btn.disabled = false;
+    const originalHTML = btn.getAttribute('data-original-html');
+    if (originalHTML) {
+      btn.innerHTML = originalHTML;
+    } else {
+      btn.innerHTML = '<i class="ph-fill ph-envelope-simple-open mr-1"></i>Resend Confirmation';
+    }
+  });
+}
+
+/**
+ * Enhanced openResendModal with cooldown check
+ */
+function openResendModal(appId) {
+  const timeLeft = hasActiveCooldown(appId);
+  if (timeLeft > 0) {
+    return; // Button should already be disabled
+  }
+  
+  const form = document.getElementById('resendForm');
+  form.action = `/transactions/${appId}/resend-email`;
+  document.getElementById('resendModal').classList.remove('hidden');
+}
+
+// Initialize cooldowns on page load
+document.addEventListener('DOMContentLoaded', function() {
+  // Check all resend buttons for active cooldowns
+  document.querySelectorAll('button[onclick^="openResendModal"]').forEach(btn => {
+    const match = btn.getAttribute('onclick').match(/openResendModal\('([^']+)'\)/);
+    if (match) {
+      const appId = match[1];
+      const timeLeft = hasActiveCooldown(appId);
+      if (timeLeft > 0) {
+        updateResendButton(appId, timeLeft);
+      }
+    }
+  });
+  
+  // Enhanced form submission for resend modal
+  const resendForm = document.getElementById('resendForm');
+  if (resendForm) {
+    resendForm.addEventListener('submit', function(e) {
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const appId = this.action.match(/\/transactions\/([^\/]+)\/resend-email/)[1];
+      
+      // Disable button and show loader
+      submitBtn.disabled = true;
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Sending...';
+      
+      // Start cooldown
+      setTimeout(() => {
+        startResendCooldown(appId);
+        
+        // Close modal and reset button after short delay
+        setTimeout(() => {
+          document.getElementById('resendModal').classList.add('hidden');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }, 1500);
+      }, 100);
+    });
+  }
+  
+  // Clean up intervals on page unload
+  window.addEventListener('beforeunload', () => {
+    Object.values(resendCooldownIntervals).forEach(interval => {
+      clearInterval(interval);
+    });
+  });
+});
   </script>
 </x-transactions-layout>

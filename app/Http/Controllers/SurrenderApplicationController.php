@@ -9,6 +9,7 @@ use App\Traits\Auditable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -19,7 +20,7 @@ class SurrenderApplicationController extends Controller
 {
   use Auditable;
 
-  const MAX_IMAGE_SIZE = 1024;
+  const MAX_IMAGE_SIZE = 10240;
   const IMAGE_QUALITY = 85;
   const MAX_IMAGE_WIDTH = 1200;
   const MAX_IMAGE_HEIGHT = 1200;
@@ -64,7 +65,58 @@ class SurrenderApplicationController extends Controller
     $perPage = request()->get('per_page', 12);
     $applications = $query->paginate($perPage);
 
+    // Add overdue attributes to each application
+    $applications->getCollection()->transform(function ($app) {
+      $app->is_overdue = $this->isOverdue($app);
+      $app->overdue_days = $this->getOverdueDays($app);
+      $app->overdue_message = $this->getOverdueMessage($app);
+      return $app;
+    });
+
     return view('admin.surrender-applications', ['surrenderApplications' => $applications]);
+  }
+
+  private function isOverdue($application)
+  {
+    if ($application->status !== 'surrender on-going' || !$application->surrender_date) {
+      return false;
+    }
+
+    $surrenderDateTime = Carbon::parse($application->surrender_date);
+    $now = Carbon::now();
+
+    // Check if more than 24 hours have passed since the surrender date
+    return $now->diffInHours($surrenderDateTime, false) < -24;
+  }
+
+  private function getOverdueDays($application)
+  {
+    if (!$this->isOverdue($application)) {
+      return 0;
+    }
+
+    $surrenderDateTime = Carbon::parse($application->surrender_date);
+    $now = Carbon::now();
+
+    // Calculate full days overdue (rounded down)
+    return floor($now->diffInHours($surrenderDateTime) / 24);
+  }
+
+  private function getOverdueMessage($application)
+  {
+    if (!$this->isOverdue($application)) {
+      return null;
+    }
+
+    $days = $this->getOverdueDays($application);
+
+    if ($days === 0) {
+      return 'Less than 1 day overdue';
+    } elseif ($days === 1) {
+      return '1 day overdue';
+    } else {
+      return "{$days} days overdue";
+    }
   }
 
   public function create(Pet $pet)
@@ -665,7 +717,18 @@ class SurrenderApplicationController extends Controller
   public function resendEmail($id)
   {
     $application = SurrenderApplication::findOrFail($id);
+
+    // Rate limiting: Check if user has sent email recently
+    $cacheKey = 'resend_surrender_email_' . $application->id;
+    if (Cache::has($cacheKey)) {
+      $remainingSeconds = Cache::get($cacheKey) - now()->timestamp;
+      return back()->with('error', "Please wait {$remainingSeconds} seconds before resending the email.");
+    }
+
     $application->user->notify(new SurrenderStatusNotification($application->id));
+
+    // Set cooldown for 60 seconds
+    Cache::put($cacheKey, now()->addMinute()->timestamp, now()->addMinute());
 
     return back()->with('success', 'Confirmation email resent successfully.');
   }

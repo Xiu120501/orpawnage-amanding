@@ -321,14 +321,6 @@
                 </a>
               </li>
               
-              <!-- Featured Pets -->
-              <li>
-                <a href="/featured-pets" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors {{ request()->is('featured-pets') ? 'bg-orange-50 text-orange-600' : 'text-gray-700' }}">
-                  <i class="ph-fill ph-paw-print text-xl"></i>
-                  <span class="font-medium">Featured Pets</span>
-                </a>
-              </li>
-              
               <!-- Services -->
               <li>
                 <div class="space-y-1">
@@ -416,12 +408,6 @@
               <!-- HOME -->
               <li class="xl:mr-6 md:mr-4">
                 <a href="/" class="nav-link {{ request()->is('/') ? 'active' : '' }}">Home</a>
-              </li>
-
-              <!-- FEATURED PETS -->
-              <li class="xl:mr-6 md:mr-4">
-                <a href="/featured-pets" class="nav-link {{ request()->is('featured-pets') ? 'active' : '' }}">Featured
-                  Pets</a>
               </li>
 
               <!-- SERVICES -->
@@ -692,7 +678,7 @@
                 <li class="flex items-center gap-2 pl-4 text-sm">
                   <i class="ph-fill ph-facebook-logo text-orange-400"></i>
                   <a href="https://facebook.com/orpawnage" target="_blank" class="nav-link">
-                    Orpawnage Main Office
+                    Orpawnage
                   </a>
                 </li>
               </ul>

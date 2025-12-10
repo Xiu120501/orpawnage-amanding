@@ -21,7 +21,7 @@ class MissingPetReportController extends Controller
 {
     use Auditable;
 
-    const MAX_IMAGE_SIZE = 1024;
+    const MAX_IMAGE_SIZE = 10240;
     const IMAGE_QUALITY = 85;
     const MAX_IMAGE_WIDTH = 1200;
     const MAX_IMAGE_HEIGHT = 1200;
@@ -169,6 +169,11 @@ class MissingPetReportController extends Controller
             'owner_name' => ['required', 'string', 'max:255'],
             'contact_no' => ['required', 'string', 'regex:/^09\d{9}$/', 'size:11'],
             'pet_name' => ['required', 'string', 'max:255'],
+            'pet_species' => ['required', 'in:cat,dog,other'],
+            'pet_age' => ['required', 'string', 'max:50'],
+            'pet_sex' => ['required', 'in:male,female,unknown'],
+            'pet_breed' => ['required', 'string', 'max:100'],
+            'pet_color' => ['required', 'string', 'max:100'],
             'last_seen_location' => ['required', 'string'],
             'last_seen_date' => ['required', 'date', 'before_or_equal:today'],
             'pet_description' => ['required', 'string'],
@@ -217,6 +222,9 @@ class MissingPetReportController extends Controller
         // Clean up text fields
         $validated['owner_name'] = ucwords(strtolower(trim($validated['owner_name'])));
         $validated['pet_name'] = ucwords(strtolower(trim($validated['pet_name'])));
+        $validated['pet_age'] = trim($validated['pet_age']);
+        $validated['pet_breed'] = ucwords(strtolower(trim($validated['pet_breed'])));
+        $validated['pet_color'] = ucwords(strtolower(trim($validated['pet_color'])));
         $validated['last_seen_location'] = ucfirst(trim($validated['last_seen_location']));
         $validated['pet_description'] = trim($validated['pet_description']);
 

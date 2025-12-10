@@ -14,6 +14,7 @@ use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -26,7 +27,7 @@ class AdoptionApplicationController extends Controller
     use Auditable;
 
     const APPLICATION_LIMIT = 20;
-    const MAX_IMAGE_SIZE = 1024;
+    const MAX_IMAGE_SIZE = 10240;
     const IMAGE_QUALITY = 85;
     const MAX_IMAGE_WIDTH = 1200;
     const MAX_IMAGE_HEIGHT = 1200;
@@ -66,6 +67,13 @@ class AdoptionApplicationController extends Controller
 
         // Get applications and group by pet
         $applications = $query->orderBy('created_at', $direction)->get();
+
+        // Add overdue attributes to each application
+        $applications->each(function ($app) {
+            $app->is_overdue = $this->isOverdue($app);
+            $app->overdue_days = $this->getOverdueDays($app);
+            $app->overdue_message = $this->getOverdueMessage($app);
+        });
 
         // Group applications by pet_id and sort within each group
         $grouped = $applications->groupBy('pet_id')->map(function ($applications) {
@@ -112,6 +120,49 @@ class AdoptionApplicationController extends Controller
         return view('admin.adoption-applications', [
             'adoptionApplications' => $paginatedApplications
         ]);
+    }
+
+    private function isOverdue($application)
+    {
+        if ($application->status !== 'adoption on-going' || !$application->pickup_date) {
+            return false;
+        }
+
+        $pickupDateTime = Carbon::parse($application->pickup_date);
+        $now = Carbon::now();
+
+        // Check if more than 24 hours have passed since the pickup date
+        return $now->diffInHours($pickupDateTime, false) < -24;
+    }
+
+    private function getOverdueDays($application)
+    {
+        if (!$this->isOverdue($application)) {
+            return 0;
+        }
+
+        $pickupDateTime = Carbon::parse($application->pickup_date);
+        $now = Carbon::now();
+
+        // Calculate full days overdue (rounded down)
+        return floor($now->diffInHours($pickupDateTime) / 24);
+    }
+
+    private function getOverdueMessage($application)
+    {
+        if (!$this->isOverdue($application)) {
+            return null;
+        }
+
+        $days = $this->getOverdueDays($application);
+
+        if ($days === 0) {
+            return 'Less than 1 day overdue';
+        } elseif ($days === 1) {
+            return '1 day overdue';
+        } else {
+            return "{$days} days overdue";
+        }
     }
 
     public function create(Pet $pet)
@@ -193,6 +244,7 @@ class AdoptionApplicationController extends Controller
             'address' => ['required', 'string', 'max:500'],
             'civil_status' => ['required', 'string'],
             'citizenship' => ['required', 'string'],
+            'occupation' => 'required|string|max:255',
             'reason_for_adoption' => ['required', 'string', 'max:1000'],
             'visit_veterinarian' => ['required', 'string', 'in:Yes,No,Sometimes'],
             'existing_pets' => ['required', 'integer', 'min:0'],
@@ -224,6 +276,7 @@ class AdoptionApplicationController extends Controller
         $validated['address'] = ucfirst(trim($validated['address']));
         $validated['civil_status'] = ucfirst(trim($validated['civil_status']));
         $validated['citizenship'] = ucfirst(strtolower(trim($validated['citizenship'])));
+        $validated['occupation'] = ucfirst(strtolower(trim($validated['occupation'])));
         $validated['reason_for_adoption'] = trim($validated['reason_for_adoption']);
         $validated['transaction_number'] = $this->generateUniqueTransactionNumber();
 
@@ -616,7 +669,18 @@ class AdoptionApplicationController extends Controller
     public function resendEmail($id)
     {
         $application = AdoptionApplication::findOrFail($id);
+
+        // Rate limiting: Check if user has sent email recently
+        $cacheKey = 'resend_adoption_email_' . $application->id;
+        if (Cache::has($cacheKey)) {
+            $remainingSeconds = Cache::get($cacheKey) - now()->timestamp;
+            return back()->with('error', "Please wait {$remainingSeconds} seconds before resending the email.");
+        }
+
         $application->user->notify(new AdoptionStatusNotification($application->id));
+
+        // Set cooldown for 60 seconds
+        Cache::put($cacheKey, now()->addMinute()->timestamp, now()->addMinute());
 
         return back()->with('success', 'Confirmation email resent successfully.');
     }

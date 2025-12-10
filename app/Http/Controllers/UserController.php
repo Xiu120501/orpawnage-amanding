@@ -288,7 +288,7 @@ class UserController extends Controller
 
             // Reject all pending adoption applications
             $adoptionApps = $user->adoptionApplications()
-                ->whereIn('status', ['pending', 'under_review'])
+                ->whereIn('status', ['to be confirmed', 'confirmed', 'to be scheduled', 'adoption on-going', 'to be picked up'])
                 ->get();
 
             foreach ($adoptionApps as $app) {
@@ -300,7 +300,7 @@ class UserController extends Controller
 
             // Reject all pending surrender applications
             $surrenderApps = $user->surrenderApplications()
-                ->whereIn('status', ['pending', 'under_review'])
+                ->whereIn('status', ['to be confirmed', 'confirmed', 'to be scheduled', 'surrender on-going'])
                 ->get();
 
             foreach ($surrenderApps as $app) {
@@ -312,7 +312,7 @@ class UserController extends Controller
 
             // Reject all pending animal abuse reports
             $abuseReports = $user->animalAbuseReports()
-                ->whereIn('status', ['pending', 'under_investigation'])
+                ->whereIn('status', ['pending'])
                 ->get();
 
             foreach ($abuseReports as $report) {
@@ -324,7 +324,7 @@ class UserController extends Controller
 
             // Reject all pending missing pet reports
             $missingReports = $user->missingPetReports()
-                ->whereIn('status', ['active', 'pending'])
+                ->whereIn('status', ['pending'])
                 ->get();
 
             foreach ($missingReports as $report) {
@@ -392,12 +392,14 @@ class UserController extends Controller
                 'temporary_ban_expires_at' => $validated['temporary_ban_expires_at']
             ]);
 
+            $expires_at = \Carbon\Carbon::parse($validated['temporary_ban_expires_at'])->format('M d, Y');
+
             // Prepare rejection reason
-            $rejectReason = "User account temporarily banned until {$validated['temporary_ban_expires_at']}. Reason: {$validated['temporary_ban_reason']}";
+            $rejectReason = "User account temporarily banned until {$expires_at}. Reason: {$validated['temporary_ban_reason']}";
 
             // Reject all pending adoption applications
             $adoptionApps = $user->adoptionApplications()
-                ->whereIn('status', ['pending', 'under_review'])
+                ->whereIn('status', ['to be confirmed', 'confirmed', 'to be scheduled', 'adoption on-going', 'to be picked up'])
                 ->get();
 
             foreach ($adoptionApps as $app) {
@@ -409,7 +411,7 @@ class UserController extends Controller
 
             // Reject all pending surrender applications
             $surrenderApps = $user->surrenderApplications()
-                ->whereIn('status', ['pending', 'under_review'])
+                ->whereIn('status', ['to be confirmed', 'confirmed', 'to be scheduled', 'surrender on-going'])
                 ->get();
 
             foreach ($surrenderApps as $app) {
@@ -421,7 +423,7 @@ class UserController extends Controller
 
             // Reject all pending animal abuse reports
             $abuseReports = $user->animalAbuseReports()
-                ->whereIn('status', ['pending', 'under_investigation'])
+                ->whereIn('status', ['pending'])
                 ->get();
 
             foreach ($abuseReports as $report) {
@@ -476,10 +478,12 @@ class UserController extends Controller
                 $message .= " {$totalRejected} pending transaction(s) have been rejected.";
             }
 
-            return redirect()->back()->with('success', $message);
+            // FIX: Use back() instead of redirect()->back() to maintain session flash data
+            return back()->with('success', $message);
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Failed to temporarily ban user. Please try again.');
+            // FIX: Use back() here as well for consistency
+            return back()->with('error', 'Failed to temporarily ban user. Please try again.');
         }
     }
 
@@ -511,7 +515,6 @@ class UserController extends Controller
                 'email' => $user->email
             ]
         );
-
 
         $message = $wasTemporarilyBanned ? 'Temporary ban has been lifted successfully.' : 'User has been unbanned successfully.';
         return back()->with('success', $message);

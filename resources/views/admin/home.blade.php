@@ -93,10 +93,6 @@
           <span class="text-gray-600">Archived Pets:</span>
           <span class="font-semibold text-gray-500">{{ $totalArchivedPets }}</span>
         </div>
-        <div class="flex justify-between text-sm">
-          <span class="text-gray-600">Currently Featured Pets:</span>
-          <a href="{{ route('Featured Pets') }}" class="font-semibold text-purple-600">{{ $featuredPets }}</a>
-        </div>
       </div>
     </div>
 

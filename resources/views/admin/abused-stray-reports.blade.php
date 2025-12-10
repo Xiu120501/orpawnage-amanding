@@ -339,14 +339,14 @@
           <!-- Action Buttons -->
           <div class="mt-3 pt-3 border-t border-gray-200 flex flex-wrap gap-2">
             @if($report->status === 'pending')
-            <button type="button" onclick="openAddNoteModal('{{ $report->id }}')"
-              class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition">
-              <i class="ph-fill ph-note-pencil mr-1"></i>Add Note
-            </button>
-            
             <button type="button" onclick="showAcknowledgeModal('{{ $report->id }}')"
               class="px-3 py-1.5 text-xs bg-green-600 text-white rounded hover:bg-green-700 transition">
               <i class="ph-fill ph-check-circle mr-1"></i>Mark Action Taken
+            </button>
+
+            <button type="button" onclick="openAddNoteModal('{{ $report->id }}')"
+              class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition">
+              <i class="ph-fill ph-note-pencil mr-1"></i>Add Note
             </button>
             
             <button type="button" onclick="showRejectModal('{{ $report->id }}')"

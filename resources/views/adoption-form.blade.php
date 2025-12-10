@@ -74,7 +74,7 @@
       @endif
 
       <div class="my-6">
-        <a href="{{ url()->previous() === url()->current() ? route('Available Pets') : url()->previous() }}"
+        <a href="{{ route('Available Pets') }}"
           class="inline-flex items-center gap-2 text-gray-600 hover:text-orange-600 transition-colors">
           <i class="ph ph-arrow-left"></i>
           <span>Back to Browsing Pets</span>
@@ -497,6 +497,11 @@
                   <label class="block text-sm font-medium text-gray-600 mb-2">Citizenship</label>
                   <input type="text" name="citizenship" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400" placeholder="Your citizenship" value="{{ old('citizenship') }}" required />
                   <x-form-error name="citizenship" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-600 mb-2">Occupation</label>
+                  <input type="text" name="occupation" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-300 focus:border-orange-400" placeholder="Your occupation" value="{{ old('occupation') }}" required />
+                  <x-form-error name="occupation" />
                 </div>
               </div>
             </div>
@@ -1024,7 +1029,8 @@
         { label: 'Contact Number', value: formData.get('contact_number') },
         { label: 'Address', value: formData.get('address') },
         { label: 'Civil Status', value: formData.get('civil_status') },
-        { label: 'Citizenship', value: formData.get('citizenship') }
+        { label: 'Citizenship', value: formData.get('citizenship') },
+        { label: 'Occupation', value: formData.get('occupation') }
       ]);
 
       html += createPreviewSection('Pet Information', 'paw-print', [

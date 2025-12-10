@@ -107,36 +107,79 @@
         <div class="p-6 space-y-6">
           <!-- Pet Name and Basic Info -->
           <div>
-            <h1 class="text-4xl font-bold text-gray-900 mb-3">{{ ucwords($post->pet_name) }}</h1>
-            
-            <div class="space-y-2">
-              <div class="flex items-start gap-3 text-gray-700">
-                <i class="ph-fill ph-map-pin text-red-500 text-xl flex-shrink-0 mt-1"></i>
-                <div>
-                  <p class="font-semibold">Last Seen Location</p>
-                  <p class="text-lg">{{ $post->last_seen_location }}</p>
-                </div>
+              <h1 class="text-4xl font-bold text-gray-900 mb-3">{{ ucwords($post->pet_name) }}</h1>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                  <div class="bg-gray-50 rounded-lg p-4">
+                      <p class="text-sm text-gray-600 mb-1">Species</p>
+                      <p class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                          @if($post->pet_species == 'dog')
+                              <i class="ph-fill ph-dog text-amber-600"></i> Dog
+                          @elseif($post->pet_species == 'cat')
+                              <i class="ph-fill ph-cat text-gray-600"></i> Cat
+                          @else
+                              <i class="ph-fill ph-paw-print text-orange-500"></i> Other
+                          @endif
+                      </p>
+                  </div>
+                  
+                  <div class="bg-gray-50 rounded-lg p-4">
+                      <p class="text-sm text-gray-600 mb-1">Age</p>
+                      <p class="text-lg font-semibold text-gray-900">{{ $post->pet_age ?? 'Not specified' }}</p>
+                  </div>
+                  
+                  <div class="bg-gray-50 rounded-lg p-4">
+                      <p class="text-sm text-gray-600 mb-1">Sex</p>
+                      <p class="text-lg font-semibold text-gray-900">
+                          @if($post->pet_sex == 'male')
+                              <i class="ph-fill ph-gender-male text-blue-500"></i> Male
+                          @elseif($post->pet_sex == 'female')
+                              <i class="ph-fill ph-gender-female text-pink-500"></i> Female
+                          @else
+                              Unknown
+                          @endif
+                      </p>
+                  </div>
+                  
+                  <div class="bg-gray-50 rounded-lg p-4">
+                      <p class="text-sm text-gray-600 mb-1">Breed</p>
+                      <p class="text-lg font-semibold text-gray-900">{{ $post->pet_breed ?? 'Not specified' }}</p>
+                  </div>
+                  
+                  <div class="bg-gray-50 rounded-lg p-4 md:col-span-2">
+                      <p class="text-sm text-gray-600 mb-1">Color/Markings</p>
+                      <p class="text-lg font-semibold text-gray-900">{{ $post->pet_color ?? 'Not specified' }}</p>
+                  </div>
               </div>
+              
+              <div class="space-y-2">
+                  <div class="flex items-start gap-3 text-gray-700">
+                      <i class="ph-fill ph-map-pin text-red-500 text-xl flex-shrink-0 mt-1"></i>
+                      <div>
+                          <p class="font-semibold">Last Seen Location</p>
+                          <p class="text-lg">{{ $post->last_seen_location }}</p>
+                      </div>
+                  </div>
 
-              <div class="flex items-start gap-3 text-gray-700">
-                <i class="ph-fill ph-calendar text-orange-500 text-xl flex-shrink-0 mt-1"></i>
-                <div>
-                  <p class="font-semibold">Last Seen Date</p>
-                  <p class="text-lg">{{ \Carbon\Carbon::parse($post->last_seen_date)->format('F d, Y') }}</p>
-                </div>
+                  <div class="flex items-start gap-3 text-gray-700">
+                      <i class="ph-fill ph-calendar text-orange-500 text-xl flex-shrink-0 mt-1"></i>
+                      <div>
+                          <p class="font-semibold">Last Seen Date</p>
+                          <p class="text-lg">{{ \Carbon\Carbon::parse($post->last_seen_date)->format('F d, Y') }}</p>
+                      </div>
+                  </div>
               </div>
-            </div>
           </div>
 
           <!-- Description -->
           <div class="bg-gray-50 rounded-lg p-5 border border-gray-100">
-            <h3 class="font-bold text-gray-900 mb-3 text-lg flex items-center gap-2">
-              <i class="ph-fill ph-note text-orange-500"></i>
-              Description / Message
-            </h3>
-            <div class="text-gray-700 leading-relaxed formatted-content">
-              {!! \App\Helpers\TextHelper::formatText($post->pet_description) !!}
-            </div>
+              <h3 class="font-bold text-gray-900 mb-3 text-lg flex items-center gap-2">
+                  <i class="ph-fill ph-note text-orange-500"></i>
+                  Description / Message
+              </h3>
+              <div class="text-gray-700 leading-relaxed whitespace-pre-line font-sans">
+                  {{ $post->pet_description }}
+              </div>
           </div>
 
           <!-- Contact Information -->

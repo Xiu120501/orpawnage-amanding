@@ -2,7 +2,7 @@
     <div class="max-w-[1600px] mx-auto">
         <div class="mb-8">
             <h1 class="text-2xl font-bold text-gray-900">Bug Reports Management</h1>
-            <p class="text-sm text-gray-600 mt-2">Review and manage bug reports submitted by users.</p>
+            <p class="text-sm text-gray-600 mt-2"><strong>Developers</strong> should review and manage bug reports submitted by users.</p>
         </div>
 
         @if (session('success'))
@@ -89,105 +89,104 @@
             {{ $bugReports->appends(request()->except('page'))->links('vendor.pagination.simple-pagination') }}
         </div>
 
-        <div class="space-y-6">
+        <div class="space-y-4">
             @foreach($bugReports as $bugReport)
             <div class="bg-white rounded-lg shadow-sm border overflow-hidden {{ $bugReport->cardStyle }}">
-                <!-- Report Header -->
-                <div class="bg-gradient-to-r from-orange-50 to-red-50 border-b border-gray-200 p-6">
-                    <div class="flex flex-col sm:flex-row items-start gap-4">
-                        <div class="flex-1 min-w-0 w-full">
-                            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-4">
-                                <div class="min-w-0 flex-1">
-                                    <h2 class="text-xl font-bold text-gray-900 mb-2">
+                <!-- Compact Report Header -->
+                <div class="p-4 border-b border-gray-200">
+                    <div class="flex flex-col md:flex-row md:items-center gap-4">
+                        <!-- Left Section: User Info and Status -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                                <!-- User Info -->
+                                <div class="flex items-center gap-2">
                                     @if($bugReport->user)
-                                        <div class="flex items-center gap-2 flex-wrap">
-                                        <span>{{ $bugReport->user->username }}</span>
-                                        @if($bugReport->isUserDeleted ?? false)
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-medium text-gray-900">{{ $bugReport->user->username }}</span>
+                                            @if($bugReport->isUserDeleted ?? false)
                                             <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full {{ $bugReport->userDeletedBadge }}">
-                                            <i class="ph-fill ph-user-minus mr-1"></i>Deleted
+                                                <i class="ph-fill ph-user-minus mr-1"></i>Deleted
                                             </span>
-                                        @endif
+                                            @endif
                                         </div>
                                     @else
-                                        Anonymous Reporter
+                                        <span class="font-medium text-gray-900">Anonymous Reporter</span>
                                     @endif
-                                    <span class="text-base text-gray-500">#{{ $bugReport->id }}</span>
-                                    </h2>
-                                    <div class="flex flex-wrap gap-2 mb-3">
-                                        <span class="px-3 py-1 rounded-full text-sm font-semibold
-                      @if($bugReport->status === 'pending') bg-yellow-100 text-yellow-800 border border-yellow-200
-                      @elseif($bugReport->status === 'in_progress') bg-blue-100 text-blue-800 border border-blue-200
-                      @else bg-green-100 text-green-800 border border-green-200
-                      @endif">
-                                            <i class="ph-fill ph-{{ $bugReport->status === 'pending' ? 'clock' : ($bugReport->status === 'in_progress' ? 'gear' : 'check-circle') }} mr-1"></i>
-                                            {{ ucfirst(str_replace('_', ' ', $bugReport->status)) }}
-                                        </span>
-                                        @if($bugReport->user)
-                                        <span class="px-3 py-1 bg-white border border-gray-300 rounded-full text-sm text-gray-700 inline-flex items-center gap-2 flex-wrap">
-                                            <span class="inline-flex items-center">
-                                            <i class="ph-fill ph-envelope mr-1"></i>{{ $bugReport->user->email }}
-                                            </span>
-                                            @if($bugReport->isUserDeleted ?? false)
-                                            <span class="text-xs text-red-600 font-medium">(Deleted)</span>
-                                            @endif
-                                        </span>
-                                        @elseif($bugReport->email)
-                                        <span class="px-3 py-1 bg-white border border-gray-300 rounded-full text-sm text-gray-700">
-                                            <i class="ph-fill ph-envelope mr-1"></i>{{ $bugReport->email }}
-                                        </span>
-                                        @endif
-                                        @if($bugReport->screenshot_path)
-                                        <span class="px-3 py-1 bg-orange-100 border border-orange-300 rounded-full text-sm text-orange-700">
-                                            <i class="ph-fill ph-image mr-1"></i>Screenshot
-                                        </span>
-                                        @endif
-                                    </div>
-                                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-gray-600">
-                                        <span>
-                                            <i class="ph-fill ph-calendar mr-1"></i>
-                                            {{ $bugReport->created_at->format('M d, Y H:i') }}
-                                        </span>
-                                        @if($bugReport->resolved_at)
-                                        <span class="text-green-600">
-                                            <i class="ph-fill ph-check-circle mr-1"></i>
-                                            {{ \Carbon\Carbon::parse($bugReport->resolved_at)->format('M d, Y') }}
-                                        </span>
-                                        @endif
-                                    </div>
-                                    @if($bugReport->page_url)
-                                    <div class="mt-2 text-sm text-gray-600 flex items-center gap-2">
-                                        <i class="ph-fill ph-link"></i>
-                                        <a href="{{ $bugReport->page_url }}" target="_blank" class="text-orange-600 hover:text-orange-800 truncate">
-                                            {{ Str::limit(parse_url($bugReport->page_url, PHP_URL_PATH) ?: $bugReport->page_url, 50) }}
-                                        </a>
-                                    </div>
-                                    @endif
+                                    <span class="text-sm text-gray-500">#{{ $bugReport->id }}</span>
                                 </div>
 
-                                <div class="flex gap-2">
-                                    @if($bugReport->status !== 'resolved')
-                                    <button onclick="openAddNoteModal({{ $bugReport->id }})"
-                                        class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm font-medium">
-                                        <i class="ph-fill ph-plus mr-1"></i>Add Note
-                                    </button>
-                                    @endif
-                                    <button onclick="openStatusModal({{ $bugReport->id }}, '{{ $bugReport->status }}')"
-                                        class="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors text-sm font-medium">
-                                        <i class="ph-fill ph-pencil-simple mr-1"></i>Update Status
-                                    </button>
-                                    <button onclick="openDeleteModal({{ $bugReport->id }}, '{{ $bugReport->user ? $bugReport->user->username : 'Anonymous Reporter' }}')"
-                                        class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm font-medium">
-                                        <i class="ph-fill ph-trash"></i>
-                                    </button>
-                                </div>
+                                <!-- Status Badge -->
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold
+                                    @if($bugReport->status === 'pending') bg-yellow-100 text-yellow-800 border border-yellow-200
+                                    @elseif($bugReport->status === 'in_progress') bg-blue-100 text-blue-800 border border-blue-200
+                                    @else bg-green-100 text-green-800 border border-green-200
+                                    @endif">
+                                    <i class="ph-fill ph-{{ $bugReport->status === 'pending' ? 'clock' : ($bugReport->status === 'in_progress' ? 'gear' : 'check-circle') }} mr-1"></i>
+                                    {{ ucfirst(str_replace('_', ' ', $bugReport->status)) }}
+                                </span>
+
+                                <!-- Email -->
+                                @if($bugReport->user)
+                                <span class="hidden sm:inline-flex items-center px-2.5 py-1 bg-gray-100 border border-gray-300 rounded-full text-xs text-gray-700">
+                                    <i class="ph-fill ph-envelope mr-1"></i>{{ $bugReport->user->email }}
+                                </span>
+                                @elseif($bugReport->email)
+                                <span class="hidden sm:inline-flex items-center px-2.5 py-1 bg-gray-100 border border-gray-300 rounded-full text-xs text-gray-700">
+                                    <i class="ph-fill ph-envelope mr-1"></i>{{ $bugReport->email }}
+                                </span>
+                                @endif
+
+                                <!-- Screenshot Indicator -->
+                                @if($bugReport->screenshot_path)
+                                <span class="hidden sm:inline-flex items-center px-2.5 py-1 bg-orange-100 border border-orange-300 rounded-full text-xs text-orange-700">
+                                    <i class="ph-fill ph-image mr-1"></i>Screenshot
+                                </span>
+                                @endif
                             </div>
 
-                            <button onclick="toggleBugDetails('{{ $bugReport->id }}')"
-                                class="w-full bg-white hover:bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-left transition-colors flex items-center justify-between group">
-                                <span class="font-medium text-gray-700 group-hover:text-gray-900 flex items-center gap-2">
-                                    <i id="bug-icon-{{ $bugReport->id }}" class="ph-fill ph-caret-right text-gray-400 group-hover:text-orange-600 transition-transform duration-200"></i>
-                                    View Bug Details & Description
+                            <!-- Date and Page URL -->
+                            <div class="flex flex-wrap items-center gap-3 mt-2 text-xs text-gray-600">
+                                <span class="flex items-center">
+                                    <i class="ph-fill ph-calendar mr-1"></i>
+                                    {{ $bugReport->created_at->format('M d, Y H:i') }}
                                 </span>
+                                @if($bugReport->resolved_at)
+                                <span class="flex items-center text-green-600">
+                                    <i class="ph-fill ph-check-circle mr-1"></i>
+                                    {{ \Carbon\Carbon::parse($bugReport->resolved_at)->format('M d, Y') }}
+                                </span>
+                                @endif
+                                @if($bugReport->page_url)
+                                <span class="flex items-center">
+                                    <i class="ph-fill ph-link mr-1"></i>
+                                    <a href="{{ $bugReport->page_url }}" target="_blank" class="text-orange-600 hover:text-orange-800 truncate max-w-[150px]">
+                                        {{ Str::limit(parse_url($bugReport->page_url, PHP_URL_PATH) ?: $bugReport->page_url, 30) }}
+                                    </a>
+                                </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <!-- Right Section: Actions -->
+                        <div class="flex gap-2">
+                            @if($bugReport->status !== 'resolved')
+                            <button onclick="openAddNoteModal({{ $bugReport->id }})"
+                                class="px-3 py-1.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-xs font-medium flex items-center">
+                                <i class="ph-fill ph-plus mr-1"></i>Note
+                            </button>
+                            @endif
+                            <button onclick="openStatusModal({{ $bugReport->id }}, '{{ $bugReport->status }}')"
+                                class="px-3 py-1.5 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors text-xs font-medium flex items-center">
+                                <i class="ph-fill ph-pencil-simple mr-1"></i>Status
+                            </button>
+                            <button onclick="openArchiveModal({{ $bugReport->id }})"
+                                class="px-3 py-1.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-xs font-medium">
+                                <i class="ph-fill ph-archive"></i>
+                            </button>
+                            <button onclick="toggleBugDetails('{{ $bugReport->id }}')"
+                                class="px-3 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium flex items-center">
+                                <i id="bug-icon-{{ $bugReport->id }}" class="ph-fill ph-caret-right text-gray-400 mr-1 transition-transform duration-200"></i>
+                                Details
                             </button>
                         </div>
                     </div>
@@ -195,14 +194,14 @@
 
                 <!-- Details Section -->
                 <div id="bug-details-{{ $bugReport->id }}" class="hidden border-t border-gray-200">
-                    <div class="p-6 bg-gray-50 space-y-6">
+                    <div class="p-4 bg-gray-50 space-y-4">
                         <!-- Bug Description -->
                         <div>
-                            <h3 class="text-base font-semibold text-gray-800 mb-3 flex items-center">
+                            <h3 class="text-sm font-semibold text-gray-800 mb-2 flex items-center">
                                 <i class="ph-fill ph-text-align-left mr-2 text-orange-600"></i>
                                 Bug Description
                             </h3>
-                            <div class="bg-white border border-gray-300 rounded-lg p-4">
+                            <div class="bg-white border border-gray-300 rounded-lg p-3">
                                 <p class="text-sm text-gray-900 whitespace-pre-wrap">{{ $bugReport->description }}</p>
                             </div>
                         </div>
@@ -210,13 +209,13 @@
                         <!-- Screenshot -->
                         @if($bugReport->screenshot_path)
                         <div>
-                            <h3 class="text-base font-semibold text-gray-800 mb-3 flex items-center">
+                            <h3 class="text-sm font-semibold text-gray-800 mb-2 flex items-center">
                                 <i class="ph-fill ph-image mr-2 text-orange-600"></i>
                                 Screenshot
                             </h3>
                             <button onclick="viewScreenshot('{{ asset('storage/' . $bugReport->screenshot_path) }}')" 
-                                class="flex items-center gap-2 px-4 py-3 bg-orange-50 border-2 border-orange-300 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors text-sm font-medium">
-                                <i class="ph-fill ph-image text-lg"></i>
+                                class="flex items-center gap-2 px-3 py-2 bg-orange-50 border-2 border-orange-300 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors text-xs font-medium">
+                                <i class="ph-fill ph-image"></i>
                                 <span>View Screenshot</span>
                             </button>
                         </div>
@@ -224,7 +223,7 @@
 
                         <!-- Admin Notes -->
                         <div>
-                            <h3 class="text-base font-semibold text-gray-800 mb-3 flex items-center">
+                            <h3 class="text-sm font-semibold text-gray-800 mb-2 flex items-center">
                                 <i class="ph-fill ph-note-pencil mr-2 text-orange-600"></i>
                                 Admin Notes
                             </h3>
@@ -238,25 +237,25 @@
                             @endphp
 
                             @if(count($adminNotes) > 0)
-                            <div class="space-y-3 mb-4 max-h-60 overflow-y-auto">
+                            <div class="space-y-2 mb-3 max-h-48 overflow-y-auto">
                                 @foreach($adminNotes as $note)
-                                <div class="bg-white border border-gray-200 rounded-lg p-3">
+                                <div class="bg-white border border-gray-200 rounded-lg p-2">
                                     <div class="flex items-start justify-between gap-2 mb-1">
                                         <span class="text-xs font-medium text-gray-700 break-words">{{ $note['admin_name'] ?? 'Admin' }}</span>
                                         <span class="text-xs text-gray-500 whitespace-nowrap">{{ \Carbon\Carbon::parse($note['created_at'])->format('M d, Y h:i A') }}</span>
                                     </div>
-                                    <p class="text-sm text-gray-700 break-words">{{ $note['note'] }}</p>
+                                    <p class="text-xs text-gray-700 break-words">{{ $note['note'] }}</p>
                                 </div>
                                 @endforeach
                             </div>
                             @else
-                            <div class="bg-white border border-gray-300 rounded-lg p-4">
-                                <div class="text-center py-4">
-                                    <i class="ph-fill ph-note-blank text-3xl text-gray-300 mb-2"></i>
-                                    <p class="text-sm text-gray-500 italic">No admin notes added yet</p>
+                            <div class="bg-white border border-gray-300 rounded-lg p-3">
+                                <div class="text-center py-2">
+                                    <i class="ph-fill ph-note-blank text-xl text-gray-300 mb-1"></i>
+                                    <p class="text-xs text-gray-500 italic">No admin notes added yet</p>
                                     @if($bugReport->status !== 'resolved')
                                     <button onclick="openAddNoteModal({{ $bugReport->id }})" 
-                                        class="mt-2 text-orange-600 hover:text-orange-800 text-sm font-medium">
+                                        class="mt-1 text-orange-600 hover:text-orange-800 text-xs font-medium">
                                         <i class="ph-fill ph-plus mr-1"></i>Add First Note
                                     </button>
                                     @endif
@@ -267,25 +266,25 @@
 
                         <!-- Technical Info -->
                         <div>
-                            <h3 class="text-base font-semibold text-gray-800 mb-3 flex items-center">
+                            <h3 class="text-sm font-semibold text-gray-800 mb-2 flex items-center">
                                 <i class="ph-fill ph-code mr-2 text-orange-600"></i>
                                 Technical Information
                             </h3>
-                            <div class="bg-white border border-gray-300 rounded-lg p-4 space-y-3">
+                            <div class="bg-white border border-gray-300 rounded-lg p-3 space-y-2">
                                 @if($bugReport->user_agent)
                                 <div>
                                     <label class="text-xs font-medium text-gray-600 uppercase tracking-wider">Browser/Device</label>
                                     <p class="mt-1 text-xs text-gray-700 bg-gray-50 p-2 rounded break-all">{{ $bugReport->user_agent }}</p>
                                 </div>
                                 @endif
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     <div>
                                         <label class="text-xs font-medium text-gray-600 uppercase tracking-wider">Report ID</label>
-                                        <p class="mt-1 text-sm text-gray-900 font-mono">#{{ $bugReport->id }}</p>
+                                        <p class="mt-1 text-xs text-gray-900 font-mono">#{{ $bugReport->id }}</p>
                                     </div>
                                     <div>
                                         <label class="text-xs font-medium text-gray-600 uppercase tracking-wider">Submitted</label>
-                                        <p class="mt-1 text-sm text-gray-900">{{ $bugReport->created_at->diffForHumans() }}</p>
+                                        <p class="mt-1 text-xs text-gray-900">{{ $bugReport->created_at->diffForHumans() }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -379,41 +378,42 @@
         </div>
     </div>
 
-    <!-- Delete Modal -->
-    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <!-- Archive Modal -->
+    <div id="archiveModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-auto">
             <div class="p-6">
                 <div class="flex items-start justify-between mb-4">
                     <div>
-                        <h3 class="text-xl font-semibold text-gray-900">Delete Bug Report</h3>
-                        <p class="text-sm text-gray-600 mt-2">Are you sure you want to delete this bug report?</p>
+                        <h3 class="text-xl font-semibold text-gray-900">Archive Bug Report</h3>
+                        <p class="text-sm text-gray-600 mt-2">Are you sure you want to archive this bug report?</p>
                     </div>
-                    <button onclick="closeDeleteModal()" class="text-gray-400 hover:text-gray-600">
+                    <button onclick="closeArchiveModal()" class="text-gray-400 hover:text-gray-600">
                         <i class="ph-fill ph-x text-2xl"></i>
                     </button>
                 </div>
 
-                <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
                     <div class="flex">
-                        <i class="ph-fill ph-warning text-red-600 text-xl mr-3"></i>
+                        <i class="ph-fill ph-info text-gray-600 text-xl mr-3"></i>
                         <div>
-                            <p class="text-sm text-red-800 font-medium">This action cannot be undone</p>
-                            <p class="text-sm text-red-700">
-                                Bug report from <span id="deleteUserName" class="font-semibold"></span> will be permanently deleted.
+                            <p class="text-sm text-gray-800 font-medium">This will move the bug report to archives</p>
+                            <p class="text-sm text-gray-700">
+                                You can restore it later from the <span class="font-semibold">Archives</span> section.
                             </p>
                         </div>
                     </div>
                 </div>
 
-                <form id="deleteForm" method="POST" action="">
+                <form id="archiveForm" method="POST" action="{{ route('admin.bug-reports.archive') }}">
                     @csrf
-                    @method('DELETE')
+                    @method('PATCH')
+                    <input type="hidden" name="bug_report_id" id="archiveBugReportId">
                     <div class="flex gap-3">
-                        <button type="button" onclick="closeDeleteModal()" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+                        <button type="button" onclick="closeArchiveModal()" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium">
                             Cancel
                         </button>
-                        <button type="submit" class="flex-1 bg-red-600 px-4 py-2 text-white hover:bg-red-700 rounded-lg transition-colors font-medium">
-                            Delete Report
+                        <button type="submit" class="flex-1 bg-gray-600 px-4 py-2 text-white hover:bg-gray-700 rounded-lg transition-colors font-medium">
+                            Archive Report
                         </button>
                     </div>
                 </form>
@@ -479,18 +479,17 @@
             document.getElementById('addNoteModal').classList.add('hidden');
         }
 
-        function openDeleteModal(id, userName) {
-            document.getElementById('deleteUserName').textContent = userName;
-            document.getElementById('deleteForm').action = `/admin/bug-reports/${id}`;
+        function openArchiveModal(bugReportId) {
+            document.getElementById('archiveBugReportId').value = bugReportId;
             
-            const modal = document.getElementById('deleteModal');
+            const modal = document.getElementById('archiveModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             document.body.style.overflow = 'hidden';
         }
 
-        function closeDeleteModal() {
-            const modal = document.getElementById('deleteModal');
+        function closeArchiveModal() {
+            const modal = document.getElementById('archiveModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             document.body.style.overflow = 'auto';
@@ -513,7 +512,6 @@
             document.body.style.overflow = 'auto';
         }
 
-        // Handle status update form submission
         document.getElementById('statusUpdateForm').addEventListener('submit', function(e) {
             e.preventDefault();
 
@@ -563,7 +561,6 @@
             });
         });
 
-        // Handle add note form submission
         document.getElementById('addNoteForm').addEventListener('submit', function(e) {
             const submitButton = this.querySelector('button[type="submit"]');
             if (submitButton) {
@@ -583,26 +580,26 @@
             }
         });
 
-        // Close modals when clicking outside
+        // Update the escape key handler
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeStatusModal();
+                closeArchiveModal();
+                closeScreenshotModal();
+                closeAddNoteModal();
+            }
+        });
+
+        // Update click outside handler
         document.querySelectorAll('[id$="Modal"]').forEach(modal => {
             modal.addEventListener('click', function(e) {
                 if (e.target === this) {
                     if (this.id === 'statusModal') closeStatusModal();
-                    if (this.id === 'deleteModal') closeDeleteModal();
+                    if (this.id === 'archiveModal') closeArchiveModal();
                     if (this.id === 'screenshotModal') closeScreenshotModal();
                     if (this.id === 'addNoteModal') closeAddNoteModal();
                 }
             });
-        });
-
-        // Close modals with Escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeStatusModal();
-                closeDeleteModal();
-                closeScreenshotModal();
-                closeAddNoteModal();
-            }
         });
 
         // Auto-hide success alert after 5 seconds

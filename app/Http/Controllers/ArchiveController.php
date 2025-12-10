@@ -7,6 +7,7 @@ use App\Models\AdoptionApplication;
 use App\Models\SurrenderApplication;
 use App\Models\MissingPetReport;
 use App\Models\AnimalAbuseReport;
+use App\Models\BugReport;
 use App\Traits\Auditable;
 
 class ArchiveController extends Controller
@@ -22,31 +23,23 @@ class ArchiveController extends Controller
             'pets' => Pet::whereNotNull('archived_at')
                 ->orderBy('archived_at', 'desc')
                 ->paginate($perPage),
-            'adoption' => AdoptionApplication::withTrashed()
-                ->with(['user' => function ($query) {
-                    $query->withTrashed();
-                }])
+            'adoption' => AdoptionApplication::with(['user'])
                 ->where('status', 'archived')
                 ->orderBy('updated_at', 'desc')
                 ->paginate($perPage),
-            'surrender' => SurrenderApplication::withTrashed()
-                ->with(['user' => function ($query) {
-                    $query->withTrashed();
-                }])
+            'surrender' => SurrenderApplication::with(['user'])
                 ->where('status', 'archived')
                 ->orderBy('updated_at', 'desc')
                 ->paginate($perPage),
-            'missing' => MissingPetReport::withTrashed()
-                ->with(['user' => function ($query) {
-                    $query->withTrashed();
-                }])
+            'missing' => MissingPetReport::with(['user'])
                 ->where('status', 'archived')
                 ->orderBy('updated_at', 'desc')
                 ->paginate($perPage),
-            'abused' => AnimalAbuseReport::withTrashed()
-                ->with(['user' => function ($query) {
-                    $query->withTrashed();
-                }])
+            'abused' => AnimalAbuseReport::with(['user'])
+                ->where('status', 'archived')
+                ->orderBy('updated_at', 'desc')
+                ->paginate($perPage),
+            'bugs' => BugReport::with(['user'])
                 ->where('status', 'archived')
                 ->orderBy('updated_at', 'desc')
                 ->paginate($perPage),
@@ -63,10 +56,11 @@ class ArchiveController extends Controller
     {
         $item = match ($type) {
             'pets' => Pet::findOrFail($id),
-            'adoption' => AdoptionApplication::withTrashed()->findOrFail($id),
-            'surrender' => SurrenderApplication::withTrashed()->findOrFail($id),
-            'missing' => MissingPetReport::withTrashed()->findOrFail($id),
-            'abused' => AnimalAbuseReport::withTrashed()->findOrFail($id),
+            'adoption' => AdoptionApplication::findOrFail($id),
+            'surrender' => SurrenderApplication::findOrFail($id),
+            'missing' => MissingPetReport::findOrFail($id),
+            'abused' => AnimalAbuseReport::findOrFail($id),
+            'bugs' => BugReport::findOrFail($id),
             default => null,
         };
 
@@ -105,10 +99,11 @@ class ArchiveController extends Controller
     {
         $item = match ($type) {
             'pets' => Pet::findOrFail($id),
-            'adoption' => AdoptionApplication::withTrashed()->findOrFail($id),
-            'surrender' => SurrenderApplication::withTrashed()->findOrFail($id),
-            'missing' => MissingPetReport::withTrashed()->findOrFail($id),
-            'abused' => AnimalAbuseReport::withTrashed()->findOrFail($id),
+            'adoption' => AdoptionApplication::findOrFail($id),
+            'surrender' => SurrenderApplication::findOrFail($id),
+            'missing' => MissingPetReport::findOrFail($id),
+            'abused' => AnimalAbuseReport::findOrFail($id),
+            'bugs' => BugReport::findOrFail($id),
             default => null,
         };
 
@@ -129,12 +124,8 @@ class ArchiveController extends Controller
             ]
         );
 
-        // Soft delete the item (or force delete if already trashed)
-        if ($item->trashed()) {
-            $item->forceDelete();
-        } else {
-            $item->delete();
-        }
+        // Delete the item
+        $item->delete();
 
         return back()->with('success', 'Item has been deleted.');
     }
@@ -144,6 +135,7 @@ class ArchiveController extends Controller
         return match ($type) {
             'adoption', 'surrender' => 'rejected',
             'missing', 'abused' => 'acknowledged',
+            'bugs' => 'resolved',
             default => null,
         };
     }
@@ -156,6 +148,7 @@ class ArchiveController extends Controller
             'surrender' => "Surrender #{$item->transaction_number}",
             'missing' => "Missing Pet #{$item->report_number}",
             'abused' => "Abuse Report #{$item->report_number}",
+            'bugs' => "Bug Report #{$item->id}",
             default => "Item #{$item->id}",
         };
     }

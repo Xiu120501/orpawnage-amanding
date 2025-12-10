@@ -30,6 +30,7 @@ CUTOFF_DATE = '03/01/2025'        # Target prediction date (DD/MM/YYYY)
 
 TRAINING_WINDOW_MONTHS = 6
 SAMPLES_PER_PREDICTOR = 10
+FEATURE_PERCENTAGE = 0.25  # Feature exactly 25% of available pets
 
 plt.style.use('seaborn-v0_8')
 
@@ -312,12 +313,14 @@ def run_analysis(adopted_file, available_file, cutoff_date):
     strategy_used = None
 
     if len(adopted_pets) < actual_statistical_minimum:
-        # Fallback heuristic
-        age_threshold = available_pets['age_months'].quantile(0.75)
-        featured_pets_selection = available_pets[available_pets['age_months'] >= age_threshold].copy()
+        # Fallback heuristic - feature exactly 25% of oldest pets
+        num_to_feature = int(len(available_pets) * FEATURE_PERCENTAGE)
+        featured_pets_selection = available_pets.nlargest(num_to_feature, 'age_months').copy()
+        
         featured_pets_data = pd.DataFrame({'pet_id': featured_pets_selection['id'], 'adoption_probability': 0.1})
         strategy_used = 'Fallback (Oldest Pets)'
         print(f"\n⚠️ Using fallback strategy: only {len(adopted_pets)} adopted samples (need {actual_statistical_minimum} for ML)")
+        print(f"   Featured exactly {len(featured_pets_data)} pets ({FEATURE_PERCENTAGE*100}% of {len(available_pets)})")
     else:
         # ML strategy
         adopted_pets['log_age_months'] = np.log1p(adopted_pets['age_months'])
@@ -348,11 +351,14 @@ def run_analysis(adopted_file, available_file, cutoff_date):
         available_features_df = available_pets[['log_age_months', 'sex', 'species']].copy()
         available_pets['adoption_probability'] = model.predict_proba(available_features_df)[:, 1]
 
-        prob_threshold = available_pets['adoption_probability'].quantile(0.25)
-        featured_pets_selection = available_pets[available_pets['adoption_probability'] <= prob_threshold].copy()
+        # Feature exactly 25% of pets with lowest adoption probability
+        num_to_feature = int(len(available_pets) * FEATURE_PERCENTAGE)
+        featured_pets_selection = available_pets.nsmallest(num_to_feature, 'adoption_probability').copy()
+        
         featured_pets_data = featured_pets_selection[['id', 'adoption_probability']].rename(columns={'id': 'pet_id'})
         strategy_used = 'Machine Learning'
         print(f"\n✅ Trained ML model successfully!")
+        print(f"   Featured exactly {len(featured_pets_data)} pets ({FEATURE_PERCENTAGE*100}% of {len(available_pets)})")
 
         # Create coefficient plot
         numeric_feats = ['log_age_months']
@@ -380,10 +386,11 @@ def run_analysis(adopted_file, available_file, cutoff_date):
         print('='*60)
         print(featured_pets_output.to_string(index=False))
         print('='*60)
+        print(f"\n📊 Featured {len(featured_pets_data)} pets ({(len(featured_pets_data)/len(available_pets)*100):.1f}% of available)")
     else:
         print('\n⚠️ No featured pets identified.')
 
-    print(f"\n📊 Strategy used: {strategy_used}")
+    print(f"📊 Strategy used: {strategy_used}")
     print(f"✅ Analysis complete! Check the generated PNG files for visualizations.")
 
 # ---------------------------

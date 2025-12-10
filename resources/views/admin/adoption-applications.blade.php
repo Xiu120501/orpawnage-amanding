@@ -248,10 +248,17 @@
 
             <div class="flex-1 min-w-0 space-y-2">
               <div class="flex items-start justify-between gap-2">
-                <h2 class="text-lg font-bold text-gray-900">
-                  {{ strtolower($pet->pet_name) !== 'n/a' ? ucwords($pet->pet_name) : 'Unnamed' }}
-                  <span class="text-sm text-gray-500">#{{ $pet->pet_number }}</span>
-                </h2>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="text-lg font-bold text-gray-900">
+                    {{ strtolower($pet->pet_name) !== 'n/a' ? ucwords($pet->pet_name) : 'Unnamed' }}
+                    <span class="text-sm text-gray-500">#{{ $pet->pet_number }}</span>
+                  </h2>
+                  @if($pet->trashed())
+                    <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700 border border-red-200">
+                      <i class="ph-fill ph-trash mr-1"></i>Pet Deleted
+                    </span>
+                  @endif
+                </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
@@ -307,7 +314,7 @@
                   @endphp
                   
                   <button 
-                      onclick="toggleApplicantDetails('{{ $pet->id }}', '{{ $app->id }}')" 
+                      onclick="openApplicationModal('{{ $app->id }}')" 
                       class="relative aspect-square w-full rounded border transition-colors duration-200 flex items-center justify-center
                           {{ $isPriority ? 'bg-green-100 border-green-400 text-green-600 hover:bg-green-200' : 'bg-gray-100 border-gray-300 text-gray-500 hover:bg-gray-200' }}"
                       id="applicant-btn-{{ $app->id }}"
@@ -333,184 +340,221 @@
           </div>
         </div>
       </div>
-      <!-- Applicant Details Section (Hidden by default) -->
-      @foreach($applications as $application)
-      <div id="applicant-details-{{ $application->id }}" class="hidden border-t border-gray-200 {{ $applications->contains(fn($a) => $a->isUserDeleted) ? 'border-red-200 bg-red-50/20' : 'border-gray-200' }}" data-application-id="{{ $application->id }}">
-        <div class="p-4 bg-gray-50">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base font-semibold text-gray-900 flex items-center gap-2">
-              <i class="ph-fill ph-user-circle"></i>
-              Application Details - {{ $application->full_name }}
-            </h3>
-            <button onclick="toggleApplicantDetails('{{ $pet->id }}', '{{ $application->id }}')" 
-              class="text-gray-500 hover:text-gray-700">
-              <i class="ph-fill ph-x text-xl"></i>
-            </button>
-          </div>
+    </div>
+    @endforeach
+    @endif
+  </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Left Column -->
-            <div class="space-y-4">
-              @if($application->pickup_date)
-              <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
-                <h4 class="font-semibold text-indigo-800 mb-2 flex items-center gap-2">
-                  <i class="ph-fill ph-calendar-check"></i>
-                  Pickup Schedule
-                </h4>
-                <p class="text-sm text-indigo-700">{{ \Carbon\Carbon::parse($application->pickup_date)->format('l, F d, Y') }}</p>
-              </div>
-              @endif
+  <!-- Toast Notification -->
+  <div id="copyToast" class="fixed bottom-4 right-4 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg transform translate-x-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+    <i class="ph-fill ph-check-circle text-green-400"></i>
+    <span class="whitespace-nowrap">Transaction number copied!</span>
+  </div>
 
-              @if($application->isUserDeleted ?? false)
-              <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-                <div class="flex items-center gap-2 text-red-700">
-                  <i class="ph-fill ph-warning text-lg"></i>
-                  <div>
-                    <div class="font-semibold text-sm">User Account Deleted</div>
-                    <div class="text-xs">This user has deleted their account.</div>
-                  </div>
+  <!-- Application Details Modal -->
+  @foreach($adoptionApplications as $application)
+  <div id="applicationModal-{{ $application->id }}" class="fixed inset-0 px-4 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden overflow-y-auto py-8 mt-8">
+    <div class="bg-white rounded-lg shadow-lg w-full max-w-6xl max-h-[90vh] overflow-hidden relative">
+      <div class="p-6 max-h-[85vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
+          <h3 class="text-xl font-semibold text-gray-900 flex items-center gap-2">
+            <i class="ph-fill ph-user-circle"></i>
+            Application Details - {{ $application->full_name }}
+          </h3>
+          <button onclick="closeApplicationModal('{{ $application->id }}')" 
+            class="text-gray-500 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100 transition-colors">
+            <i class="ph-fill ph-x text-2xl"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Left Column -->
+          <div class="space-y-4">
+            @if($application->pickup_date)
+            <div class="bg-{{ $application->is_overdue ? 'red' : 'indigo' }}-50 border border-{{ $application->is_overdue ? 'red' : 'indigo' }}-200 rounded-lg p-4">
+              <h4 class="font-semibold text-{{ $application->is_overdue ? 'red' : 'indigo' }}-800 mb-2 flex items-center gap-2">
+                <i class="ph-fill ph-calendar-check"></i>
+                Pickup Schedule
+              </h4>
+              <p class="text-sm text-{{ $application->is_overdue ? 'red' : 'indigo' }}-700">{{ \Carbon\Carbon::parse($application->pickup_date)->format('l, F d, Y') }}</p>
+              @if($application->is_overdue)
+              <div class="mt-2 pt-2 border-t border-red-300">
+                <div class="flex items-center gap-2 text-red-800">
+                  <i class="ph-fill ph-warning"></i>
+                  <span class="font-semibold">{{ $application->overdue_message }}</span>
                 </div>
               </div>
               @endif
-            
-              <div class="bg-white rounded-lg p-4 border border-gray-200">
-                <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                  <i class="ph-fill ph-identification-card"></i>
-                  Personal Information
-                </h4>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                  <div class="flex flex-col">
-                    <span class="text-gray-500 mb-1">Transaction #:</span>
-                    <span class="text-gray-900 font-medium cursor-pointer hover:text-blue-600 break-all" 
-                      onclick="copyToClipboard('{{ $application->transaction_number }}', this)"
-                      title="Click to copy">
-                      {{ $application->transaction_number }}
-                      <i class="ph-fill ph-copy text-xs ml-1"></i>
-                    </span>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-gray-500 mb-1">Full Name:</span>
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <span class="text-gray-900 break-words">{{ $application->full_name }}</span>
-                      @if($application->isUserDeleted ?? false)
-                        <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full {{ $application->userDeletedBadge }}">
-                          <i class="ph-fill ph-user-minus mr-1"></i>User Deleted
-                        </span>
-                      @endif
-                    </div>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-gray-500 mb-1">Email:</span>
-                    <span class="text-gray-900 break-all">{{ $application->email }}</span>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-gray-500 mb-1">Phone:</span>
-                    <span class="text-gray-900">{{ $application->contact_number }}</span>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-gray-500 mb-1">Age:</span>
-                    <span class="text-gray-900">{{ $application->age }} years</span>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-gray-500 mb-1">Citizenship:</span>
-                    <span class="text-gray-900">{{ $application->citizenship }}</span>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-gray-500 mb-1">Civil Status:</span>
-                    <span class="text-gray-900">{{ $application->civil_status }}</span>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-gray-500 mb-1">Address:</span>
-                    <span class="text-gray-900 break-words">{{ $application->address }}</span>
-                  </div>
-                  <div class="flex flex-col md:col-span-2">
-                    <span class="text-gray-500 mb-1">Applied:</span>
-                    <span class="text-gray-900">{{ $application->created_at->format('M d, Y h:i A') }}</span>
-                  </div>
+            </div>
+            @endif
+
+            @if($application->isUserDeleted ?? false)
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+              <div class="flex items-center gap-2 text-red-700">
+                <i class="ph-fill ph-warning text-lg"></i>
+                <div>
+                  <div class="font-semibold text-sm">User Account Deleted</div>
+                  <div class="text-xs">This user has deleted their account.</div>
                 </div>
               </div>
-
-              <div class="bg-white rounded-lg p-4 border border-gray-200">
-                <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                  <i class="ph-fill ph-paw-print"></i>
-                  Pet Experience
-                </h4>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                  <div class="flex flex-col">
-                    <span class="text-gray-500 mb-1">Has Pets:</span>
-                    <span class="text-gray-900">{{ $application->existing_pets }} pet(s)</span>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-gray-500 mb-1">Visits Vet:</span>
-                    <span class="text-gray-900">{{ $application->visit_veterinarian }}</span>
+            </div>
+            @endif
+          
+            <div class="bg-white rounded-lg p-4 border border-gray-200">
+              <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <i class="ph-fill ph-identification-card"></i>
+                Personal Information
+              </h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                <div class="flex flex-col">
+                  <span class="text-gray-500 mb-1">Transaction #:</span>
+                  <span class="text-gray-900 font-medium cursor-pointer hover:text-blue-600 break-all" 
+                    onclick="copyToClipboard('{{ $application->transaction_number }}', this)"
+                    title="Click to copy">
+                    {{ $application->transaction_number }}
+                    <i class="ph-fill ph-copy text-xs ml-1"></i>
+                  </span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-gray-500 mb-1">Full Name:</span>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-gray-900 break-words">{{ $application->full_name }}</span>
+                    @if($application->isUserDeleted ?? false)
+                      <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full {{ $application->userDeletedBadge }}">
+                        <i class="ph-fill ph-user-minus mr-1"></i>User Deleted
+                      </span>
+                    @endif
                   </div>
                 </div>
-              </div>
-
-              <div class="bg-white rounded-lg p-4 border border-gray-200">
-                <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                  <i class="ph-fill ph-chat-centered-text"></i>
-                  Adoption Reason
-                </h4>
-                <p class="text-sm text-gray-700 whitespace-pre-wrap break-words">{{ $application->reason_for_adoption }}</p>
+                <div class="flex flex-col">
+                  <span class="text-gray-500 mb-1">Email:</span>
+                  <span class="text-gray-900 break-all">{{ $application->email }}</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-gray-500 mb-1">Phone:</span>
+                  <span class="text-gray-900">{{ $application->contact_number }}</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-gray-500 mb-1">Age:</span>
+                  <span class="text-gray-900">{{ $application->age }} years</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-gray-500 mb-1">Citizenship:</span>
+                  <span class="text-gray-900">{{ $application->citizenship }}</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-gray-500 mb-1">Occupation:</span>
+                  <span class="text-gray-900">{{ $application->occupation ?? 'Not specified' }}</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-gray-500 mb-1">Civil Status:</span>
+                  <span class="text-gray-900">{{ $application->civil_status }}</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-gray-500 mb-1">Address:</span>
+                  <span class="text-gray-900 break-words">{{ $application->address }}</span>
+                </div>
+                <div class="flex flex-col md:col-span-2">
+                  <span class="text-gray-500 mb-1">Applied:</span>
+                  <span class="text-gray-900">{{ $application->created_at->format('M d, Y h:i A') }}</span>
+                </div>
               </div>
             </div>
 
-            <!-- Right Column -->
-            <div class="space-y-4">
-              <div class="bg-white rounded-lg p-4 border border-gray-200">
-                <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                  <i class="ph-fill ph-image"></i>
-                  Valid ID
-                </h4>
-                <div class="rounded-lg overflow-hidden border border-gray-200 hover:border-blue-400 transition-colors group cursor-zoom-in"
-                     onclick="openFullSize('{{ asset('storage/' . $application->valid_id) }}', {{ $application->id }})">
-                  <img src="{{ asset('storage/' . $application->valid_id) }}" 
-                    alt="Valid ID" 
-                    class="w-full h-auto max-h-48 object-contain group-hover:opacity-90 transition-opacity">
+            <div class="bg-white rounded-lg p-4 border border-gray-200">
+              <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <i class="ph-fill ph-paw-print"></i>
+                Pet Experience
+              </h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                <div class="flex flex-col">
+                  <span class="text-gray-500 mb-1">Has Pets:</span>
+                  <span class="text-gray-900">{{ $application->existing_pets }} pet(s)</span>
                 </div>
-                <button type="button" onclick="openFullSize('{{ asset('storage/' . $application->valid_id) }}', {{ $application->id }})"
-                  class="mt-3 w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm transition-colors">
-                  <i class="ph-fill ph-magnifying-glass-plus mr-2"></i>View Full Size
-                </button>
+                <div class="flex flex-col">
+                  <span class="text-gray-500 mb-1">Visits Vet:</span>
+                  <span class="text-gray-900">{{ $application->visit_veterinarian }}</span>
+                </div>
               </div>
+            </div>
 
-              @if(in_array($application->status, ['adoption on-going', 'picked up', 'rejected', 'cancelled', 'archived']))
-              <div class="bg-white rounded-lg p-4 border border-gray-200">
-                <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                  <i class="ph-fill ph-note-pencil"></i>
-                  Admin Notes
-                </h4>
-                
-                @php
-                $adminNotes = $application->admin_notes ? json_decode($application->admin_notes, true) : [];
-                $adminNotes = array_reverse($adminNotes);
-                @endphp
+            <div class="bg-white rounded-lg p-4 border border-gray-200">
+              <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <i class="ph-fill ph-chat-centered-text"></i>
+                Adoption Reason
+              </h4>
+              <p class="text-sm text-gray-700 whitespace-pre-wrap break-words">{{ $application->reason_for_adoption }}</p>
+            </div>
+          </div>
 
-                @if(count($adminNotes) > 0)
-                <div class="space-y-3 mb-4 max-h-40 overflow-y-auto">
-                  @foreach($adminNotes as $note)
-                  <div class="bg-gray-50 border border-gray-200 rounded-lg p-3">
-                    <div class="flex items-start justify-between gap-2 mb-1">
-                      <span class="text-xs font-medium text-gray-700 break-words">{{ $note['admin_name'] ?? 'Admin' }}</span>
-                      <span class="text-xs text-gray-500 whitespace-nowrap">{{ \Carbon\Carbon::parse($note['created_at'])->format('M d, Y h:i A') }}</span>
-                    </div>
-                    <p class="text-sm text-gray-700 break-words">{{ $note['note'] }}</p>
+          <!-- Right Column -->
+          <div class="space-y-4">
+            <div class="bg-white rounded-lg p-4 border border-gray-200">
+              <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <i class="ph-fill ph-image"></i>
+                Valid ID
+              </h4>
+              <div class="rounded-lg overflow-hidden border border-gray-200 hover:border-blue-400 transition-colors group cursor-zoom-in"
+                   onclick="openFullSize('{{ asset('storage/' . $application->valid_id) }}', {{ $application->id }})">
+                <img src="{{ asset('storage/' . $application->valid_id) }}" 
+                  alt="Valid ID" 
+                  class="w-full h-auto max-h-48 object-contain group-hover:opacity-90 transition-opacity">
+              </div>
+              <button type="button" onclick="openFullSize('{{ asset('storage/' . $application->valid_id) }}', {{ $application->id }})"
+                class="mt-3 w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm transition-colors">
+                <i class="ph-fill ph-magnifying-glass-plus mr-2"></i>View Full Size
+              </button>
+            </div>
+
+            @if(in_array($application->status, ['adoption on-going', 'picked up', 'rejected', 'cancelled', 'archived']))
+            <div class="bg-white rounded-lg p-4 border border-gray-200">
+              <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <i class="ph-fill ph-note-pencil"></i>
+                Admin Notes
+              </h4>
+              
+              @php
+              $adminNotes = $application->admin_notes ? json_decode($application->admin_notes, true) : [];
+              $adminNotes = array_reverse($adminNotes);
+              @endphp
+
+              @if(count($adminNotes) > 0)
+              <div class="space-y-3 mb-4 max-h-40 overflow-y-auto">
+                @foreach($adminNotes as $note)
+                <div class="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                  <div class="flex items-start justify-between gap-2 mb-1">
+                    <span class="text-xs font-medium text-gray-700 break-words">{{ $note['admin_name'] ?? 'Admin' }}</span>
+                    <span class="text-xs text-gray-500 whitespace-nowrap">{{ \Carbon\Carbon::parse($note['created_at'])->format('M d, Y h:i A') }}</span>
                   </div>
-                  @endforeach
+                  <p class="text-sm text-gray-700 break-words">{{ $note['note'] }}</p>
                 </div>
-                @else
-                <p class="text-sm text-gray-500 mb-4 italic">No notes added yet.</p>
-                @endif
+                @endforeach
               </div>
+              @else
+              <p class="text-sm text-gray-500 mb-4 italic">No notes added yet.</p>
               @endif
+            </div>
+            @endif
 
-              <div class="bg-white rounded-lg p-4 border border-gray-200">
-                <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                  <i class="ph-fill ph-gear"></i>
-                  Actions
-                </h4>
-                <div class="flex flex-wrap gap-2">
+            <div class="bg-white rounded-lg p-4 border border-gray-200">
+              <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <i class="ph-fill ph-gear"></i>
+                Actions
+              </h4>
+              <div class="flex flex-wrap gap-2">
+                @if($application->trashed() || $application->user->trashed() || $application->pet->trashed())
+                  <button type="button" onclick="openArchiveModal('{{ $application->id }}')"
+                    class="px-3 py-1.5 text-xs bg-gray-600 text-white rounded hover:bg-gray-700 transition">
+                    <i class="ph-fill ph-archive mr-1"></i>Archive
+                  </button>
+                @else
+                  @if(in_array($application->status, ['picked up', 'rejected', 'cancelled']))
+                  <button type="button" onclick="openArchiveModal('{{ $application->id }}')"
+                    class="px-3 py-1.5 text-xs bg-gray-600 text-white rounded hover:bg-gray-700 transition">
+                    <i class="ph-fill ph-archive mr-1"></i>Archive
+                  </button>
+                  @endif
+                  
                   @if($application->status === 'to be confirmed')
                   <button type="button" onclick="openResendModal('{{ $application->id }}')"
                     class="px-3 py-2 text-xs border border-orange-300 text-orange-600 rounded-lg hover:bg-orange-50 transition-colors">
@@ -525,11 +569,14 @@
                   </button>
                   @endif
 
-                  @if($application->status === 'adoption on-going')
+                  @if($application->status === 'adoption on-going' || $application->status === 'picked up')
                   <button type="button" onclick="openAddNoteModal('{{ $application->id }}')"
                     class="px-3 py-2 text-sm bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
                     <i class="ph-fill ph-plus mr-2"></i>Add Note
                   </button>
+                  @endif
+
+                  @if($application->status === 'adoption on-going')
                   <button type="button" onclick="openMarkAdoptedModal('{{ $application->id }}')"
                     class="px-3 py-2 text-xs bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
                     <i class="ph-fill ph-check-square mr-1"></i>Mark as Adopted
@@ -543,129 +590,114 @@
                   </button>
                   @endif
 
-                  @if(in_array($application->status, ['picked up', 'rejected', 'cancelled']))
-                  <button type="button" onclick="openArchiveModal('{{ $application->id }}')"
-                    class="px-3 py-1.5 text-xs bg-gray-600 text-white rounded hover:bg-gray-700 transition">
-                    <i class="ph-fill ph-archive mr-1"></i>Archive
-                  </button>
-                  @endif
-
                   @if($application->status === 'picked up')
-                  <!-- Attach Pet Card Button -->
-                  <button type="button" onclick="openAttachPetCardModal('{{ $application->id }}')"
-                    class="inline-flex items-center justify-center px-3 py-2 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition">
-                    <i class="ph-fill ph-file-plus mr-2"></i>
-                    {{ $application->pet_card_path ? 'Replace' : 'Attach' }} Pet Card
-                  </button>
+                    <!-- Attach Pet Card Button -->
+                    <button type="button" onclick="openAttachPetCardModal('{{ $application->id }}')"
+                      class="inline-flex items-center justify-center px-3 py-2 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition">
+                      <i class="ph-fill ph-file-plus mr-2"></i>
+                      {{ $application->pet_card_path ? 'Replace' : 'Attach' }} Pet Card
+                    </button>
 
-                  <!-- Email Pet Card Button (only if pet card is attached) -->
-                  @if($application->pet_card_path)
-                  <button type="button" onclick="openEmailPetCardModal('{{ $application->id }}')"
-                    class="inline-flex items-center justify-center px-3 py-2 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition">
-                    <i class="ph-fill ph-envelope mr-2"></i>Email Pet Card
-                  </button>
+                    <!-- Email Pet Card Button (only if pet card is attached) -->
+                    @if($application->pet_card_path)
+                    <button type="button" onclick="openEmailPetCardModal('{{ $application->id }}')"
+                      class="inline-flex items-center justify-center px-3 py-2 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition">
+                      <i class="ph-fill ph-envelope mr-2"></i>Email Pet Card
+                    </button>
 
-                  <!-- Delete Pet Card Button -->
-                  <button type="button" onclick="openDeletePetCardModal('{{ $application->id }}')"
-                    class="inline-flex items-center justify-center px-3 py-2 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition">
-                    <i class="ph-fill ph-trash mr-2"></i>Remove Pet Card
-                  </button>
+                    <!-- Delete Pet Card Button -->
+                    <button type="button" onclick="openDeletePetCardModal('{{ $application->id }}')"
+                      class="inline-flex items-center justify-center px-3 py-2 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition">
+                      <i class="ph-fill ph-trash mr-2"></i>Remove Pet Card
+                    </button>
+                    @endif
                   @endif
-                  @endif
-                </div>
+                @endif
               </div>
-
-              <!-- Show Pet Card Status if attached -->
-              @if($application->status === 'picked up' && $application->pet_card_path)
-              <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <div class="flex items-center gap-2 text-blue-700 mb-2">
-                  <i class="ph-fill ph-file-pdf text-lg"></i>
-                  <div>
-                    <div class="font-semibold text-sm">Pet Card Attached</div>
-                    <div class="text-xs">{{ basename($application->pet_card_path) }}</div>
-                  </div>
-                </div>
-                <a href="{{ asset('storage/' . $application->pet_card_path) }}" target="_blank"
-                  class="text-xs text-blue-600 hover:text-blue-800 underline">
-                  <i class="ph-fill ph-eye mr-1"></i>View Pet Card
-                </a>
-              </div>
-              @endif
-
-              @if($application->status === 'picked up')
-              <div class="bg-green-50 border border-green-200 rounded-lg p-4">
-                <div class="flex items-center gap-2 text-green-700 mb-3">
-                  <i class="ph-fill ph-check-circle text-lg"></i>
-                  <div>
-                    <div class="font-semibold text-sm">Adoption Completed</div>
-                    <div class="text-xs">{{ $application->updated_at->format('M d, Y \a\t h:i A') }}</div>
-                  </div>
-                </div>
-              </div>
-              @endif
-
-              @if($application->status === 'rejected')
-              <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-                <div class="flex items-center gap-2 text-red-700">
-                  <i class="ph-fill ph-x-circle text-lg"></i>
-                  <div>
-                    <div class="font-semibold text-sm">Rejected on</div>
-                    <div class="text-xs">{{ $application->updated_at->format('M d, Y \a\t h:i A') }}</div>
-                  </div>
-                </div>
-              </div>
-              @endif
-
-              @if($application->status === 'rejected' && $application->reject_reason)
-              <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-                <div class="flex items-center gap-2 text-red-700">
-                  <i class="ph-fill ph-warning text-lg"></i>
-                  <div>
-                    <div class="font-semibold text-sm">Rejection Reason</div>
-                    <div class="text-xs mt-1">{{ $application->reject_reason }}</div>
-                  </div>
-                </div>
-              </div>
-              @endif
-
-              @if($application->status === 'cancelled')
-              <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-                <div class="flex items-center gap-2 text-red-700">
-                  <i class="ph-fill ph-prohibit text-lg"></i>
-                  <div>
-                    <div class="font-semibold text-sm">Cancelled on</div>
-                    <div class="text-xs">{{ $application->updated_at->format('M d, Y \a\t h:i A') }}</div>
-                  </div>
-                </div>
-              </div>
-              @endif
-
-              @if($application->status === 'cancelled' && $application->reject_reason)
-              <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-                <div class="flex items-center gap-2 text-red-700">
-                  <i class="ph-fill ph-warning text-lg"></i>
-                  <div>
-                    <div class="font-semibold text-sm">Cancellation Reason</div>
-                    <div class="text-xs mt-1">{{ $application->reject_reason }}</div>
-                  </div>
-                </div>
-              </div>
-              @endif
             </div>
+
+            <!-- Show Pet Card Status if attached -->
+            @if($application->status === 'picked up' && $application->pet_card_path)
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div class="flex items-center gap-2 text-blue-700 mb-2">
+                <i class="ph-fill ph-file-pdf text-lg"></i>
+                <div>
+                  <div class="font-semibold text-sm">Pet Card Attached</div>
+                  <div class="text-xs whitespace-nowrap">{{ basename($application->pet_card_path) }}</div>
+                </div>
+              </div>
+              <a href="{{ asset('storage/' . $application->pet_card_path) }}" target="_blank"
+                class="text-xs text-blue-600 hover:text-blue-800 underline">
+                <i class="ph-fill ph-eye mr-1"></i>View Pet Card
+              </a>
+            </div>
+            @endif
+
+            @if($application->status === 'picked up')
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+              <div class="flex items-center gap-2 text-green-700 mb-3">
+                <i class="ph-fill ph-check-circle text-lg"></i>
+                <div>
+                  <div class="font-semibold text-sm">Adoption Completed</div>
+                  <div class="text-xs">{{ $application->updated_at->format('M d, Y \a\t h:i A') }}</div>
+                </div>
+              </div>
+            </div>
+            @endif
+
+            @if($application->status === 'rejected')
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+              <div class="flex items-center gap-2 text-red-700">
+                <i class="ph-fill ph-x-circle text-lg"></i>
+                <div>
+                  <div class="font-semibold text-sm">Rejected on</div>
+                  <div class="text-xs">{{ $application->updated_at->format('M d, Y \a\t h:i A') }}</div>
+                </div>
+              </div>
+            </div>
+            @endif
+
+            @if($application->status === 'rejected' && $application->reject_reason)
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+              <div class="flex items-center gap-2 text-red-700">
+                <i class="ph-fill ph-warning text-lg"></i>
+                <div>
+                  <div class="font-semibold text-sm">Rejection Reason</div>
+                  <div class="text-xs mt-1">{{ $application->reject_reason }}</div>
+                </div>
+              </div>
+            </div>
+            @endif
+
+            @if($application->status === 'cancelled')
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+              <div class="flex items-center gap-2 text-red-700">
+                <i class="ph-fill ph-prohibit text-lg"></i>
+                <div>
+                  <div class="font-semibold text-sm">Cancelled on</div>
+                  <div class="text-xs">{{ $application->updated_at->format('M d, Y \a\t h:i A') }}</div>
+                </div>
+              </div>
+            </div>
+            @endif
+
+            @if($application->status === 'cancelled' && $application->reject_reason)
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+              <div class="flex items-center gap-2 text-red-700">
+                <i class="ph-fill ph-warning text-lg"></i>
+                <div>
+                  <div class="font-semibold text-sm">Cancellation Reason</div>
+                  <div class="text-xs mt-1">{{ $application->reject_reason }}</div>
+                </div>
+              </div>
+            </div>
+            @endif
           </div>
         </div>
       </div>
-      @endforeach
     </div>
-    @endforeach
-    @endif
   </div>
-
-  <!-- Toast Notification -->
-  <div id="copyToast" class="fixed bottom-4 right-4 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg transform translate-x-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
-    <i class="ph-fill ph-check-circle text-green-400"></i>
-    <span class="whitespace-nowrap">Transaction number copied!</span>
-  </div>
+  @endforeach
 
   <!-- Full Size Image Modal -->
   <div id="fullSizeModal" class="fixed inset-0 bg-black/90 z-50 hidden flex-col items-center justify-center p-4">
@@ -969,37 +1001,16 @@
   </div>
 
   <script>
-    let currentActiveApplicant = null;
+    function openApplicationModal(applicationId) {
+        const modal = document.getElementById('applicationModal-' + applicationId);
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
 
-    function toggleApplicantDetails(petId, applicantId) {
-        const detailsDiv = document.getElementById('applicant-details-' + applicantId);
-        const applicantBtn = document.getElementById('applicant-btn-' + applicantId);
-        
-        // If clicking the same applicant, just close it
-        if (currentActiveApplicant === applicantId) {
-            detailsDiv.classList.add('hidden');
-            applicantBtn.classList.remove('bg-blue-200', 'border-blue-400');
-            currentActiveApplicant = null;
-            return;
-        }
-        
-        // Hide previously active applicant details
-        if (currentActiveApplicant) {
-            const prevDetails = document.getElementById('applicant-details-' + currentActiveApplicant);
-            const prevBtn = document.getElementById('applicant-btn-' + currentActiveApplicant);
-            if (prevDetails) prevDetails.classList.add('hidden');
-            if (prevBtn) prevBtn.classList.remove('bg-blue-200', 'border-blue-400');
-        }
-        
-        // Show current applicant details
-        detailsDiv.classList.remove('hidden');
-        applicantBtn.classList.add('bg-blue-200', 'border-blue-400');
-        currentActiveApplicant = applicantId;
-        
-        // Smooth scroll to the details
-        setTimeout(() => {
-            detailsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 100);
+    function closeApplicationModal(applicationId) {
+        const modal = document.getElementById('applicationModal-' + applicationId);
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
     }
 
     function copyToClipboard(text, element) {
@@ -1099,16 +1110,24 @@
 
     // Keyboard navigation
     document.addEventListener('keydown', function(event) {
-      const modal = document.getElementById('fullSizeModal');
-      if (!modal.classList.contains('hidden')) {
-        if (event.key === 'Escape') {
+      // Close application modals with escape
+      if (event.key === 'Escape') {
+        const applicationModals = document.querySelectorAll('[id^="applicationModal-"]');
+        applicationModals.forEach(modal => {
+          if (!modal.classList.contains('hidden')) {
+            const applicationId = modal.id.split('-')[1];
+            closeApplicationModal(applicationId);
+          }
+        });
+        
+        // Close full size image modal
+        const fullSizeModal = document.getElementById('fullSizeModal');
+        if (!fullSizeModal.classList.contains('hidden')) {
           closeFullSize();
         }
-      }
 
-      // Close other modals with escape
-      if (event.key === 'Escape') {
-        ['attachPetCardModal', 'emailPetCardModal', 'deletePetCardModal'].forEach(modalId => {
+        // Close other modals with escape
+        ['attachPetCardModal', 'emailPetCardModal', 'deletePetCardModal', 'resendModal', 'moveToScheduleModal', 'markAdoptedModal', 'rejectModal', 'archiveModal', 'addNoteModal'].forEach(modalId => {
           const modal = document.getElementById(modalId);
           if (modal && !modal.classList.contains('hidden')) {
             closeModal(modalId);
@@ -1118,15 +1137,29 @@
     });
 
     // Click outside to close modals
-    document.getElementById('fullSizeModal')?.addEventListener('click', function(event) {
-        // Get the image and its container
-        const fullSizeImage = document.getElementById('fullSizeImage');
-        const imageContainer = fullSizeImage?.parentElement;
-        
-        // Close if click is NOT on the image or its direct container
-        if (fullSizeImage && imageContainer && !imageContainer.contains(event.target)) {
-            closeFullSize();
+    document.addEventListener('click', function(event) {
+      // Close application modals when clicking outside
+      const applicationModals = document.querySelectorAll('[id^="applicationModal-"]');
+      applicationModals.forEach(modal => {
+        if (!modal.classList.contains('hidden') && event.target === modal) {
+          const applicationId = modal.id.split('-')[1];
+          closeApplicationModal(applicationId);
         }
+      });
+      
+      // Close full size image modal when clicking outside
+      const fullSizeModal = document.getElementById('fullSizeModal');
+      if (!fullSizeModal.classList.contains('hidden') && event.target === fullSizeModal) {
+        closeFullSize();
+      }
+
+      // Close other modals when clicking outside
+      ['attachPetCardModal', 'emailPetCardModal', 'deletePetCardModal', 'resendModal', 'moveToScheduleModal', 'markAdoptedModal', 'rejectModal', 'archiveModal', 'addNoteModal'].forEach(modalId => {
+        const modal = document.getElementById(modalId);
+        if (modal && !modal.classList.contains('hidden') && event.target === modal) {
+          closeModal(modalId);
+        }
+      });
     });
 
     // Handle all form submissions and auto-disable buttons
@@ -1152,80 +1185,71 @@
             }
         });
       });
-
-      // Close modals on background click
-      ['attachPetCardModal', 'emailPetCardModal', 'deletePetCardModal'].forEach(modalId => {
-        document.getElementById(modalId)?.addEventListener('click', (e) => {
-          if (e.target === e.currentTarget) {
-            closeModal(modalId);
-          }
-        });
-      });
     });
 
     const MAX_PET_CARD_SIZE = 15 * 1024 * 1024; // 15MB in bytes
 
-function validatePetCardFileSize(input) {
-    const errorElement = document.getElementById('petCardFileError');
-    const submitBtn = document.getElementById('attachPetCardSubmitBtn');
-    
-    if (input.files && input.files[0]) {
-        const fileSize = input.files[0].size;
-        const fileName = input.files[0].name;
-        const fileExtension = fileName.split('.').pop().toLowerCase();
+    function validatePetCardFileSize(input) {
+        const errorElement = document.getElementById('petCardFileError');
+        const submitBtn = document.getElementById('attachPetCardSubmitBtn');
         
-        // Check file type
-        if (fileExtension !== 'pdf') {
-            errorElement.textContent = 'Only PDF files are allowed.';
-            errorElement.classList.remove('hidden');
-            submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            input.value = '';
-            return false;
+        if (input.files && input.files[0]) {
+            const fileSize = input.files[0].size;
+            const fileName = input.files[0].name;
+            const fileExtension = fileName.split('.').pop().toLowerCase();
+            
+            // Check file type
+            if (fileExtension !== 'pdf') {
+                errorElement.textContent = 'Only PDF files are allowed.';
+                errorElement.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                input.value = '';
+                return false;
+            }
+            
+            // Check file size
+            if (fileSize > MAX_PET_CARD_SIZE) {
+                const fileSizeMB = (fileSize / (1024 * 1024)).toFixed(2);
+                errorElement.textContent = `File size (${fileSizeMB}MB) exceeds the maximum allowed size of 15MB.`;
+                errorElement.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                input.value = '';
+                return false;
+            }
+            
+            // Valid file
+            errorElement.classList.add('hidden');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            return true;
         }
-        
-        // Check file size
-        if (fileSize > MAX_PET_CARD_SIZE) {
-            const fileSizeMB = (fileSize / (1024 * 1024)).toFixed(2);
-            errorElement.textContent = `File size (${fileSizeMB}MB) exceeds the maximum allowed size of 15MB.`;
-            errorElement.classList.remove('hidden');
-            submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            input.value = '';
-            return false;
-        }
-        
-        // Valid file
-        errorElement.classList.add('hidden');
-        submitBtn.disabled = false;
-        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
         return true;
     }
-    return true;
-}
 
-function validatePetCardFile() {
-    const fileInput = document.getElementById('petCardFile');
-    
-    if (!fileInput.files || !fileInput.files[0]) {
-        alert('Please select a PDF file to upload.');
-        return false;
+    function validatePetCardFile() {
+        const fileInput = document.getElementById('petCardFile');
+        
+        if (!fileInput.files || !fileInput.files[0]) {
+            alert('Please select a PDF file to upload.');
+            return false;
+        }
+        
+        return validatePetCardFileSize(fileInput);
     }
-    
-    return validatePetCardFileSize(fileInput);
-}
 
-// Reset validation when modal opens
-function openAttachPetCardModal(appId) {
-    document.getElementById('attachPetCardApplicationId').value = appId;
-    document.getElementById('petCardFile').value = '';
-    document.getElementById('petCardFileError').classList.add('hidden');
-    
-    const submitBtn = document.getElementById('attachPetCardSubmitBtn');
-    submitBtn.disabled = false;
-    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-    
-    document.getElementById('attachPetCardModal').classList.remove('hidden');
-}
+    // Reset validation when modal opens
+    function openAttachPetCardModal(appId) {
+        document.getElementById('attachPetCardApplicationId').value = appId;
+        document.getElementById('petCardFile').value = '';
+        document.getElementById('petCardFileError').classList.add('hidden');
+        
+        const submitBtn = document.getElementById('attachPetCardSubmitBtn');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        
+        document.getElementById('attachPetCardModal').classList.remove('hidden');
+    }
   </script>
 </x-admin-layout>

@@ -24,37 +24,37 @@
       </div>
       <p class="text-sm text-gray-500">{{ $user->email }}</p>
       <p class="text-sm text-gray-500 mt-1">Joined: {{ $user->created_at->format('M d, Y') }}</p>
-
-      @if($user->is_banned)
-      <div class="mt-3 p-3 bg-red-50 border-l-4 border-red-500 rounded">
-        <div class="flex items-start">
-          <i class="ph-fill ph-warning-circle text-red-600 text-lg mt-0.5 mr-2"></i>
-          <div class="flex-1">
-            <p class="text-sm font-medium text-red-800">Permanently Banned</p>
-            <p class="text-sm text-red-700 mt-1">{{ $user->ban_reason ?? 'No reason provided' }}</p>
-            <p class="text-xs text-red-600 mt-1">Banned on {{ $user->banned_at->format('M d, Y') }}</p>
-          </div>
-        </div>
-      </div>
-      @endif
-
-      @if($user->is_temporarily_banned)
-      <div class="mt-3 p-3 bg-orange-50 border-l-4 border-orange-500 rounded">
-        <div class="flex items-start">
-          <i class="ph-fill ph-clock text-orange-600 text-lg mt-0.5 mr-2"></i>
-          <div class="flex-1">
-            <p class="text-sm font-medium text-orange-800">Temporarily Banned</p>
-            <p class="text-sm text-orange-700 mt-1">{{ $user->temporary_ban_reason ?? 'No reason provided' }}</p>
-            <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs text-orange-600">
-              <span>Banned: {{ $user->temporarily_banned_at->format('M d, Y') }}</span>
-              <span>Expires: {{ $user->temporary_ban_expires_at->format('M d, Y \a\t g:i A') }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      @endif
     </div>
   </div>
+
+  @if($user->is_banned)
+    <div class="mt-3 p-3 bg-red-50 border-l-4 border-red-500 rounded">
+      <div class="flex items-start">
+        <i class="ph-fill ph-warning-circle text-red-600 text-lg mt-0.5 mr-2"></i>
+        <div class="flex-1">
+          <p class="text-sm font-medium text-red-800">Permanently Banned</p>
+          <p class="text-sm text-red-700 mt-1">{{ $user->ban_reason ?? 'No reason provided' }}</p>
+          <p class="text-xs text-red-600 mt-1">Banned on {{ $user->banned_at->format('M d, Y') }}</p>
+        </div>
+      </div>
+    </div>
+    @endif
+
+    @if($user->is_temporarily_banned)
+    <div class="mt-3 p-3 bg-orange-50 border-l-4 border-orange-500 rounded">
+      <div class="flex items-start">
+        <i class="ph-fill ph-clock text-orange-600 text-lg mt-0.5 mr-2"></i>
+        <div class="flex-1">
+          <p class="text-sm font-medium text-orange-800">Temporarily Banned</p>
+          <p class="text-sm text-orange-700 mt-1">{{ $user->temporary_ban_reason ?? 'No reason provided' }}</p>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs text-orange-600">
+            <span>Banned: {{ $user->temporarily_banned_at->format('M d, Y') }}</span>
+            <span>Expires: {{ $user->temporary_ban_expires_at->format('M d, Y \a\t g:i A') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    @endif
 
   <!-- Action Buttons -->
   <div class="border-t border-b border-gray-200 py-4">

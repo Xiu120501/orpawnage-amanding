@@ -2,7 +2,6 @@
   <!-- Header Section -->
   <div class="text-black flex flex-col items-center mb-6 gap-4" id="pets">
     <div class="flex flex-col sm:flex-row justify-between items-center w-full gap-4">
-      <h2 class="text-3xl sm:text-4xl font-extrabold text-black">
       <!-- Mobile Filter Toggle -->
       <button onclick="toggleMobileFilters()" 
         class="lg:hidden flex items-center gap-2 px-4 py-2.5 bg-orange-500 text-white rounded-lg text-sm font-semibold">
@@ -30,6 +29,122 @@
       </form>
     </div>
   </div>
+
+  <!-- FEATURED PETS SPOTLIGHT SECTION -->
+  @if($featuredPets->count() > 0)
+  <div class="mb-8 bg-gradient-to-br from-rose-50 via-orange-50 to-amber-50 rounded-2xl border-2 border-orange-200 overflow-hidden shadow-lg">
+    <div class="p-6">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 bg-rose-500 rounded-full flex items-center justify-center animate-pulse">
+            <i class="ph-fill ph-heart text-white text-2xl"></i>
+          </div>
+          <div>
+            <h3 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+              Meet Our Featured Friends
+              <span class="text-sm font-normal text-gray-600 bg-white px-3 py-1 rounded-full">{{ $featuredPets->count() }} pets need you</span>
+            </h3>
+            <p class="text-sm text-gray-600">These special pets need extra love and attention</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Banner -->
+      <div class="mb-6 p-4 bg-white/80 backdrop-blur-sm border border-orange-200 rounded-xl">
+        <div class="flex items-start gap-3">
+          <div class="flex-shrink-0 w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+            <i class="ph-fill ph-info text-amber-600 text-xl"></i>
+          </div>
+          <div class="flex-1">
+            <h4 class="font-semibold text-gray-900 mb-1">Why are these pets featured?</h4>
+            <p class="text-sm text-gray-700">
+              These wonderful companions have been waiting longer or may be overlooked due to age, appearance, or personality. 
+              <span class="font-medium text-orange-600">They deserve a loving home just as much as any other pet!</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Pets Carousel -->
+      <div class="relative">
+        <div class="overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-orange-300 scrollbar-track-orange-100">
+          <div class="flex gap-4 min-w-max px-1">
+            @foreach($featuredPets as $featured)
+            <div class="w-72 flex-shrink-0 bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border-2 border-transparent hover:border-orange-400 group">
+              <!-- Image -->
+              <div class="relative h-64 overflow-hidden">
+                <img src="{{ asset('storage/' . ($featured->pet->image_path ?? 'pet-images/catdog.svg')) }}" 
+                     alt="{{ $featured->pet->pet_name }}"
+                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                
+                <!-- Floating Badge -->
+                <div class="absolute top-3 left-3">
+                  <div class="bg-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 animate-bounce">
+                    <i class="ph-fill ph-star"></i>
+                    <span>Featured</span>
+                  </div>
+                </div>
+
+                <!-- Time Badge -->
+                <div class="absolute top-3 right-3">
+                  <span class="bg-black/70 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                    <i class="ph-fill ph-clock"></i>
+                    {{ \Carbon\Carbon::parse($featured->pet->created_at)->diffForHumans(null, true, true) }}
+                  </span>
+                </div>
+
+                <!-- Gradient Overlay -->
+                <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 to-transparent"></div>
+              </div>
+
+              <!-- Content -->
+              <div class="p-4">
+                <!-- Name & ID -->
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="text-lg font-bold text-gray-900 truncate">
+                    {{ strtolower($featured->pet->pet_name) !== 'n/a' ? ucwords($featured->pet->pet_name) : 'Unnamed' }}
+                  </h4>
+                  <span class="bg-yellow-400 text-black text-xs font-bold px-2 py-1 rounded">
+                    {{ $featured->pet->species == 'feline' ? 'Cat' : 'Dog' }}#{{ $featured->pet->pet_number }}
+                  </span>
+                </div>
+
+                <!-- Quick Info -->
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <span class="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full">
+                    {{ $featured->pet->formatted_age }} {{ $featured->pet->formatted_age == 1 ? Str::singular($featured->pet->age_unit) : Str::plural($featured->pet->age_unit) }}
+                  </span>
+                  <span class="text-xs px-2 py-1 {{ $featured->pet->sex == 'male' ? 'bg-blue-100 text-blue-800' : 'bg-pink-100 text-pink-800' }} rounded-full">
+                    {{ ucfirst($featured->pet->sex) }}
+                  </span>
+                  <span class="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">
+                    {{ ucfirst($featured->pet->color) }}
+                  </span>
+                </div>
+
+                <!-- CTA Button -->
+                <a href="/services/{{ $featured->pet->slug }}/adoption-form" 
+                   class="block w-full text-center px-4 py-3 bg-orange-500 hover:bg-orange-600 hover:bg-orange-600 text-white font-semibold rounded-lg transition-all shadow-md hover:shadow-lg">
+                  <i class="ph-fill ph-heart mr-2"></i>Give Me a Chance
+                </a>
+              </div>
+            </div>
+            @endforeach
+          </div>
+        </div>
+
+        <!-- Scroll Hint (mobile only) -->
+        <div class="lg:hidden text-center mt-2">
+          <p class="text-xs text-gray-500 flex items-center justify-center gap-1">
+            <i class="ph-fill ph-swipe-right"></i>
+            Swipe to see more featured pets
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  @endif
 
   <div class="flex gap-6">
     <!-- LEFT SIDEBAR FILTERS -->
@@ -213,6 +328,15 @@
 
     <!-- MAIN CONTENT AREA -->
     <div class="flex-1 min-w-0">
+      <!-- All Pets Section Header -->
+      <div class="mb-4">
+        <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+          <i class="ph-fill ph-paw-print text-orange-500"></i>
+          All Available Pets
+        </h3>
+        <p class="text-sm text-gray-600 mt-1">Browse all pets available for adoption</p>
+      </div>
+
       <!-- Pagination -->
       <div class="mb-3">
         {{ $pets->appends(request()->except('page'))->links() }}
@@ -246,3 +370,4 @@
     sidebar.classList.toggle('-translate-x-full');
   }
 </script>
+

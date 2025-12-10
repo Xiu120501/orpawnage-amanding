@@ -5,6 +5,7 @@ namespace App\Livewire;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\Pet;
+use App\Models\FeaturedPet;
 use Illuminate\Support\Str;
 
 class PetListing extends Component
@@ -48,7 +49,6 @@ class PetListing extends Component
     public function updatedSearch($value)
     {
         if (!empty($value)) {
-            // When searching, reset all filters except sort
             $this->reset([
                 'species',
                 'sex',
@@ -62,7 +62,6 @@ class PetListing extends Component
 
     public function updated($property)
     {
-        // When any filter changes, clear the search
         if (in_array($property, ['species', 'sex', 'reproductive_status', 'color', 'source'])) {
             $this->search = '';
             $this->resetPage();
@@ -83,13 +82,36 @@ class PetListing extends Component
         $this->color = $this->normalizeFilterValue($this->color);
         $this->source = $this->normalizeFilterValue($this->source);
 
+        // Get featured pets (limit to 6 for the carousel)
+        $featuredPets = FeaturedPet::with('pet')
+            ->whereHas('pet', function ($query) {
+                $query->whereNull('archived_at')
+                    ->where('is_hidden', false);
+            })
+            ->whereDoesntHave('pet.adoptionApplication', function ($query) {
+                $query->whereIn('status', [
+                    'picked up',
+                    'to be scheduled',
+                    'to be picked up',
+                    'to be confirmed',
+                    'confirmed',
+                    'adoption on-going',
+                    'archived'
+                ]);
+            })
+            ->orderBy('adoption_probability', 'ASC')
+            ->limit(6)
+            ->get();
+
+        // Build main pet query
         $query = Pet::query()
             ->where('is_hidden', false)
+            ->whereNull('archived_at')
             ->whereDoesntHave('adoptionApplication', function ($query) {
                 $query->whereIn('status', ['to be scheduled', 'adoption on-going', 'picked up']);
             });
 
-        // Apply filters if any are set
+        // Apply filters
         if ($this->species) {
             $query->whereRaw('LOWER(TRIM(species)) = ?', [Str::singular(strtolower($this->species))]);
         }
@@ -110,7 +132,7 @@ class PetListing extends Component
             $query->whereRaw('LOWER(TRIM(source)) = ?', [Str::singular(strtolower($this->source))]);
         }
 
-        // Apply search only if we have search terms and no filters are active
+        // Apply search
         if ($this->search && !$this->hasActiveFilters()) {
             $searchTerms = preg_split('/\s+/', trim($this->search));
 
@@ -137,7 +159,6 @@ class PetListing extends Component
                                 ->orWhereRaw('LOWER(reproductive_status) LIKE ?', ['%' . $term . '%'])
                                 ->orWhereRaw('LOWER(reproductive_status) LIKE ?', ['%' . $singularTerm . '%'])
                                 ->orWhereRaw('LOWER(pet_number) LIKE ?', ['%' . $term . '%'])
-                                // Add breed search here
                                 ->orWhereRaw('LOWER(breed) LIKE ?', ['%' . $term . '%'])
                                 ->orWhereRaw('LOWER(breed) LIKE ?', ['%' . $singularTerm . '%']);
 
@@ -179,7 +200,8 @@ class PetListing extends Component
         }
 
         return view('livewire.pet-listing', [
-            'pets' => $query->paginate(16)
+            'pets' => $query->paginate(16),
+            'featuredPets' => $featuredPets
         ]);
     }
 

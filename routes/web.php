@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminNotificationController;
 use App\Http\Controllers\AdminUpdatesController;
 use App\Http\Controllers\AdoptionApplicationController;
 use App\Http\Controllers\AdoptionCertificateController;
@@ -7,7 +8,6 @@ use App\Http\Controllers\AnimalAbuseReportController;
 use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\BugReportController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FeaturedPetController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\MissingPetReportController;
@@ -25,6 +25,7 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Spatie\Sitemap\Tags\Url;
 use Spatie\Sitemap\Sitemap;
 
@@ -38,7 +39,6 @@ Route::get('/generate-sitemap', function () {
         config('app.url') . '/services/surrender-an-animal',
         config('app.url') . '/report/missing-pet',
         config('app.url') . '/report/abused-stray-animal',
-        config('app.url') . '/featured-pets',
         config('app.url') . '/gallery',
         config('app.url') . '/donate',
         config('app.url') . '/about',
@@ -62,9 +62,6 @@ Route::get('/generate-sitemap', function () {
 
 // Home Page
 Route::view('/', 'home');
-
-// Featured Pets
-Route::get('/featured-pets', [FeaturedPetController::class, 'index'])->name('Featured Pets');
 
 // Gallery
 Route::get('/gallery', [GalleryController::class, 'publicIndex'])->name('gallery');
@@ -95,14 +92,16 @@ Route::get('/report/abused-stray-animal', function () {
     return view('abused-stray-form');
 })->name('report.animal.abuse');
 
-
 // Contact redirect
 Route::get('/contact', function () {
     return redirect()->away('mailto:orpawnagedevelopers@gmail.com');
 });
 
-// Bug Report (accessible to all)
-Route::post('/bug-report', [BugReportController::class, 'store'])->name('bug-report.store');
+// Application Confirmations
+Route::get('/confirm-application/{application}', [AdoptionApplicationController::class, 'confirmApplication'])
+    ->name('adoption.confirm');
+Route::get('/confirm-surrender/{id}', [SurrenderApplicationController::class, 'confirmApplication'])
+    ->name('surrender.confirm');
 
 // =============================================================================
 // GUEST ONLY ROUTES (Login/Register)
@@ -161,7 +160,16 @@ Route::middleware('auth')->group(function () {
             return redirect()->back()->with('status', 'already-verified');
         }
 
+        // Rate limiting check
+        $cacheKey = 'verification_email_' . $request->user()->id;
+        if (Cache::has($cacheKey)) {
+            return back()->with('status', 'rate-limited');
+        }
+
         $request->user()->sendEmailVerificationNotification();
+
+        // Set cooldown for 60 seconds
+        Cache::put($cacheKey, true, now()->addMinute());
 
         return back()->with('status', 'verification-link-sent');
     })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
@@ -189,17 +197,16 @@ Route::get('/email/verify/{id}/{hash}', function (Request $request, $id, $hash) 
 
 Route::middleware(['auth', 'verified', 'check.banned'])->group(function () {
 
+    // Bug Report
+    Route::post('/bug-report', [BugReportController::class, 'store'])
+        ->middleware('throttle:3,1')
+        ->name('bug-report.store');
+
     // Form Submissions (POST) - require authentication
     Route::post('/services/{pet:slug}/adoption-form', [AdoptionApplicationController::class, 'store']);
     Route::post('/services/surrender', [SurrenderApplicationController::class, 'store'])->name('surrender.store');
     Route::post('/report/missing-pet', [MissingPetReportController::class, 'store'])->name('report.missing.pet');
     Route::post('/report/abused-stray-animal', [AnimalAbuseReportController::class, 'store']);
-
-    // Application Confirmations
-    Route::get('/confirm-application/{application}', [AdoptionApplicationController::class, 'confirmApplication'])
-        ->name('adoption.confirm');
-    Route::get('/confirm-surrender/{id}', [SurrenderApplicationController::class, 'confirmApplication'])
-        ->name('surrender.confirm');
 
     // Transaction Pages - require authentication
     Route::get('/transactions', [TransactionController::class, 'adoption']);
@@ -366,7 +373,7 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
         Route::get('/{gallery}', [GalleryController::class, 'show'])->name('gallery.show');
         Route::put('/{gallery}', [GalleryController::class, 'update'])->name('gallery.update');
         Route::delete('/{gallery}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
-        Route::delete('/', [GalleryController::class, 'bulkDestroy'])->name('gallery.bulk-destroy'); // Add this line
+        Route::delete('/', [GalleryController::class, 'bulkDestroy'])->name('gallery.bulk-destroy');
         Route::post('/{gallery}/remove-image', [GalleryController::class, 'removeImage'])->name('gallery.remove-image');
     });
 
@@ -375,6 +382,10 @@ Route::middleware(['isAdmin', 'verified', 'auth', 'check.banned'])->group(functi
     Route::patch('/admin/bug-reports/{bugReport}/status', [BugReportController::class, 'updateStatus'])->name('admin.bug-reports.update-status');
     Route::post('/admin/bug-reports/add-note', [BugReportController::class, 'addNote'])->name('admin.bug-reports.add-note');
     Route::delete('/admin/bug-reports/{bugReport}', [BugReportController::class, 'destroy'])->name('admin.bug-reports.destroy');
+    Route::patch('/admin/bug-reports/archive', [BugReportController::class, 'archive'])->name('admin.bug-reports.archive');
+
+    Route::get('/admin/notifications/updates', [AdminNotificationController::class, 'pollUpdates']);
+    Route::get('/admin/notifications/counts', [AdminNotificationController::class, 'getCounts']);
 });
 
 // =============================================================================

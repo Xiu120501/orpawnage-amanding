@@ -6,16 +6,22 @@
             <p class="text-sm text-gray-600 mt-1">Track all admin actions and modifications across the platform</p>
         </div>
         
-        <div class="flex gap-3">
+        <div class="flex gap-2 sm:gap-3">
             <a href="{{ route('admin.audit-trail.download') }}" 
-               class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
-                <i class="ph-fill ph-download-simple mr-2"></i>
-                Download CSV
+            class="inline-flex items-center justify-center
+                    px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors
+                    sm:px-4 sm:py-2 sm:rounded-lg
+                    xs:px-3 xs:py-3 xs:rounded-full xs:w-10 xs:h-10">
+                <i class="ph-fill ph-download-simple sm:mr-2"></i>
+                <span class="hidden sm:inline">Download CSV</span>
             </a>
             <a href="{{ route('admin.users') }}" 
-               class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors">
-                <i class="ph-fill ph-arrow-left mr-2"></i>
-                Back to Users
+            class="inline-flex items-center justify-center
+                    px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors
+                    sm:px-4 sm:py-2 sm:rounded-lg
+                    xs:px-3 xs:py-3 xs:rounded-full xs:w-10 xs:h-10">
+                <i class="ph-fill ph-arrow-left sm:mr-2"></i>
+                <span class="hidden sm:inline">Back to Users</span>
             </a>
         </div>
     </div>

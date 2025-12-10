@@ -250,7 +250,7 @@
             class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors
               {{ request('status') === 'completed' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
             <i class="ph-fill ph-check-square mr-2"></i>
-            Completed
+            Surrendered
             <span class="ml-2 px-2 py-0.5 text-xs rounded-full {{ request('status') === 'completed' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
               {{ \App\Models\SurrenderApplication::where('user_id', Auth::id())
                   ->where(function($q) {
@@ -377,7 +377,7 @@
                         @case('confirmed') <i class="ph-fill ph-check-circle"></i> Confirmed @break
                         @case('to be scheduled') <i class="ph-fill ph-calendar"></i> Schedule @break
                         @case('surrender on-going') <i class="ph-fill ph-hourglass"></i> On-going @break
-                        @case('completed') <i class="ph-fill ph-check-square"></i> Completed @break
+                        @case('completed') <i class="ph-fill ph-check-square"></i> Surrendered @break
                         @case('rejected') <i class="ph-fill ph-x-circle"></i> Rejected @break
                       @endswitch
                   </span>
@@ -534,23 +534,19 @@
               class="px-3 py-1.5 text-xs border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition inline-flex items-center">
               <i class="ph-fill ph-image mr-1"></i>View ID
             </button>
-          </div>
 
-          @if($application->status === 'completed')
-          <div class="mt-3 pt-3 border-t border-gray-200">
+            @if($application->status === 'completed' || $application->previous_status === 'completed')
             <div class="inline-flex items-center px-3 py-1.5 bg-green-100 text-green-700 rounded text-xs font-medium">
               <i class="ph-fill ph-check-circle mr-1"></i>Surrender Completed on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
             </div>
-          </div>
           @endif
 
-          @if($application->status === 'rejected')
-          <div class="mt-3 pt-3 border-t border-gray-200">
+          @if($application->status === 'rejected' || $application->previous_status === 'rejected')
             <div class="inline-flex items-center px-3 py-1.5 bg-red-100 text-red-700 rounded text-xs font-medium">
               <i class="ph-fill ph-x-circle mr-1"></i>Rejected on {{ $application->updated_at->format('M d, Y \a\t h:i A') }}
             </div>
-          </div>
           @endif
+          </div>
         </div>
       </div>
       @endforeach
@@ -966,5 +962,148 @@
           }
       });
     });
+
+    // Add this to the existing surrender.blade.php script section
+
+const SURRENDER_RESEND_COOLDOWN_DURATION = 60; // seconds
+const SURRENDER_RESEND_COOLDOWN_PREFIX = 'surrender_resend_cooldown_';
+
+let surrenderResendCooldownIntervals = {};
+
+/**
+ * Check if application has active cooldown
+ */
+function hasSurrenderActiveCooldown(appId) {
+  const cooldownEnd = localStorage.getItem(SURRENDER_RESEND_COOLDOWN_PREFIX + appId);
+  if (cooldownEnd) {
+    const now = Date.now();
+    const timeLeft = Math.ceil((parseInt(cooldownEnd) - now) / 1000);
+    return timeLeft > 0 ? timeLeft : 0;
+  }
+  return 0;
+}
+
+/**
+ * Start resend cooldown for specific application
+ */
+function startSurrenderResendCooldown(appId, duration = SURRENDER_RESEND_COOLDOWN_DURATION) {
+  const cooldownEnd = Date.now() + (duration * 1000);
+  localStorage.setItem(SURRENDER_RESEND_COOLDOWN_PREFIX + appId, cooldownEnd);
+  
+  updateSurrenderResendButton(appId, duration);
+}
+
+/**
+ * Update resend button state with countdown
+ */
+function updateSurrenderResendButton(appId, timeLeft) {
+  const buttons = document.querySelectorAll(`button[onclick="openResendModal('${appId}')"]`);
+  
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    const originalHTML = btn.innerHTML;
+    btn.setAttribute('data-original-html', originalHTML);
+    btn.innerHTML = `<i class="ph-fill ph-clock mr-1"></i>Wait ${timeLeft}s`;
+    
+    if (surrenderResendCooldownIntervals[appId]) {
+      clearInterval(surrenderResendCooldownIntervals[appId]);
+    }
+    
+    surrenderResendCooldownIntervals[appId] = setInterval(() => {
+      timeLeft--;
+      
+      if (timeLeft <= 0) {
+        endSurrenderResendCooldown(appId);
+      } else {
+        btn.innerHTML = `<i class="ph-fill ph-clock mr-1"></i>Wait ${timeLeft}s`;
+      }
+    }, 1000);
+  });
+}
+
+/**
+ * End resend cooldown
+ */
+function endSurrenderResendCooldown(appId) {
+  if (surrenderResendCooldownIntervals[appId]) {
+    clearInterval(surrenderResendCooldownIntervals[appId]);
+    delete surrenderResendCooldownIntervals[appId];
+  }
+  
+  localStorage.removeItem(SURRENDER_RESEND_COOLDOWN_PREFIX + appId);
+  
+  const buttons = document.querySelectorAll(`button[onclick="openResendModal('${appId}')"]`);
+  buttons.forEach(btn => {
+    btn.disabled = false;
+    const originalHTML = btn.getAttribute('data-original-html');
+    if (originalHTML) {
+      btn.innerHTML = originalHTML;
+    } else {
+      btn.innerHTML = '<i class="ph-fill ph-envelope-simple-open mr-1"></i>Resend Confirmation';
+    }
+  });
+}
+
+/**
+ * Enhanced openResendModal with cooldown check
+ */
+function openResendModal(appId) {
+  const timeLeft = hasSurrenderActiveCooldown(appId);
+  if (timeLeft > 0) {
+    return; // Button should already be disabled
+  }
+  
+  const form = document.getElementById('resendForm');
+  form.action = `/transactions/${appId}/resend-surrender-email`;
+  document.getElementById('resendModal').classList.remove('hidden');
+}
+
+// Initialize cooldowns on page load
+document.addEventListener('DOMContentLoaded', function() {
+  // Check all resend buttons for active cooldowns
+  document.querySelectorAll('button[onclick^="openResendModal"]').forEach(btn => {
+    const match = btn.getAttribute('onclick').match(/openResendModal\('([^']+)'\)/);
+    if (match) {
+      const appId = match[1];
+      const timeLeft = hasSurrenderActiveCooldown(appId);
+      if (timeLeft > 0) {
+        updateSurrenderResendButton(appId, timeLeft);
+      }
+    }
+  });
+  
+  // Enhanced form submission for resend modal
+  const resendForm = document.getElementById('resendForm');
+  if (resendForm) {
+    resendForm.addEventListener('submit', function(e) {
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const appId = this.action.match(/\/transactions\/([^\/]+)\/resend-surrender-email/)[1];
+      
+      // Disable button and show loader
+      submitBtn.disabled = true;
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="ph-fill ph-circle-notch animate-spin mr-2"></i>Sending...';
+      
+      // Start cooldown
+      setTimeout(() => {
+        startSurrenderResendCooldown(appId);
+        
+        // Close modal and reset button after short delay
+        setTimeout(() => {
+          document.getElementById('resendModal').classList.add('hidden');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }, 1500);
+      }, 100);
+    });
+  }
+  
+  // Clean up intervals on page unload
+  window.addEventListener('beforeunload', () => {
+    Object.values(surrenderResendCooldownIntervals).forEach(interval => {
+      clearInterval(interval);
+    });
+  });
+});
   </script>
 </x-transactions-layout>

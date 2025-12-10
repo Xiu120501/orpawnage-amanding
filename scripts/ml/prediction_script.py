@@ -49,6 +49,7 @@ ESTIMATED_PREDICTORS_COUNT = 6
 SAMPLES_PER_PREDICTOR = 10
 STATISTICAL_MINIMUM = ESTIMATED_PREDICTORS_COUNT * SAMPLES_PER_PREDICTOR
 TRAINING_WINDOW_MONTHS = 6
+FEATURE_PERCENTAGE = 0.25  # Feature exactly 25% of available pets
 
 # =========================================================
 # HELPER FUNCTIONS
@@ -414,13 +415,17 @@ actual_statistical_minimum = actual_predictors_count * SAMPLES_PER_PREDICTOR
 if len(adopted_pets) < actual_statistical_minimum:
     print(f"\n5. USING FALLBACK STRATEGY...")
     print(f"   Only {len(adopted_pets)} adopted samples (need {actual_statistical_minimum} for ML)")
-    age_threshold = available_pets['age_months'].quantile(0.75)
-    featured_pets_selection = available_pets[available_pets['age_months'] >= age_threshold].copy()
+    
+    # Feature exactly 25% of available pets (oldest ones)
+    num_to_feature = int(len(available_pets) * FEATURE_PERCENTAGE)
+    featured_pets_selection = available_pets.nlargest(num_to_feature, 'age_months').copy()
+    
     featured_pets_data = pd.DataFrame({
         'pet_id': featured_pets_selection['id'],
         'adoption_probability': 0.1
     })
     strategy_used = "Fallback (Oldest Pets)"
+    print(f"   Featured exactly {len(featured_pets_data)} pets ({FEATURE_PERCENTAGE*100}% of {len(available_pets)})")
 else:
     print("\n5. USING MACHINE LEARNING STRATEGY...")
     adopted_pets['log_age_months'] = np.log1p(adopted_pets['age_months'])
@@ -452,16 +457,27 @@ else:
     feature_names = get_feature_names_from_preprocessor(preprocessor, numeric_feats, ['sex', 'species'])
     create_coefficient_plot(model, feature_names)
 
+    # Predict adoption probabilities for available pets
     available_pets['adoption_probability'] = model.predict_proba(available_pets[features])[:, 1]
-    prob_threshold = available_pets['adoption_probability'].quantile(0.25)
-    featured_pets_selection = available_pets[available_pets['adoption_probability'] <= prob_threshold]
+    
+    # Feature exactly 25% of available pets (lowest adoption probability)
+    num_to_feature = int(len(available_pets) * FEATURE_PERCENTAGE)
+    featured_pets_selection = available_pets.nsmallest(num_to_feature, 'adoption_probability')
+    
     featured_pets_data = featured_pets_selection[['id', 'adoption_probability']].rename(columns={'id': 'pet_id'})
     strategy_used = "Machine Learning"
+    print(f"   Featured exactly {len(featured_pets_data)} pets ({FEATURE_PERCENTAGE*100}% of {len(available_pets)})")
 
 print(f"\n7. GENERATING FEATURED PETS ANALYSIS...")
 create_featured_pets_analysis(featured_pets_data, available_pets, strategy_used)
 
 print("\n8. SAVING FEATURED PETS TO DATABASE...")
+# Add timestamps for Laravel compatibility
+now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+featured_pets_data['created_at'] = now
+featured_pets_data['updated_at'] = now
+
+# Don't include 'id' column - let the database auto-increment it
 featured_pets_data.to_sql('featured_pets', db_connection, if_exists='append', index=False)
 print(f"SUCCESS: Saved {len(featured_pets_data)} pets to featured_pets table")
 
@@ -470,5 +486,5 @@ print(f"SCRIPT COMPLETED SUCCESSFULLY at {datetime.now()}")
 print(f"{'='*60}")
 print(f"Charts saved in: {CHARTS_DIR}")
 print(f"Strategy used: {strategy_used}")
-print(f"Featured pets: {len(featured_pets_data)}")
+print(f"Featured pets: {len(featured_pets_data)} ({(len(featured_pets_data)/len(available_pets)*100):.1f}% of available)")
 print(f"{'='*60}")

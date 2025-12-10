@@ -24,6 +24,32 @@
                 </button>
             </div>
         </div>
+
+        <!-- Login Required Notice (shown when user is not authenticated) -->
+        @guest
+        <div class="p-6 text-center">
+            <div class="mb-4">
+                <i class="ph-fill ph-lock text-4xl text-gray-400"></i>
+            </div>
+            <h4 class="text-lg font-semibold text-gray-800 mb-2">Login Required</h4>
+            <p class="text-sm text-gray-600 mb-4">
+                You need to be logged in to submit a bug report. This helps us follow up with you about the issue.
+            </p>
+            <div class="flex flex-col space-y-2">
+                <a href="/login" 
+                   class="bg-orange-500 text-white py-2 px-4 rounded-md hover:bg-orange-600 transition-colors text-center">
+                    Login
+                </a>
+                <a href="/register" 
+                   class="text-orange-500 hover:text-orange-600 text-sm underline">
+                    Don't have an account? Sign up
+                </a>
+            </div>
+        </div>
+        @endguest
+
+        <!-- Bug Report Form (shown when user is authenticated) -->
+        @auth
         <form id="bug-report-form" class="flex-1 flex flex-col overflow-hidden" enctype="multipart/form-data">
             @csrf
             <div class="flex-1 overflow-y-auto p-4">
@@ -39,7 +65,7 @@
 
                 <div class="mb-4">
                     <label for="bug-screenshot" class="block text-sm font-medium text-gray-700 mb-2">
-                        Screenshot (optional):
+                        Screenshot (optional, will only be used for investigation purpose):
                     </label>
                     <div class="flex items-center space-x-2">
                         <button type="button" id="capture-screenshot"
@@ -72,6 +98,7 @@
                 </button>
             </div>
         </form>
+        @endauth
     </div>
 </div>
 
@@ -123,239 +150,209 @@
         bugReportChatbox.classList.add('hidden');
     });
 
-    cancelBugReport.addEventListener('click', function() {
-        bugReportChatbox.classList.add('hidden');
-    });
-
-    // Remove screenshot
-    removeScreenshot.addEventListener('click', function() {
-        // Clear the file input
-        const fileInput = document.getElementById('bug-screenshot');
-        fileInput.value = '';
-        
-        // Hide the preview
-        screenshotPreview.classList.add('hidden');
-        
-        // Clear the status
-        screenshotStatus.textContent = '';
-        
-        // Revoke the object URL to free memory
-        if (previewImage.src && previewImage.src.startsWith('blob:')) {
-            URL.revokeObjectURL(previewImage.src);
-        }
-    });
-
-    // Function to replace oklch colors with safe fallbacks
-    function replaceOklchColors(element) {
-        // Handle inline styles
-        if (element.hasAttribute('style')) {
-            let style = element.getAttribute('style');
-            if (style.includes('oklch')) {
-                // Replace oklch colors with hex equivalents
-                style = style.replace(/oklch\([^)]+\)/g, function(match) {
-                    // Extract values from oklch function
-                    const values = match.replace('oklch(', '').replace(')', '').split('/')[0].split(' ');
-                    
-                    if (values.length >= 3) {
-                        const l = parseFloat(values[0]);
-                        const c = parseFloat(values[1]);
-                        const h = parseFloat(values[2]);
-                        
-                        // Simple conversion based on lightness
-                        if (l > 0.6) return '#f3f4f6'; // light gray
-                        if (l > 0.4) return '#9ca3af'; // medium gray
-                        return '#4b5563'; // dark gray
-                    }
-                    
-                    return '#3b82f6'; // default blue fallback
-                });
-                element.setAttribute('style', style);
-            }
-        }
-        
-        // Handle computed styles for elements without inline styles
-        const computedStyle = window.getComputedStyle(element);
-        
-        // Check and replace color
-        if (computedStyle.color.includes('oklch')) {
-            element.style.color = '#3b82f6'; // Fallback blue
-        }
-        
-        // Check and replace background color
-        if (computedStyle.backgroundColor.includes('oklch')) {
-            element.style.backgroundColor = '#f3f4f6'; // Fallback light gray
-        }
-        
-        // Check and replace border color
-        if (computedStyle.borderColor.includes('oklch')) {
-            element.style.borderColor = '#d1d5db'; // Fallback border gray
-        }
+    if (cancelBugReport) {
+        cancelBugReport.addEventListener('click', function() {
+            bugReportChatbox.classList.add('hidden');
+        });
     }
 
-    // Capture screenshot
-    captureScreenshot.addEventListener('click', function() {
-        // Hide the bug report chatbox before taking screenshot
-        bugReportChatbox.classList.add('hidden');
-        
-        // Wait a moment for the chatbox to hide
-        setTimeout(() => {
-            // Create a temporary container for the current viewport
-            const viewportContainer = document.createElement('div');
-            viewportContainer.style.position = 'fixed';
-            viewportContainer.style.top = '0';
-            viewportContainer.style.left = '0';
-            viewportContainer.style.width = window.innerWidth + 'px';
-            viewportContainer.style.height = window.innerHeight + 'px';
-            viewportContainer.style.overflow = 'hidden';
-            viewportContainer.style.zIndex = '-1';
+    // Only initialize form-related functionality if user is authenticated
+    if (bugReportForm) {
+        // Remove screenshot
+        removeScreenshot.addEventListener('click', function() {
+            const fileInput = document.getElementById('bug-screenshot');
+            fileInput.value = '';
+            screenshotPreview.classList.add('hidden');
+            screenshotStatus.textContent = '';
+            if (previewImage.src && previewImage.src.startsWith('blob:')) {
+                URL.revokeObjectURL(previewImage.src);
+            }
+        });
+
+        // Function to replace oklch colors with safe fallbacks
+        function replaceOklchColors(element) {
+            if (element.hasAttribute('style')) {
+                let style = element.getAttribute('style');
+                if (style.includes('oklch')) {
+                    style = style.replace(/oklch\([^)]+\)/g, function(match) {
+                        const values = match.replace('oklch(', '').replace(')', '').split('/')[0].split(' ');
+                        if (values.length >= 3) {
+                            const l = parseFloat(values[0]);
+                            if (l > 0.6) return '#f3f4f6';
+                            if (l > 0.4) return '#9ca3af';
+                            return '#4b5563';
+                        }
+                        return '#3b82f6';
+                    });
+                    element.setAttribute('style', style);
+                }
+            }
             
-            // Clone the body content
-            const bodyClone = document.body.cloneNode(true);
+            const computedStyle = window.getComputedStyle(element);
+            if (computedStyle.color.includes('oklch')) {
+                element.style.color = '#3b82f6';
+            }
+            if (computedStyle.backgroundColor.includes('oklch')) {
+                element.style.backgroundColor = '#f3f4f6';
+            }
+            if (computedStyle.borderColor.includes('oklch')) {
+                element.style.borderColor = '#d1d5db';
+            }
+        }
+
+        // Capture screenshot
+        captureScreenshot.addEventListener('click', function() {
+            bugReportChatbox.classList.add('hidden');
             
-            // Remove any fixed positioned elements that might interfere
-            const fixedElements = bodyClone.querySelectorAll('[style*="position: fixed"], [style*="position:fixed"]');
-            fixedElements.forEach(el => el.remove());
+            setTimeout(() => {
+                const viewportContainer = document.createElement('div');
+                viewportContainer.style.position = 'fixed';
+                viewportContainer.style.top = '0';
+                viewportContainer.style.left = '0';
+                viewportContainer.style.width = window.innerWidth + 'px';
+                viewportContainer.style.height = window.innerHeight + 'px';
+                viewportContainer.style.overflow = 'hidden';
+                viewportContainer.style.zIndex = '-1';
+                
+                const bodyClone = document.body.cloneNode(true);
+                const fixedElements = bodyClone.querySelectorAll('[style*="position: fixed"], [style*="position:fixed"]');
+                fixedElements.forEach(el => el.remove());
+                
+                const allElements = bodyClone.querySelectorAll('*');
+                allElements.forEach(element => {
+                    replaceOklchColors(element);
+                });
+                
+                bodyClone.style.position = 'absolute';
+                bodyClone.style.top = (-window.scrollY) + 'px';
+                bodyClone.style.left = (-window.scrollX) + 'px';
+                bodyClone.style.width = document.body.scrollWidth + 'px';
+                bodyClone.style.height = document.body.scrollHeight + 'px';
+                
+                viewportContainer.appendChild(bodyClone);
+                document.body.appendChild(viewportContainer);
+                
+                html2canvas(viewportContainer, {
+                    useCORS: true,
+                    scale: 1,
+                    backgroundColor: '#ffffff',
+                    width: window.innerWidth,
+                    height: window.innerHeight,
+                    scrollX: 0,
+                    scrollY: 0,
+                    ignoreElements: (element) => {
+                        return element.classList.contains('bug-report-container') || 
+                               element.id === 'bug-report-container' ||
+                               element.closest('#bug-report-container');
+                    },
+                    onclone: (clonedDoc) => {
+                        const clonedElements = clonedDoc.querySelectorAll('*');
+                        clonedElements.forEach(element => {
+                            replaceOklchColors(element);
+                        });
+                    }
+                }).then(canvas => {
+                    document.body.removeChild(viewportContainer);
+                    
+                    canvas.toBlob(function(blob) {
+                        const fileInput = document.getElementById('bug-screenshot');
+                        const file = new File([blob], 'screenshot.png', { type: 'image/png' });
+                        
+                        const dataTransfer = new DataTransfer();
+                        dataTransfer.items.add(file);
+                        fileInput.files = dataTransfer.files;
+                        
+                        const url = URL.createObjectURL(blob);
+                        previewImage.src = url;
+                        screenshotPreview.classList.remove('hidden');
+                        screenshotStatus.textContent = 'Screenshot captured!';
+                        screenshotStatus.className = 'text-sm text-green-600';
+                        
+                        bugReportChatbox.classList.remove('hidden');
+                    }, 'image/png');
+                }).catch(error => {
+                    if (document.body.contains(viewportContainer)) {
+                        document.body.removeChild(viewportContainer);
+                    }
+                    
+                    console.error('Screenshot failed:', error);
+                    screenshotStatus.textContent = 'Screenshot failed. Please try again.';
+                    screenshotStatus.className = 'text-sm text-red-600';
+                    bugReportChatbox.classList.remove('hidden');
+                    
+                    const fileInput = document.getElementById('bug-screenshot');
+                    fileInput.click();
+                });
+            }, 100);
+        });
+
+        // Handle file input change for manual screenshot upload
+        document.getElementById('bug-screenshot').addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    screenshotPreview.classList.remove('hidden');
+                    screenshotStatus.textContent = 'Screenshot uploaded!';
+                    screenshotStatus.className = 'text-sm text-green-600';
+                };
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        // Handle form submission
+        bugReportForm.addEventListener('submit', function(e) {
+            e.preventDefault();
             
-            // Process all elements to replace oklch colors
-            const allElements = bodyClone.querySelectorAll('*');
-            allElements.forEach(element => {
-                replaceOklchColors(element);
-            });
+            const formData = new FormData(this);
+            formData.append('page_url', window.location.href);
+            formData.append('user_agent', navigator.userAgent);
             
-            // Position the cloned content to show current viewport
-            bodyClone.style.position = 'absolute';
-            bodyClone.style.top = (-window.scrollY) + 'px';
-            bodyClone.style.left = (-window.scrollX) + 'px';
-            bodyClone.style.width = document.body.scrollWidth + 'px';
-            bodyClone.style.height = document.body.scrollHeight + 'px';
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Submitting...';
+            submitBtn.disabled = true;
             
-            viewportContainer.appendChild(bodyClone);
-            document.body.appendChild(viewportContainer);
-            
-            // Use a simpler approach for html2canvas
-            html2canvas(viewportContainer, {
-                useCORS: true,
-                scale: 1,
-                backgroundColor: '#ffffff',
-                width: window.innerWidth,
-                height: window.innerHeight,
-                scrollX: 0,
-                scrollY: 0,
-                ignoreElements: (element) => {
-                    // Ignore elements that might cause issues
-                    return element.classList.contains('bug-report-container') || 
-                           element.id === 'bug-report-container' ||
-                           element.closest('#bug-report-container');
-                },
-                onclone: (clonedDoc) => {
-                    // Additional processing on the cloned document
-                    const clonedElements = clonedDoc.querySelectorAll('*');
-                    clonedElements.forEach(element => {
-                        replaceOklchColors(element);
+            fetch('/bug-report', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(response => {
+                if (response.status === 429) {
+                    return response.text().then(text => {
+                        throw new Error('RATE_LIMIT');
                     });
                 }
-            }).then(canvas => {
-                // Remove the temporary container
-                document.body.removeChild(viewportContainer);
-                
-                // Convert canvas to blob
-                canvas.toBlob(function(blob) {
-                    // Create file input and set the blob
-                    const fileInput = document.getElementById('bug-screenshot');
-                    const file = new File([blob], 'screenshot.png', { type: 'image/png' });
-                    
-                    // Create a new FileList-like object
-                    const dataTransfer = new DataTransfer();
-                    dataTransfer.items.add(file);
-                    fileInput.files = dataTransfer.files;
-                    
-                    // Show preview
-                    const url = URL.createObjectURL(blob);
-                    previewImage.src = url;
-                    screenshotPreview.classList.remove('hidden');
-                    screenshotStatus.textContent = 'Screenshot captured!';
-                    screenshotStatus.className = 'text-sm text-green-600';
-                    
-                    // Show chatbox again
-                    bugReportChatbox.classList.remove('hidden');
-                }, 'image/png');
-            }).catch(error => {
-                // Remove the temporary container on error
-                if (document.body.contains(viewportContainer)) {
-                    document.body.removeChild(viewportContainer);
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('bugReportSuccessModal').classList.remove('hidden');
+                    bugReportForm.reset();
+                    screenshotPreview.classList.add('hidden');
+                    screenshotStatus.textContent = '';
+                    bugReportChatbox.classList.add('hidden');
+                } else {
+                    alert('Failed to submit bug report. Please try again.');
                 }
-                
-                console.error('Screenshot failed:', error);
-                screenshotStatus.textContent = 'Screenshot failed. Please try again.';
-                screenshotStatus.className = 'text-sm text-red-600';
-                bugReportChatbox.classList.remove('hidden');
-                
-                // Fallback: allow manual file upload
-                const fileInput = document.getElementById('bug-screenshot');
-                fileInput.click();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                if (error.message === 'RATE_LIMIT') {
+                    alert('You have submitted too many bug reports recently. Please wait at least an hour before submitting another report.');
+                } else {
+                    alert('An error occurred. Please try again.');
+                }
+            })
+            .finally(() => {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
             });
-        }, 100);
-    });
-
-    // Handle file input change for manual screenshot upload
-    document.getElementById('bug-screenshot').addEventListener('change', function(e) {
-        if (this.files && this.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                previewImage.src = e.target.result;
-                screenshotPreview.classList.remove('hidden');
-                screenshotStatus.textContent = 'Screenshot uploaded!';
-                screenshotStatus.className = 'text-sm text-green-600';
-            };
-            reader.readAsDataURL(this.files[0]);
-        }
-    });
-
-    // Handle form submission
-    bugReportForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const formData = new FormData(this);
-        formData.append('page_url', window.location.href);
-        formData.append('user_agent', navigator.userAgent);
-        
-        // Show loading state
-        const submitBtn = this.querySelector('button[type="submit"]');
-        const originalText = submitBtn.textContent;
-        submitBtn.textContent = 'Submitting...';
-        submitBtn.disabled = true;
-        
-        fetch('/bug-report', {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                // Show success modal
-                document.getElementById('bugReportSuccessModal').classList.remove('hidden');
-                
-                // Reset form and close chatbox
-                bugReportForm.reset();
-                screenshotPreview.classList.add('hidden');
-                screenshotStatus.textContent = '';
-                bugReportChatbox.classList.add('hidden');
-            } else {
-                alert('Failed to submit bug report. Please try again.');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('An error occurred. Please try again.');
-        })
-        .finally(() => {
-            submitBtn.textContent = originalText;
-            submitBtn.disabled = false;
         });
-    });
+    }
 });
 
 // Function to close success modal
